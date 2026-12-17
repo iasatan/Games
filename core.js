@@ -33,7 +33,7 @@ G.rand = n => Math.floor(Math.random() * n);
 G.shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = G.rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 G.sleep = ms => new Promise(r => G.later(r, ms));
 G.status = root => { const s = G.h('div', {class: 'status'}); root.append(s); return t => s.textContent = t; };
-G.vibe = ms => { try { navigator.vibrate && navigator.vibrate(ms || 10); } catch (e) {} };
+G.vibe = ms => { try { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; navigator.vibrate && navigator.vibrate(ms || 10); } catch (e) {} };
 // Fit a square-ish size to the available width/height
 G.size = (max, reserve) => Math.max(200, Math.min(max || 440, innerWidth - 24, innerHeight - (reserve || 180)));
 G.swipe = (el, cb) => {
