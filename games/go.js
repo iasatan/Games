@@ -1,3 +1,4 @@
+G.tr({'Go 9×9':'Go 9×9','Surround and capture':'Vedd körbe és fogd el','Pass':'Passz','⚫ You captured {0}   •   ⚪ CPU captured {1}':'⚫ Elfogtál {0}   •   ⚪ Gép {1}','You win by {0} 🎉':'Nyertél {0} ponttal 🎉','CPU wins by {0}':'A gép nyert {0} ponttal','Black {0} – White {1} (komi 6.5). {2}':'Fekete {0} – Fehér {1} (komi 6,5). {2}','Game over':'Vége a játéknak','Black {0}  •  White {1}\n{2}':'Fekete {0}  •  Fehér {1}\n{2}','Close':'Bezár','You passed':'Passzoltál','CPU passed — your move (or pass to end)':'A gép passzolt — te jössz (vagy passzolj a befejezéshez)','Occupied':'Foglalt','Ko — play elsewhere first':'Ko — előbb máshová lépj','Illegal (suicide)':'Érvénytelen (öngyilkos lépés)','CPU thinking…':'A gép gondolkodik…','Your turn':'Te jössz','Your turn (black)':'Te jössz (fekete)','You are Black ⚫ — tap an intersection':'Te vagy a fekete ⚫ — koppints egy metszéspontra'});
 G.register({id:'go',name:'Go 9×9',icon:'⚪',mp:true,desc:'Surround and capture',start(root){
   const N=9,NN=81,KOMI=6.5,say=G.status(root);
   const nb=[];for(let i=0;i<NN;i++){const x=i%N,y=(i/N)|0,a=[];if(x>0)a.push(i-1);if(x<N-1)a.push(i+1);if(y>0)a.push(i-N);if(y<N-1)a.push(i+N);nb.push(a)}
@@ -25,7 +26,7 @@ G.register({id:'go',name:'Go 9×9',icon:'⚪',mp:true,desc:'Surround and capture
   const info=G.h('div',{class:'info',style:'font-size:1rem'});
   const sz=Math.min(G.size(420,240),innerWidth-16),cell=sz/(N+1);
   const [cv,cx]=G.canvas(root,sz,sz);cv.style.background='#e8c27a';
-  const passBtn=G.h('button',{class:'btn alt',onclick:()=>{if(!busy&&!over&&turn===1)doPass(1)}},'Pass');
+  const passBtn=G.h('button',{class:'btn alt',onclick:()=>{if(!busy&&!over&&turn===1)doPass(1)}},G.t('Pass'));
   root.append(info,G.h('div',{class:'row'},passBtn));
   const P=i=>[(i%N+1)*cell,((i/N|0)+1)*cell];
   function draw(){
@@ -37,23 +38,23 @@ G.register({id:'go',name:'Go 9×9',icon:'⚪',mp:true,desc:'Surround and capture
       else if(finalTerr&&finalTerr[i]){cx.fillStyle=finalTerr[i]===1?'#111827':'#f8fafc';cx.strokeStyle='#111827';cx.fillRect(x-cell*.15,y-cell*.15,cell*.3,cell*.3);cx.strokeRect(x-cell*.15,y-cell*.15,cell*.3,cell*.3)}}
     if(last>=0&&board[last]){const [x,y]=P(last);cx.strokeStyle=board[last]===1?'#f8fafc':'#ef4444';cx.lineWidth=2;cx.beginPath();cx.arc(x,y,cell*.2,0,7);cx.stroke()}
     if(ko>=0){const [x,y]=P(ko);cx.strokeStyle='#ef4444';cx.lineWidth=2;cx.strokeRect(x-cell*.2,y-cell*.2,cell*.4,cell*.4)}
-    info.textContent=`⚫ You captured ${caps[1]}   •   ⚪ CPU captured ${caps[2]}`;
+    info.textContent=G.t('⚫ You captured {0}   •   ⚪ CPU captured {1}',caps[1],caps[2]);
   }
   function commit(i,c){const r=place(board,i,c,ko);if(!r)return false;board=r.b;caps[c]+=r.cap;ko=r.ko;last=i;passes=0;moveNo++;if(r.cap){G.vibe(15);G.beep(220,.08)}else G.beep(440,.04);return true}
   function finish(){
     over=true;const s=score(board);finalTerr=s.terr;draw();passBtn.disabled=true;
-    const d=s.black-s.white;const msg=d>0?`You win by ${d} 🎉`:`CPU wins by ${-d}`;
-    say(`Black ${s.black} – White ${s.white} (komi 6.5). ${msg}`);
-    G.overlay('Game over',`Black ${s.black}  •  White ${s.white}\n${msg}`,[['Close',()=>{}]]);
+    const d=s.black-s.white;const msg=d>0?G.t('You win by {0} 🎉',d):G.t('CPU wins by {0}',-d);
+    say(G.t('Black {0} – White {1} (komi 6.5). {2}',s.black,s.white,msg));
+    G.overlay(G.t('Game over'),G.t('Black {0}  •  White {1}\n{2}',s.black,s.white,msg),[[G.t('Close'),()=>{}]]);
   }
   function doPass(c){passes++;ko=-1;last=-1;turn=3-c;draw();
     if(passes>=2){finish();return}
-    if(c===1){say('You passed');cpuTurn()}else say('CPU passed — your move (or pass to end)')}
+    if(c===1){say(G.t('You passed'));cpuTurn()}else say(G.t('CPU passed — your move (or pass to end)'))}
   async function click(e){
     if(busy||over||turn!==1)return;
     const [px,py]=cv.pos(e),x=Math.round(px/cell)-1,y=Math.round(py/cell)-1;
     if(x<0||y<0||x>=N||y>=N)return;
-    if(!commit(y*N+x,1)){say(board[y*N+x]?'Occupied':y*N+x===ko?'Ko — play elsewhere first':'Illegal (suicide)');return}
+    if(!commit(y*N+x,1)){say(board[y*N+x]?G.t('Occupied'):y*N+x===ko?G.t('Ko — play elsewhere first'):G.t('Illegal (suicide)'));return}
     turn=2;draw();cpuTurn();
   }
   cv.addEventListener('click',click);
@@ -69,7 +70,7 @@ G.register({id:'go',name:'Go 9×9',icon:'⚪',mp:true,desc:'Surround and capture
     const s=score(b);return s.white>s.black;
   }
   async function cpuTurn(){
-    busy=true;say('CPU thinking…');await G.sleep(150);
+    busy=true;say(G.t('CPU thinking…'));await G.sleep(150);
     const cands=[];
     for(let i=0;i<NN;i++){if(board[i]||isEye(board,i,2))continue;const r=place(board,i,2,ko);if(!r)continue;
       const g=group(r.b,i);let bonus=r.cap*0.04;if(g.libs===1&&r.cap===0)bonus-=.25;
@@ -89,8 +90,8 @@ G.register({id:'go',name:'Go 9×9',icon:'⚪',mp:true,desc:'Surround and capture
       else if(moveNo>140)choice=null;
     }
     busy=false;
-    if(choice){commit(choice.i,2);turn=1;draw();say(caps[2]?'Your turn':'Your turn (black)');}
+    if(choice){commit(choice.i,2);turn=1;draw();say(caps[2]?G.t('Your turn'):G.t('Your turn (black)'));}
     else doPass(2);
   }
-  draw();say('You are Black ⚫ — tap an intersection');
+  draw();say(G.t('You are Black ⚫ — tap an intersection'));
 }});

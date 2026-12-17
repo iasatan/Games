@@ -1,3 +1,13 @@
+G.tr({
+  'Sky Runner':'Égi futár','Run, jump, stomp, reach the flag':'Fuss, ugorj, taposs, érd el a zászlót',
+  'Level {0}':'{0}. pálya','Lvl {0}/{1}  {2}  🪙{3}  Score {4}':'Pálya {0}/{1}  {2}  🪙{3}  Pont {4}',
+  'Game over':'Vége a játéknak','Reached level {0} · score {1} (best {2})':'Elért pálya: {0} · pontszám: {1} (rekord: {2})',
+  'Retry level':'Pálya újra','From level 1':'Az 1. pályától','⤒ Jump':'⤒ Ugrás',
+  'Continue (level {0})':'Folytatás ({0}. pálya)','New game':'Új játék',
+  '{0} levels · stomp enemies, grab coins, reach the flag. Best {1}':'{0} pálya · taposd le az ellenfeleket, szedd össze az érméket, érd el a zászlót. Rekord: {1}',
+  'Level clear! 🎉':'Pálya kész! 🎉','Time bonus +{0}. Score {1}':'Időbónusz +{0}. Pontszám: {1}','Next level':'Következő pálya',
+  'You finished! 🏆':'Végigértél! 🏆','Final score {0} (best {1})':'Végső pontszám: {0} (rekord: {1})','Play again':'Újra'
+});
 G.register({id:'platformer',name:'Sky Runner',icon:'🏃',mp:false,desc:'Run, jump, stomp, reach the flag',start(root){
   const T=24,ROWS=14,W=Math.min(360,innerWidth-24),H=T*ROWS,say=G.status(root),[cv,x]=G.canvas(root,W,H);
   // gaps [x,len], plats [x,row,len], spikes [x,len], walls [x,height], en [x,row,type], flag x
@@ -25,8 +35,8 @@ G.register({id:'platformer',name:'Sky Runner',icon:'🏃',mp:false,desc:'Run, ju
     ens=L.en.map(([a,r,ty])=>({x:a*T+T/2,y:(r+1)*T,w:T*.7,h:T*.7,dir:-1,v:ty==='f'?75:38,f:ty==='f',alive:1,bat:0}));
     L.bats.forEach(([a,r])=>ens.push({x:a*T+T/2,y:r*T,w:T*.7,h:T*.6,dir:-1,v:45,bat:1,by:r*T,alive:1,ph:Math.random()*6}));
     t=0;lvScore=score;got=0;spawn()};
-  const spawn=()=>{px=T*1.5;py=12*T;vx=vy=0;ground=1;facing=1;inv=1.2;done=0;cam=0;parts=[];deadT=0;msg=`Level ${lvl+1}`;msgT=1.4;hud()};
-  const hud=()=>say(`Lvl ${lvl+1}/${LV.length}  ${'❤️'.repeat(Math.max(0,lives))}  🪙${got}  Score ${score}`);
+  const spawn=()=>{px=T*1.5;py=12*T;vx=vy=0;ground=1;facing=1;inv=1.2;done=0;cam=0;parts=[];deadT=0;msg=G.t('Level {0}',lvl+1);msgT=1.4;hud()};
+  const hud=()=>say(G.t('Lvl {0}/{1}  {2}  🪙{3}  Score {4}',lvl+1,LV.length,'❤️'.repeat(Math.max(0,lives)),got,score));
   const tile=(c,r)=>r<0?0:r>=ROWS?0:c<0||c>=lw?(r<12?4:0):map[r][c];
   const solid=(c,r)=>{const v=tile(c,r);return v===1||v===2||v===3||v===4};
   const PW=T*.6,PH=T*.85;
@@ -35,7 +45,7 @@ G.register({id:'platformer',name:'Sky Runner',icon:'🏃',mp:false,desc:'Run, ju
   const puff=(a,b,c,n)=>{for(let i=0;i<n;i++)parts.push({x:a,y:b,vx:(Math.random()-.5)*120,vy:-Math.random()*120,l:.5,c})};
   const hurt=force=>{if(window.__DBG&&__DBG.god&&!force)return;if((inv>0&&!force)||deadT>0)return;deadT=1;vy=-380;vx=0;G.vibe(80);G.beep(130,.4);lives--};
   const finishDeath=()=>{score=lvScore;if(lives<=0){over=true;hud();const b=G.best('platformer',score);
-      G.overlay('Game over',`Reached level ${lvl+1} · score ${score} (best ${b})`,[['Retry level',()=>{lives=3;over=false;build(lvl)}],['From level 1',()=>{lives=3;over=false;score=0;build(0)}]])}
+      G.overlay(G.t('Game over'),G.t('Reached level {0} · score {1} (best {2})',lvl+1,score,b),[[G.t('Retry level'),()=>{lives=3;over=false;build(lvl)}],[G.t('From level 1'),()=>{lives=3;over=false;score=0;build(0)}]])}
     else build(lvl)};
   const jump=()=>{jumpHeld=1;jbuf=.12};
   const setIn=(k,v)=>{inp[k]=v;if(k==='j'){v?jump():jumpHeld=0}};
@@ -43,21 +53,21 @@ G.register({id:'platformer',name:'Sky Runner',icon:'🏃',mp:false,desc:'Run, ju
     const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}setIn(k,1)},off=e=>{e.preventDefault();setIn(k,0)};
     b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,off));
     b.addEventListener('contextmenu',e=>e.preventDefault());return b};
-  root.append(G.h('div',{style:'display:flex;justify-content:space-between;width:'+W+'px'},G.h('div',{},hold('◀','l',72),hold('▶','r',72)),hold('⤒ Jump','j',120,'')));
+  root.append(G.h('div',{style:'display:flex;justify-content:space-between;width:'+W+'px'},G.h('div',{},hold('◀','l',72),hold('▶','r',72)),hold(G.t('⤒ Jump'),'j',120,'')));
   const km={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'j',w:'j',' ':'j'};
   G.keys((k,e)=>{if(km[k]){e.preventDefault();if(!e.repeat)setIn(km[k],1)}});
   const ku=e=>{if(km[e.key])setIn(km[e.key],0)};addEventListener('keyup',ku);G.onExit(()=>removeEventListener('keyup',ku));
   const menu=()=>{const u=unlocked();
     const go=n=>()=>{lives=3;score=0;over=false;paused=false;build(n)};
-    const bs=[];if(u>0)bs.push([`Continue (level ${u+1})`,go(u)]);bs.push(['New game',go(0)]);
-    G.overlay('Sky Runner',`${LV.length} levels · stomp enemies, grab coins, reach the flag. Best ${G.best('platformer')||0}`,bs)};
+    const bs=[];if(u>0)bs.push([G.t('Continue (level {0})',u+1),go(u)]);bs.push([G.t('New game'),go(0)]);
+    G.overlay(G.t('Sky Runner'),G.t('{0} levels · stomp enemies, grab coins, reach the flag. Best {1}',LV.length,G.best('platformer')||0),bs)};
   lives=3;score=0;build(0);menu();
   if(window.__DBG)__DBG.plat=()=>({px,py,vy,ground,lvl,lives,score,map,ens,lw,done,over,deadT,flag:LV[lvl].flag});
   const win=()=>{done=1;G.beep(880,.3);G.vibe(40);const bonus=Math.max(0,Math.round(300-t*3));score+=bonus+100;
     if(lvl+1<LV.length){localStorage.setItem(SAVE,Math.max(unlocked(),lvl+1));hud();
-      G.overlay('Level clear! 🎉',`Time bonus +${bonus}. Score ${score}`,[['Next level',()=>build(lvl+1)]])}
+      G.overlay(G.t('Level clear! 🎉'),G.t('Time bonus +{0}. Score {1}',bonus,score),[[G.t('Next level'),()=>build(lvl+1)]])}
     else{localStorage.setItem(SAVE,0);const b=G.best('platformer',score);
-      G.overlay('You finished! 🏆',`Final score ${score} (best ${b})`,[['Play again',()=>{lives=3;score=0;build(0)}]])}};
+      G.overlay(G.t('You finished! 🏆'),G.t('Final score {0} (best {1})',score,b),[[G.t('Play again'),()=>{lives=3;score=0;build(0)}]])}};
   const step=dt=>{
     t+=dt;inv-=dt;coyote-=dt;jbuf-=dt;
     if(deadT>0){deadT+=dt;vy+=1500*dt;py+=vy*dt;if(deadT>1.4)finishDeath();return}

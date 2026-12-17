@@ -32,17 +32,20 @@ const CubeLogic = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = CubeLogic;
 
+if (typeof G !== 'undefined') G.tr({'Rubik Cube': 'Rubik-kocka', '3×3 & 2×2 cube, drag to turn': '3×3-as és 2×2-es kocka, húzással forgasd',
+  'Loading…': 'Betöltés…', '{0}×{0} · Moves {1} · ⏱ {2}': '{0}×{0} · Lépés: {1} · ⏱ {2}', '{0}×{0} · Moves {1} · ⏱ {2} · best {3}': '{0}×{0} · Lépés: {1} · ⏱ {2} · rekord: {3}',
+  '🔀 Scramble': '🔀 Keverés', '↶ Undo': '↶ Vissza', 'Solved! 🎉': 'Kirakva! 🎉', '{0}×{0} in {1} moves, {2}': '{0}×{0}, {1} lépés, {2}', '{0}×{0} in {1} moves, {2} — new best!': '{0}×{0}, {1} lépés, {2} — új rekord!',
+  'Scramble again': 'Újra keverés', 'Admire it': 'Megnézem', '3D not available on this device': 'A 3D nem érhető el ezen az eszközön'});
 if (typeof G !== 'undefined') G.register({id: 'cube', name: 'Rubik Cube', icon: '🧊', mp: false, d3: true, desc: '3×3 & 2×2 cube, drag to turn', start(root) {
   let scramble, undo, setMode, dead = false, ctx = null, n = 3, cube, anim = null, queue = [], hist = [], moves = 0, t0 = 0, playing = false, tick = 0;
   G.onExit(() => { dead = true; });
   const say = G.status(root), box = G.h('div', {class: 'row'}), bar = G.h('div', {class: 'row'});
   root.append(box, bar);
-  say('Loading…');
+  say(G.t('Loading…'));
   const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-  const bestTxt = () => { const b = G.best('cube' + n); return b == null ? '' : ' · best ' + fmt(b); };
-  const info = () => { if (!ctx) return; say(`${n}×${n} · Moves ${moves} · ⏱ ${t0 ? fmt((performance.now() - t0) / 1000) : '0:00'}${bestTxt()}`); };
-  const bScr = G.h('button', {class: 'btn', onclick: () => scramble()}, '🔀 Scramble');
-  const bUndo = G.h('button', {class: 'btn alt', onclick: () => undo()}, '↶ Undo');
+  const info = () => { if (!ctx) return; { const b = G.best('cube' + n), tt = t0 ? fmt((performance.now() - t0) / 1000) : '0:00'; say(b == null ? G.t('{0}×{0} · Moves {1} · ⏱ {2}', n, moves, tt) : G.t('{0}×{0} · Moves {1} · ⏱ {2} · best {3}', n, moves, tt, fmt(b))); }; };
+  const bScr = G.h('button', {class: 'btn', onclick: () => scramble()}, G.t('🔀 Scramble'));
+  const bUndo = G.h('button', {class: 'btn alt', onclick: () => undo()}, G.t('↶ Undo'));
   const bMode = G.h('button', {class: 'btn alt', onclick: () => setMode(n === 3 ? 2 : 3)}, '2×2');
   bar.append(bScr, bUndo, bMode);
 
@@ -95,7 +98,7 @@ if (typeof G !== 'undefined') G.register({id: 'cube', name: 'Rubik Cube', icon: 
       playing = false; const s = Math.round((performance.now() - t0) / 1000), nb = G.best('cube' + n);
       G.best('cube' + n, s, true); G.vibe(60); [523, 659, 784, 1046].forEach((f, i) => G.later(() => G.beep(f, .15), i * 130));
       info();
-      G.overlay('Solved! 🎉', `${n}×${n} in ${moves} moves, ${fmt(s)}${nb == null || s < nb ? ' — new best!' : ''}`, [['Scramble again', scramble], ['Admire it', () => {}]]);
+      G.overlay(G.t('Solved! 🎉'), nb == null || s < nb ? G.t('{0}×{0} in {1} moves, {2} — new best!', n, moves, fmt(s)) : G.t('{0}×{0} in {1} moves, {2}', n, moves, fmt(s)), [[G.t('Scramble again'), scramble], [G.t('Admire it'), () => {}]]);
     };
     const enqueue = (m, fast, user) => queue.push({m, fast, user});
     scramble = () => {
@@ -165,5 +168,5 @@ if (typeof G !== 'undefined') G.register({id: 'cube', name: 'Rubik Cube', icon: 
       renderer.render(scene, camera);
     });
     info();
-  }).catch(() => { if (!dead) say('3D not available on this device'); });
+  }).catch(() => { if (!dead) say(G.t('3D not available on this device')); });
 }});

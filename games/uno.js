@@ -1,7 +1,8 @@
+G.tr({'Color Match Cards':'Színpárosító','Match color or number • skip, reverse, +2, wilds • 3 CPUs':'Színt vagy számot párosíts • kimarad, irányváltás, +2, joker • 3 gép','Red':'Piros','Yellow':'Sárga','Green':'Zöld','Blue':'Kék','You':'Te','{0} cards':'{0} lap','DRAW':'HÚZ','Color: {0} • Deck {1}':'Szín: {0} • Pakli {1}','Choose a color':'Válassz színt','{0} played a wild → {1}':'{0} jokert rakott → {1}','{0} played {1} {2}':'{0} lerakta: {1} {2}',' • {0} draws {1}':' • {0} húz: {1}',' • {0} skipped':' • {0} kimarad',' • direction reversed':' • irányváltás',' • LAST CARD!':' • UTOLSÓ LAP!','Pass':'Passz','Draw card':'Húzás','Your turn — tap a lit card':'Te jössz — koppints egy kiemelt lapra','No match — draw a card':'Nincs találat — húzz lapot','Drew {0} {1} — no match, pass':'Húztad: {0} {1} — nem rakható, passz','{0} is thinking…':'{0} gondolkodik…','{0} draws a card':'{0} húz egy lapot','🎉 You win!':'🎉 Nyertél!','{0} wins':'{0} nyer','You win! 🎉':'Nyertél! 🎉','Round points: {0}':'Pontok a körben: {0}','Play again':'Új játék'});
 G.register({id: 'uno', name: 'Color Match Cards', icon: '🟥', mp: true,
   desc: 'Match color or number • skip, reverse, +2, wilds • 3 CPUs', start(root) {
   const h = G.h, say = G.status(root);
-  const COL = ['#ef4444', '#eab308', '#22c55e', '#3b82f6'], CN = ['Red', 'Yellow', 'Green', 'Blue'];
+  const COL = ['#ef4444', '#eab308', '#22c55e', '#3b82f6'], CN = [G.t('Red'), G.t('Yellow'), G.t('Green'), G.t('Blue')];
   const WILD = 'conic-gradient(#ef4444 0 25%,#eab308 0 50%,#22c55e 0 75%,#3b82f6 0)';
   const CSS = `.uc{flex:none;position:relative;width:52px;height:76px;border-radius:8px;border:3px solid #fff;box-shadow:0 0 0 1px #94a3b8,0 1px 3px #0004;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
 .uc:before{content:'';position:absolute;inset:8px 5px;background:#fff;border-radius:50%;transform:rotate(30deg);opacity:.9}
@@ -20,7 +21,7 @@ G.register({id: 'uno', name: 'Color Match Cards', icon: '🟥', mp: true,
   const opps = h('div', {class: 'un-opps'}), mid = h('div', {class: 'un-mid'}), info = h('div', {class: 'info'}),
     handEl = h('div', {class: 'un-hand'}), ctl = h('div', {class: 'un-ctl ctl'});
   root.append(opps, mid, info, handEl, ctl);
-  const NM = ['You', 'Ava', 'Ben', 'Cy'];
+  const NM = [G.t('You'), 'Ava', 'Ben', 'Cy'];
   let deck, disc, hands, dir, turn, color, over = false, legalSet = new Set(), onPick = null, drawEnabled = false, onDraw = null;
   const label = c => c.v === 'S' ? '⊘' : c.v === 'R' ? '⇄' : c.v === 'D' ? '+2' : c.v === 'W' ? '★' : c.v === 'F' ? '+4' : String(c.v);
   const card = (c, sm) => h('div', {class: 'uc' + (sm ? ' sm' : ''), style: 'background:' + (c.c === 4 ? WILD : COL[c.c])}, h('em', {}, label(c)), h('span', {style: 'color:' + (c.c === 4 ? '#0f172a' : COL[c.c])}, label(c)));
@@ -45,12 +46,12 @@ G.register({id: 'uno', name: 'Color Match Cards', icon: '🟥', mp: true,
   function render() {
     opps.innerHTML = '';
     for (let i = 1; i < 4; i++) opps.append(h('div', {class: 'un-o' + (turn === i && !over ? ' turn' : '')}, h('b', {}, NM[i]),
-      h('div', {class: 'uc sm back'}, h('span', {}, 'CMC')), hands[i].length + ' cards' + (hands[i].length === 1 ? ' ❗' : '')));
+      h('div', {class: 'uc sm back'}, h('span', {}, 'CMC')), G.t('{0} cards', hands[i].length) + (hands[i].length === 1 ? ' ❗' : '')));
     mid.innerHTML = '';
-    const pile = h('div', {class: 'uc back' + (drawEnabled ? ' ok' : ''), onclick: () => drawEnabled && onDraw && onDraw()}, h('span', {}, 'DRAW'));
+    const pile = h('div', {class: 'uc back' + (drawEnabled ? ' ok' : ''), onclick: () => drawEnabled && onDraw && onDraw()}, h('span', {}, G.t('DRAW')));
     mid.append(pile, h('div', {style: 'font-size:1.6rem'}, dir > 0 ? '↻' : '↺'),
       h('div', {class: 'un-ring', style: 'border-color:' + COL[color]}, card(top())));
-    info.textContent = `Color: ${CN[color]} • Deck ${deck.length}`;
+    info.textContent = G.t('Color: {0} • Deck {1}', CN[color], deck.length);
     handEl.innerHTML = '';
     const row = h('div', {});
     const hand = hands[0], n = hand.length, avail = 360;
@@ -66,7 +67,7 @@ G.register({id: 'uno', name: 'Color Match Cards', icon: '🟥', mp: true,
   }
   function pickColor() {
     return new Promise(res => {
-      ctl.innerHTML = ''; say('Choose a color');
+      ctl.innerHTML = ''; say(G.t('Choose a color'));
       COL.forEach((k, i) => ctl.append(h('button', {class: 'btn', style: `background:${k};color:${i === 1 ? '#0f172a' : '#fff'}`, onclick: () => { ctl.innerHTML = ''; res(i); }}, CN[i])));
     });
   }
@@ -81,11 +82,11 @@ G.register({id: 'uno', name: 'Color Match Cards', icon: '🟥', mp: true,
     if (c.v === 'S') skip = true;
     if (c.v === 'D') { draw1(nx); draw1(nx); skip = true; }
     if (c.v === 'F') { for (let i = 0; i < 4; i++) draw1(nx); skip = true; }
-    let msg = NM[p] + ' played ' + (c.c === 4 ? 'a wild → ' + CN[color] : CN[c.c] + ' ' + label(c));
-    if (c.v === 'D' || c.v === 'F') msg += ` • ${NM[nx]} draws ${c.v === 'D' ? 2 : 4}`;
-    if (c.v === 'S') msg += ` • ${NM[nx]} skipped`;
-    if (c.v === 'R') msg += ' • direction reversed';
-    if (hands[p].length === 1) msg += ' • LAST CARD!';
+    let msg = c.c === 4 ? G.t('{0} played a wild → {1}', NM[p], CN[color]) : G.t('{0} played {1} {2}', NM[p], CN[c.c], label(c));
+    if (c.v === 'D' || c.v === 'F') msg += G.t(' • {0} draws {1}', NM[nx], c.v === 'D' ? 2 : 4);
+    if (c.v === 'S') msg += G.t(' • {0} skipped', NM[nx]);
+    if (c.v === 'R') msg += G.t(' • direction reversed');
+    if (hands[p].length === 1) msg += G.t(' • LAST CARD!');
     say(msg);
     G.beep(c.c === 4 ? 660 : 440, .08);
     return skip ? nextOf(p, 2) : nx;
@@ -96,17 +97,17 @@ G.register({id: 'uno', name: 'Color Match Cards', icon: '🟥', mp: true,
       const refresh = () => {
         legalSet = new Set(drawn ? (playable(drawn) ? [drawn] : []) : hands[0].filter(playable));
         drawEnabled = !drawn; ctl.innerHTML = '';
-        if (drawn && legalSet.size) ctl.append(h('button', {class: 'btn alt', onclick: () => { legalSet = new Set(); drawEnabled = false; ctl.innerHTML = ''; res(nextOf(0)); }}, 'Pass'));
-        if (!drawn) ctl.append(h('button', {class: 'btn alt', onclick: () => onDraw()}, 'Draw card'));
+        if (drawn && legalSet.size) ctl.append(h('button', {class: 'btn alt', onclick: () => { legalSet = new Set(); drawEnabled = false; ctl.innerHTML = ''; res(nextOf(0)); }}, G.t('Pass')));
+        if (!drawn) ctl.append(h('button', {class: 'btn alt', onclick: () => onDraw()}, G.t('Draw card')));
         render();
-        say(legalSet.size ? 'Your turn — tap a lit card' : 'No match — draw a card');
+        say(legalSet.size ? G.t('Your turn — tap a lit card') : G.t('No match — draw a card'));
       };
       onDraw = async () => {
         if (drawn) return;
         drawn = draw1(0);
         if (!drawn) { res(nextOf(0)); return; }
         refresh();
-        if (!legalSet.size) { say('Drew ' + (drawn ? CN[drawn.c] + ' ' + label(drawn) : '') + ' — no match, pass'); await G.sleep(700); legalSet = new Set(); res(nextOf(0)); }
+        if (!legalSet.size) { say(G.t('Drew {0} {1} — no match, pass', CN[drawn.c], label(drawn))); await G.sleep(700); legalSet = new Set(); res(nextOf(0)); }
       };
       onPick = async c => {
         if (!legalSet.has(c)) return;
@@ -119,10 +120,10 @@ G.register({id: 'uno', name: 'Color Match Cards', icon: '🟥', mp: true,
   }
   async function cpuTurn(p) {
     turn = p; legalSet = new Set(); drawEnabled = false; render();
-    say(NM[p] + ' is thinking…'); await G.sleep(800 + G.rand(400));
+    say(G.t('{0} is thinking…', NM[p])); await G.sleep(800 + G.rand(400));
     let ls = hands[p].filter(playable);
     if (!ls.length) {
-      const c = draw1(p); render(); say(NM[p] + ' draws a card'); await G.sleep(600);
+      const c = draw1(p); render(); say(G.t('{0} draws a card', NM[p])); await G.sleep(600);
       if (c && playable(c)) ls = [c]; else return nextOf(p);
     }
     const counts = [0, 0, 0, 0]; hands[p].forEach(c => c.c < 4 && counts[c.c]++);
@@ -143,9 +144,9 @@ G.register({id: 'uno', name: 'Color Match Cards', icon: '🟥', mp: true,
   function finish(p) {
     over = true; turn = -1; render();
     const pts = hands.reduce((a, hd, i) => a + (i === p ? 0 : hd.reduce((s, c) => s + (typeof c.v === 'number' ? c.v : c.c === 4 ? 50 : 20), 0)), 0);
-    say(p === 0 ? '🎉 You win!' : NM[p] + ' wins');
+    say(p === 0 ? G.t('🎉 You win!') : G.t('{0} wins', NM[p]));
     G.best('uno', p === 0 ? 1 : 0);
-    G.overlay(p === 0 ? 'You win! 🎉' : NM[p] + ' wins', `Round points: ${pts}`, [['Play again', start]]);
+    G.overlay(p === 0 ? G.t('You win! 🎉') : G.t('{0} wins', NM[p]), G.t('Round points: {0}', pts), [[G.t('Play again'), start]]);
   }
   async function loop() {
     for (;;) {

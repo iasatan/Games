@@ -1,3 +1,4 @@
+G.tr({'Tactics':'Taktika','Mini turn-based battle':'Mini körönkénti csata','Knight':'Lovag','Archer':'Íjász','Mage':'Varázsló','Healer':'Gyógyító','✋ Wait':'✋ Vár','↩ Cancel':'↩ Mégse','End Turn':'Kör vége','{0} {1}  HP {2}/{3} • Move {4} • Range {5} • Heal {6}':'{0} {1}  Élet {2}/{3} • Lépés {4} • Táv {5} • Gyógy {6}','{0} {1}  HP {2}/{3} • Move {4} • Range {5} • Dmg {6} (splash {7})':'{0} {1}  Élet {2}/{3} • Lépés {4} • Táv {5} • Sebzés {6} (szórt {7})','{0} {1}  HP {2}/{3} • Move {4} • Range {5} • Dmg {6}':'{0} {1}  Élet {2}/{3} • Lépés {4} • Táv {5} • Sebzés {6}','Your turn':'Te jössz','Tap a blue tile to move (or your unit to attack from here)':'Koppints egy kék mezőre a lépéshez (vagy az egységedre a támadáshoz innen)','Tap a target, or Wait':'Koppints egy célpontra, vagy Vár','No targets — tap Wait':'Nincs célpont — koppints a Vár gombra','Your turn — pick another unit or End Turn':'Te jössz — válassz másik egységet vagy Kör vége','{0} heals {1} +{2}':'{0} gyógyítja: {1} +{2}','{0} hits {1} for {2}':'{0} megsebzi: {1} ({2})','CPU {0}':'Gép: {0}',' + splash':' + szórt sebzés','{0} (enemy)':'{0} (ellenség)',' — {0} defeated!':' — {0} legyőzve!','Victory! 🎉':'Győzelem! 🎉','Defeat':'Vereség','All enemy units eliminated.':'Minden ellenséges egység megsemmisült.','All your units have fallen.':'Minden egységed elesett.','Close':'Bezár','Enemy turn…':'Ellenség köre…','CPU {0} heals {1}':'Gép: {0} gyógyítja: {1}','CPU {0} hits your {1} for {2}':'Gép: {0} megsebzi a(z) {1} egységedet ({2})','Tap one of your blue units (bottom) • defeat all enemies':'Koppints egy kék egységedre (alul) • győzd le az ellenséget'});
 G.register({id:'tactics',name:'Tactics',icon:'⚔️',mp:true,desc:'Mini turn-based battle',start(root){
   const N=8,say=G.status(root);
   const T={
@@ -30,9 +31,9 @@ G.register({id:'tactics',name:'Tactics',icon:'⚔️',mp:true,desc:'Mini turn-ba
   const {cells}=G.grid(root,N,N,cs,(c,i)=>{c.style.gap=0;c.style.position='relative';c.style.overflow='hidden';c.onclick=()=>tap((i/N)|0,i%N)});
   cells[0].parentNode.style.gap=gap+'px';
   const info=G.h('div',{class:'info',style:'min-height:2.4em'});
-  const waitBtn=G.h('button',{class:'btn alt',onclick:()=>{if(canAct()&&sel&&phase==='attack')finishUnit(sel)}},'✋ Wait');
-  const cancelBtn=G.h('button',{class:'btn alt',onclick:()=>cancel()},'↩ Cancel');
-  const endBtn=G.h('button',{class:'btn',onclick:()=>{if(canAct())endTurn()}},'End Turn');
+  const waitBtn=G.h('button',{class:'btn alt',onclick:()=>{if(canAct()&&sel&&phase==='attack')finishUnit(sel)}},G.t('✋ Wait'));
+  const cancelBtn=G.h('button',{class:'btn alt',onclick:()=>cancel()},G.t('↩ Cancel'));
+  const endBtn=G.h('button',{class:'btn',onclick:()=>{if(canAct())endTurn()}},G.t('End Turn'));
   root.append(info,G.h('div',{class:'row'},waitBtn,cancelBtn,endBtn));
   const canAct=()=>!busy&&!over&&turn===0;
   const at=(r,c)=>units.find(u=>u.hp>0&&u.r===r&&u.c===c);
@@ -76,20 +77,20 @@ G.register({id:'tactics',name:'Tactics',icon:'⚔️',mp:true,desc:'Mini turn-ba
     }
     waitBtn.disabled=!(canAct()&&sel&&phase==='attack');cancelBtn.disabled=!(canAct()&&sel);endBtn.disabled=!canAct();
   }
-  function describe(u){const s=T[u.t];return `${s.e} ${s.n}  HP ${u.hp}/${s.hp} • Move ${s.mv} • Range ${s.rg} • ${s.heal?'Heal '+s.heal:'Dmg '+s.dmg}${s.splash?' (splash '+s.splash+')':''}`}
+  function describe(u){const s=T[u.t];const a=[s.e,G.t(s.n),u.hp,s.hp,s.mv,s.rg,s.heal||s.dmg,s.splash];return s.heal?G.t('{0} {1}  HP {2}/{3} • Move {4} • Range {5} • Heal {6}',...a):s.splash?G.t('{0} {1}  HP {2}/{3} • Move {4} • Range {5} • Dmg {6} (splash {7})',...a):G.t('{0} {1}  HP {2}/{3} • Move {4} • Range {5} • Dmg {6}',...a)}
   function clearSel(){sel=null;phase='idle';moveTiles=null;targets=null}
   function cancel(){
     if(!canAct()||!sel)return;
     if(phase==='attack'){sel.r=origin.r;sel.c=origin.c}
-    clearSel();info.textContent='';say('Your turn');render();
+    clearSel();info.textContent='';say(G.t('Your turn'));render();
   }
   function selectUnit(u){
     sel=u;origin={r:u.r,c:u.c};phase='move';moveTiles=new Set(reach(u).keys());targets=null;
-    info.textContent=describe(u);say('Tap a blue tile to move (or your unit to attack from here)');render();
+    info.textContent=describe(u);say(G.t('Tap a blue tile to move (or your unit to attack from here)'));render();
   }
   function beginAttack(u){
     phase='attack';moveTiles=null;targets=targetsFrom(u,u.r,u.c);
-    say(targets.length?'Tap a target, or Wait':'No targets — tap Wait');render();
+    say(targets.length?G.t('Tap a target, or Wait'):G.t('No targets — tap Wait'));render();
   }
   function tap(r,c){
     if(!canAct())return;
@@ -103,17 +104,17 @@ G.register({id:'tactics',name:'Tactics',icon:'⚔️',mp:true,desc:'Mini turn-ba
     if(u&&u.team===0&&!u.done){if(phase==='move'&&sel===u){beginAttack(u);return}selectUnit(u);return}
     if(phase==='move'&&moveTiles.has(i)&&!u){sel.r=r;sel.c=c;beginAttack(sel);return}
     if(u&&u.team===1){info.textContent=describe(u);}
-    if(phase==='move'){clearSel();say('Your turn');render()}
+    if(phase==='move'){clearSel();say(G.t('Your turn'));render()}
   }
-  function finishUnit(u){u.done=true;clearSel();say('Your turn — pick another unit or End Turn');render();checkEnd()||autoEnd()}
+  function finishUnit(u){u.done=true;clearSel();say(G.t('Your turn — pick another unit or End Turn'));render();checkEnd()||autoEnd()}
   async function perform(u,v,kind){
     const aff=affected(u,v,kind);
     busy=true;
     for(const [w,d] of aff)w.hp+=d;
-    const verb=kind==='heal'?`heals ${T[v.t].n} +${aff[0][1]}`:`hits ${T[v.t].n} for ${-aff[0][1]}`;
+    const verb=kind==='heal'?G.t('{0} heals {1} +{2}',G.t(T[u.t].n),G.t(T[v.t].n),aff[0][1]):G.t('{0} hits {1} for {2}',G.t(T[u.t].n),G.t(T[v.t].n),-aff[0][1]);
     G.beep(kind==='heal'?700:200,.1);G.vibe(15);
-    const dead=aff.filter(([w])=>w.hp<=0).map(([w])=>T[w.t].n+(w.team?' (enemy)':''));
-    say(`${u.team?'CPU ':''}${T[u.t].n} ${verb}${aff.length>1?' + splash':''}${dead.length?' — '+dead.join(', ')+' defeated!':''}`);
+    const dead=aff.filter(([w])=>w.hp<=0).map(([w])=>w.team?G.t('{0} (enemy)',G.t(T[w.t].n)):G.t(T[w.t].n));
+    say((u.team?G.t('CPU {0}',verb):verb)+(aff.length>1?G.t(' + splash'):'')+(dead.length?G.t(' — {0} defeated!',dead.join(', ')):''));
     u.done=true;clearSel();render();
     await G.sleep(u.team?650:350);
     busy=false;render();
@@ -123,12 +124,12 @@ G.register({id:'tactics',name:'Tactics',icon:'⚔️',mp:true,desc:'Mini turn-ba
     const a=alive(0).length,b=alive(1).length;
     if(a&&b)return false;
     over=true;render();
-    const w=a>0;say(w?'Victory! 🎉':'Defeat');G.overlay(w?'Victory! 🎉':'Defeat',w?'All enemy units eliminated.':'All your units have fallen.',[['Close',()=>{}]]);
+    const w=a>0;say(w?G.t('Victory! 🎉'):G.t('Defeat'));G.overlay(w?G.t('Victory! 🎉'):G.t('Defeat'),w?G.t('All enemy units eliminated.'):G.t('All your units have fallen.'),[[G.t('Close'),()=>{}]]);
     return true;
   }
   function autoEnd(){if(alive(0).every(u=>u.done))endTurn()}
   async function endTurn(){
-    clearSel();turn=1;busy=true;units.forEach(u=>u.done=false);render();say('Enemy turn…');
+    clearSel();turn=1;busy=true;units.forEach(u=>u.done=false);render();say(G.t('Enemy turn…'));
     await G.sleep(500);
     for(const u of alive(1).sort((a,b)=>nearestEnemy(a)-nearestEnemy(b))){
       if(u.hp<=0)continue;
@@ -136,14 +137,14 @@ G.register({id:'tactics',name:'Tactics',icon:'⚔️',mp:true,desc:'Mini turn-ba
       if(act.tile&&(act.tile.r!==u.r||act.tile.c!==u.c)){u.r=act.tile.r;u.c=act.tile.c;G.beep(330,.05);render();await G.sleep(450)}
       if(act.target){
         const aff=affected(u,act.target.v,act.target.kind);for(const [w,d] of aff)w.hp+=d;
-        const dead=aff.filter(([w])=>w.hp<=0).map(([w])=>T[w.t].n);
+        const dead=aff.filter(([w])=>w.hp<=0).map(([w])=>G.t(T[w.t].n));
         G.beep(act.target.kind==='heal'?700:150,.1);
-        say(`CPU ${T[u.t].n} ${act.target.kind==='heal'?'heals '+T[act.target.v.t].n:'hits your '+T[act.target.v.t].n+' for '+(-aff[0][1])}${dead.length?' — '+dead.join(', ')+' defeated!':''}`);
+        say((act.target.kind==='heal'?G.t('CPU {0} heals {1}',G.t(T[u.t].n),G.t(T[act.target.v.t].n)):G.t('CPU {0} hits your {1} for {2}',G.t(T[u.t].n),G.t(T[act.target.v.t].n),-aff[0][1]))+(dead.length?G.t(' — {0} defeated!',dead.join(', ')):''));
         render();await G.sleep(750);
         if(checkEnd()){busy=false;return}
       }
     }
-    units.forEach(u=>u.done=false);turn=0;busy=false;clearSel();render();say('Your turn');
+    units.forEach(u=>u.done=false);turn=0;busy=false;clearSel();render();say(G.t('Your turn'));
   }
   const nearestEnemy=u=>Math.min(...units.filter(v=>v.hp>0&&v.team!==u.team).map(v=>dist(u,v)),99);
   function threatAt(u,r,c){ // damage enemies could deal to u standing at (r,c) next turn
@@ -185,7 +186,7 @@ G.register({id:'tactics',name:'Tactics',icon:'⚔️',mp:true,desc:'Mini turn-ba
   }
   function init(){
     obs=genMap();units=spawn();turn=0;sel=null;phase='idle';busy=false;over=false;moveTiles=null;targets=null;
-    info.textContent='Tap one of your blue units (bottom) • defeat all enemies';say('Your turn');render();
+    info.textContent=G.t('Tap one of your blue units (bottom) • defeat all enemies');say(G.t('Your turn'));render();
   }
   init();
 }});

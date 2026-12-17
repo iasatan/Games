@@ -1,10 +1,16 @@
+G.tr({'Air Hockey 3D':'Légihoki 3D','Drag or tilt your mallet, first to 7':'Húzd vagy döntsd az ütőd, az nyer, aki előbb ér el 7-et',
+'Loading…':'Betöltés…','You {0} : {1} CPU · {2}':'Te {0} : {1} Gép · {2}','Easy':'Könnyű','Medium':'Közepes','Hard':'Nehéz','easy':'könnyű','medium':'közepes','hard':'nehéz',
+'CPU scores':'Gép pontot szerez','GOAL!':'GÓL!','🏆 You win!':'🏆 Nyertél!','CPU wins':'A gép nyert',
+'{0} : {1} on {2}':'{0} : {1} – {2} szinten','{0} : {1} on {2} – new best margin!':'{0} : {1} – {2} szinten – új rekordkülönbség!',
+'Best margin on {0}: +{1}':'Legjobb különbség ({0}): +{1}','Rematch':'Visszavágó','Easier':'Könnyebb','Harder':'Nehezebb',
+'✋ Drag control':'✋ Húzás','📱 Tilt control':'📱 Döntés','Ready':'Kész'});
 G.register({id:'airhockey',name:'Air Hockey 3D',icon:'🏒',mp:true,d3:true,desc:'Drag or tilt your mallet, first to 7',start(root){
 const W=30,L=50,GW=11,MR=2.6,PR=1.7,WIN=7,DIFF={easy:{sp:34,err:4.5,pred:0,att:.6},medium:{sp:54,err:2,pred:.6,att:.85},hard:{sp:82,err:.6,pred:1,att:1}};
 let dead=false;G.onExit(()=>{dead=true});
 const say=G.status(root),box=G.h('div',{style:'position:relative'});root.append(box);
 const banner=G.h('div',{style:'position:absolute;left:0;right:0;top:36%;text-align:center;font-size:3.2rem;font-weight:900;color:#fff;text-shadow:0 3px 8px #0008;pointer-events:none'});
 let diff=localStorage.getItem('airhockey:diff')||'medium',mode='touch';if(!DIFF[diff])diff='medium';
-say('Loading…');
+say(G.t('Loading…'));
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 G.gl(root,{bg:0xdbeafe,fov:46,reserve:300}).then(gl=>{
   if(dead)return;
@@ -49,7 +55,7 @@ G.gl(root,{bg:0xdbeafe,fov:46,reserve:300}).then(gl=>{
   canvas.addEventListener('pointermove',e=>{if(ptr&&mode==='touch')setT(e)});
   for(const ev of['pointerup','pointercancel'])canvas.addEventListener(ev,()=>{ptr=false});
   const serve=to=>{P.x=0;P.z=to*L*.22;P.vx=P.vz=0;phase='serve';wait=.9;me.x=me.tx=0;me.z=me.tz=L/2-8;cpu.x=0;cpu.z=-L/2+8;me.vx=me.vz=cpu.vx=cpu.vz=0};
-  const hud=()=>say(`You ${sc[0]} : ${sc[1]} CPU · ${diff[0].toUpperCase()+diff.slice(1)}`);
+  const hud=()=>say(G.t('You {0} : {1} CPU · {2}',sc[0],sc[1],G.t(diff[0].toUpperCase()+diff.slice(1))));
   hud();serve(1);
   const hit=(m,mv)=>{
     const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz),R=MR+PR;
@@ -81,17 +87,17 @@ G.gl(root,{bg:0xdbeafe,fov:46,reserve:300}).then(gl=>{
     tx+=Math.sin(tNow*1.7)*D.err;
     return [tx,tz]};
   let tc2=0,tgt=[0,-L/2+6];
-  const goal=who=>{sc[who]++;phase='goal';wait=1.5;flash=1;banner.textContent=who?'CPU scores':'GOAL!';G.beep(who?200:880,.4);G.vibe(who?30:60);hud();
+  const goal=who=>{sc[who]++;phase='goal';wait=1.5;flash=1;banner.textContent=who?G.t('CPU scores'):G.t('GOAL!');G.beep(who?200:880,.4);G.vibe(who?30:60);hud();
     if(sc[0]>=WIN||sc[1]>=WIN){over=true;finish()}};
   const finish=()=>{
     const win=sc[0]>WIN-1,key='airhockey-'+diff,d=sc[0]-sc[1],old=G.best(key,null),nb=win&&G.best(key,d)===d&&old!==d;
-    G.later(()=>{if(dead)return;banner.textContent='';G.overlay(win?'🏆 You win!':'CPU wins',`${sc[0]} : ${sc[1]} on ${diff}`+(win?(nb?' – new best margin!':''):'')+(G.best(key,null)!=null?`\nBest margin on ${diff}: +${G.best(key,null)}`:''),
-      [['Rematch',()=>reset()],['Easier',()=>{setDiff(diff==='hard'?'medium':'easy');reset()}],['Harder',()=>{setDiff(diff==='easy'?'medium':'hard');reset()}]]).querySelector('p').style.whiteSpace='pre-line'},1400)};
+    G.later(()=>{if(dead)return;banner.textContent='';G.overlay(win?G.t('🏆 You win!'):G.t('CPU wins'),(win&&nb?G.t('{0} : {1} on {2} – new best margin!',sc[0],sc[1],G.t(diff)):G.t('{0} : {1} on {2}',sc[0],sc[1],G.t(diff)))+(G.best(key,null)!=null?'\n'+G.t('Best margin on {0}: +{1}',G.t(diff),G.best(key,null)):''),
+      [[G.t('Rematch'),()=>reset()],[G.t('Easier'),()=>{setDiff(diff==='hard'?'medium':'easy');reset()}],[G.t('Harder'),()=>{setDiff(diff==='easy'?'medium':'hard');reset()}]]).querySelector('p').style.whiteSpace='pre-line'},1400)};
   const reset=()=>{sc[0]=sc[1]=0;over=false;banner.textContent='';hud();serve(1)};
   const setDiff=d=>{diff=d;localStorage.setItem('airhockey:diff',d);hud();upd()};
-  const dbs=['easy','medium','hard'].map(d=>G.h('button',{class:'btn alt',onclick:()=>setDiff(d)},d[0].toUpperCase()+d.slice(1)));
+  const dbs=['easy','medium','hard'].map(d=>G.h('button',{class:'btn alt',onclick:()=>setDiff(d)},G.t(d[0].toUpperCase()+d.slice(1))));
   const mb=G.h('button',{class:'btn alt',onclick:()=>{mode=mode==='touch'?'tilt':'touch';upd()}},'');
-  const upd=()=>{dbs.forEach(b=>{const on=b.textContent.toLowerCase()===diff;b.style.background=on?'#0ea5e9':'';b.style.color=on?'#fff':''});mb.textContent=mode==='touch'?'✋ Drag control':'📱 Tilt control'};upd();
+  const upd=()=>{dbs.forEach((b,i)=>{const on=['easy','medium','hard'][i]===diff;b.style.background=on?'#0ea5e9':'';b.style.color=on?'#fff':''});mb.textContent=mode==='touch'?G.t('✋ Drag control'):G.t('📱 Tilt control')};upd();
   root.append(G.h('div',{class:'row'},...dbs,mb));
   G.loop(dt=>{
     if(dead)return;
@@ -122,7 +128,7 @@ G.gl(root,{bg:0xdbeafe,fov:46,reserve:300}).then(gl=>{
     }
     pm.position.set(me.x,0,me.z);cm.position.set(cpu.x,0,cpu.z);
     puckM.position.set(P.x,.4,P.z);puckM.rotation.y+=dt*6;psh.position.set(P.x,.03,P.z);
-    if(phase==='serve'&&!over&&wait>0)banner.textContent=wait>.3?'Ready':'';else if(phase==='play'&&banner.textContent==='Ready')banner.textContent='';
+    if(phase==='serve'&&!over&&wait>0)banner.textContent=wait>.3?G.t('Ready'):'';else if(phase==='play'&&banner.textContent===G.t('Ready'))banner.textContent='';
     renderer.render(scene,camera);
   });
 });

@@ -1,3 +1,8 @@
+G.tr({
+  'Asteroids':'Aszteroidák','Rotate, thrust, blast rocks':'Forogj, gyorsíts, lődd szét a sziklákat',
+  'Wave {0}':'{0}. hullám','Score {0}  {1}  Wave {2}':'Pont {0}  {1}  Hullám {2}',
+  'Game over — {0} (best {1}) · tap to retry':'Vége a játéknak — {0} (rekord: {1}) · koppints az újrakezdéshez'
+});
 G.register({id:'asteroids',name:'Asteroids',icon:'☄️',mp:false,desc:'Rotate, thrust, blast rocks',start(root){
   const W=Math.min(360,innerWidth-24),H=Math.max(260,Math.min(480,innerHeight-240)),say=G.status(root),[cv,x]=G.canvas(root,W,H);
   const inp={l:0,r:0,t:0,f:0},TAU=Math.PI*2;
@@ -9,8 +14,8 @@ G.register({id:'asteroids',name:'Asteroids',icon:'☄️',mp:false,desc:'Rotate,
   const burst=(px,py,n,c)=>{for(let i=0;i<n;i++){const a=Math.random()*TAU,s=30+Math.random()*90;parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.5+Math.random()*.5,c})}};
   const startWave=()=>{wave++;rocks=[];const n=Math.min(10,2+wave);
     for(let i=0;i<n;i++){let px,py;do{px=Math.random()*W;py=Math.random()*H}while(Math.hypot(px-W/2,py-H/2)<110);rocks.push(mkRock(px,py,3))}
-    msg='Wave '+wave;msgT=1.6;inv=Math.max(inv||0,2)};
-  const hud=()=>say(`Score ${score}  ${'🛩️'.repeat(Math.max(0,lives))}  Wave ${wave}`);
+    msg=G.t('Wave {0}',wave);msgT=1.6;inv=Math.max(inv||0,2)};
+  const hud=()=>say(G.t('Score {0}  {1}  Wave {2}',score,'🛩️'.repeat(Math.max(0,lives)),wave));
   const reset=()=>{score=0;lives=3;wave=0;over=false;bullets=[];parts=[];cool=0;nextLife=5000;spawnShip();startWave();hud()};
   reset();
   const wrap=o=>{o.x=(o.x+W)%W;o.y=(o.y+H)%H};
@@ -24,7 +29,7 @@ G.register({id:'asteroids',name:'Asteroids',icon:'☄️',mp:false,desc:'Rotate,
   const ku=e=>{if(km[e.key])inp[km[e.key]]=0};addEventListener('keyup',ku);G.onExit(()=>removeEventListener('keyup',ku));
   cv.addEventListener('pointerdown',()=>{if(over)reset()});
   const die=()=>{burst(ship.x,ship.y,24,'#fbbf24');G.vibe(60);G.beep(120,.3);lives--;ship=null;hud();
-    if(lives<=0){over=true;say(`Game over — ${score} (best ${G.best('asteroids',score)}) · tap to retry`)}else G.later(()=>{if(!over&&!ship)spawnShip()},900)};
+    if(lives<=0){over=true;say(G.t('Game over — {0} (best {1}) · tap to retry',score,G.best('asteroids',score)))}else G.later(()=>{if(!over&&!ship)spawnShip()},900)};
   const hit=(r)=>{score+=[0,100,50,20][r.sz];if(score>=nextLife){lives++;nextLife+=5000;G.beep(900,.2)}
     burst(r.x,r.y,6+r.sz*3,'#94a3b8');G.beep(180+r.sz*60,.08);
     if(r.sz>1){rocks.push(mkRock(r.x,r.y,r.sz-1),mkRock(r.x,r.y,r.sz-1))}hud()};

@@ -1,3 +1,4 @@
+G.tr({'Klondike':'Klondike','Classic solitaire, draw 1 or 3':'Klasszikus pasziánsz, 1 vagy 3 lap húzása','New':'Új','Undo':'Vissza','Auto':'Auto','Draw 3':'3 lap','Draw 1':'1 lap','You won in {0} moves 🎉 (best {1})':'Nyertél {0} lépésben 🎉 (legjobb: {1})','You won! 🎉':'Nyertél! 🎉','{0} moves':'{0} lépés','New game':'Új játék','Moves: {0}  •  Stock {1}':'Lépések: {0}  •  Pakli {1}','Moves: {0}  •  Stock {1}  •  tap a destination':'Lépések: {0}  •  Pakli {1}  •  koppints a célra'});
 G.register({id:'klondike',name:'Klondike',icon:'🂡',mp:false,desc:'Classic solitaire, draw 1 or 3',start(root){
   const say=G.status(root);
   const BW=Math.min(innerWidth-24,520),GAP=4,W=Math.floor((BW-6*GAP)/7),H=Math.round(W*1.4),UP=Math.round(H*.32),DN=Math.round(H*.13);
@@ -8,13 +9,13 @@ G.register({id:'klondike',name:'Klondike',icon:'🂡',mp:false,desc:'Classic sol
   const btn=(t,f,alt)=>G.h('button',{class:'btn'+(alt?' alt':''),style:'padding:9px 10px;margin:3px',onclick:f},t);
   const modeBtn=btn('',()=>{draw3=!draw3;localStorage.setItem('klondike:d3',draw3?'1':'0');newGame()},1);
   root.append(bar,board);
-  bar.append(btn('New',()=>newGame(),1),btn('Undo',undo,1),btn('Auto',auto,1),modeBtn);
+  bar.append(btn(G.t('New'),()=>newGame(),1),btn(G.t('Undo'),undo,1),btn(G.t('Auto'),auto,1),modeBtn);
   function newGame(){
     const d=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({r,s,u:false});G.shuffle(d);
     st={stock:[],waste:[],found:[[],[],[],[]],tab:[[],[],[],[],[],[],[]]};
     for(let i=0;i<7;i++){for(let j=0;j<=i;j++)st.tab[i].push(d.pop());st.tab[i][i].u=true}
     st.stock=d;hist=[];moves=0;sel=null;won=false;lastTap=null;busy=false;
-    modeBtn.textContent=draw3?'Draw 3':'Draw 1';render();
+    modeBtn.textContent=draw3?G.t('Draw 3'):G.t('Draw 1');render();
   }
   const snap=()=>{hist.push(JSON.stringify([st,moves]));if(hist.length>300)hist.shift()};
   function undo(){if(busy||!hist.length)return;[st,moves]=JSON.parse(hist.pop());sel=null;won=false;render()}
@@ -73,9 +74,9 @@ G.register({id:'klondike',name:'Klondike',icon:'🂡',mp:false,desc:'Classic sol
       const end=y-(p.length?(p[p.length-1].u?UP:DN):0)+H;zone.style.height=Math.max(H,end-top0)+'px';maxY=Math.max(maxY,end+UP);
     });
     board.style.height=Math.max(maxY,top0+H*3.2)+'px';
-    if(!won&&st.found.every(f=>f.length===13)){won=true;const b=G.best('klondike',moves,true);say(`You won in ${moves} moves 🎉 (best ${b})`);
-      G.overlay('You won! 🎉',`${moves} moves`,[['New game',newGame]])}
-    else if(!won)say(`Moves: ${moves}  •  Stock ${st.stock.length}`+(sel?'  •  tap a destination':''));
+    if(!won&&st.found.every(f=>f.length===13)){won=true;const b=G.best('klondike',moves,true);say(G.t('You won in {0} moves 🎉 (best {1})',moves,b));
+      G.overlay(G.t('You won! 🎉'),G.t('{0} moves',moves),[[G.t('New game'),newGame]])}
+    else if(!won)say(sel?G.t('Moves: {0}  •  Stock {1}  •  tap a destination',moves,st.stock.length):G.t('Moves: {0}  •  Stock {1}',moves,st.stock.length));
   }
   // pointer handling: tap, double-tap and drag share one path
   let down=null,ghost=null;

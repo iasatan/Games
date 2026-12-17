@@ -1,6 +1,7 @@
+G.tr({'Loading…':'Betöltés…','3D not available':'A 3D nem elérhető','Wipeout!':'Kidőltél!','Distance {0} m • best {1} m':'Távolság: {0} m • rekord: {1} m','Play again':'Új játék','{0} m • speed {1} km/h • best {2} m':'{0} m • sebesség: {1} km/h • rekord: {2} m','Slope Rush':'Lejtőláz','Steer down an endless slope':'Irányíts egy végtelen lejtőn'});
 G.register({id:'slope',name:'Slope Rush',icon:'⛷️',mp:false,d3:true,desc:'Steer down an endless slope',start(root){
   let dead=false;G.onExit(()=>dead=true);
-  const say=G.status(root);say('Loading…');
+  const say=G.status(root);say(G.t('Loading…'));
   G.gl(root,{bg:0xbfdbfe,fog:[18,50],fov:62,reserve:215}).then(S=>{if(!dead)init(S)});
   function init(S){
     const T=S.THREE,{scene,camera,renderer}=S,st=G.tilt(root,S.canvas,{range:20});
@@ -46,7 +47,7 @@ G.register({id:'slope',name:'Slope Rush',icon:'⛷️',mp:false,d3:true,desc:'St
     }
     function showOver(){
       const m=Math.floor(dist-CS*2.5),b=G.best('slope',m);
-      G.overlay('Wipeout!',`Distance ${m} m • best ${b} m`,[['Play again',reset]]);
+      G.overlay(G.t('Wipeout!'),G.t('Distance {0} m • best {1} m',m,b),[[G.t('Play again'),reset]]);
     }
     function update(dt){
       const kF=state==='run';
@@ -76,7 +77,7 @@ G.register({id:'slope',name:'Slope Rush',icon:'⛷️',mp:false,d3:true,desc:'St
       grp.updateMatrixWorld(true);
       cp.set(x*.65,3.9+Math.max(py-R,-3),-dist+6.2);grp.localToWorld(cp);camera.position.copy(cp);
       look.set(x*.4,.4,-dist-9);grp.localToWorld(look);camera.lookAt(look);
-      const m=Math.max(0,Math.floor(dist-CS*2.5));if(m!==lastMeters){lastMeters=m;say(`${m} m • speed ${Math.round(spd*3.6)} km/h • best ${G.best('slope')||0} m`)}
+      const m=Math.max(0,Math.floor(dist-CS*2.5));if(m!==lastMeters){lastMeters=m;say(G.t('{0} m • speed {1} km/h • best {2} m',m,Math.round(spd*3.6),G.best('slope')||0))}
     }
     reset();
     G.loop(dt=>{if(dead)return;st.update();update(dt);renderer.render(scene,camera)});

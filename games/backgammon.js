@@ -1,3 +1,4 @@
+G.tr({'Backgammon':'Triktrak','Race, hit and bear off':'Versenyezz, üss le és vidd le a korongokat','🎲 Roll':'🎲 Dobás','↩ Undo':'↩ Vissza','OFF':'KI','Turn complete':'A kör véget ért','No legal moves — turn skipped':'Nincs érvényes lépés — kimarad a kör','{0} moves left — tap a checker':'{0} lépés maradt — koppints egy korongra','{0} move left — tap a checker':'{0} lépés maradt — koppints egy korongra','Tap a highlighted destination':'Koppints egy kiemelt célmezőre','Tap a checker':'Koppints egy korongra','You win! 🎉':'Nyertél! 🎉','CPU wins':'A gép nyert','Bear-off complete: {0} – {1}':'Kivitel kész: {0} – {1}','Close':'Bezár','CPU rolling…':'A gép dob…','CPU has no legal moves':'A gépnek nincs érvényes lépése','CPU hit you!':'A gép leütött!','CPU moving…':'A gép lép…','You are on the bar — roll':'A bárban vagy — dobj','Your turn — roll the dice':'Te jössz — dobj a kockával','You are white ⚪ moving 24→1. Roll to start':'Te vagy a fehér ⚪, 24→1 irányba lépsz. Dobj a kezdéshez'});
 G.register({id:'backgammon',name:'Backgammon',icon:'🎲',mp:true,desc:'Race, hit and bear off',start(root){
   const say=G.status(root);
   // State: a[1..24] signed counts (+ you, − CPU), bar[0]=you bar[1]=CPU, off[0]/off[1].
@@ -83,7 +84,7 @@ G.register({id:'backgammon',name:'Backgammon',icon:'🎲',mp:true,desc:'Race, hi
   const W=Math.min(innerWidth-20,400),u=W/14,TH=6*u,H=TH*2+u*.5,pad=u*.25;
   const [cv,cx]=G.canvas(root,W,H+pad*2);cv.style.background='#f5e6c4';
   const diceEl=G.h('div',{class:'row',style:'font-size:2.6rem;min-height:3.4rem;gap:10px'});
-  const rollBtn=G.h('button',{class:'btn',onclick:()=>humanRoll()},'🎲 Roll'),undoBtn=G.h('button',{class:'btn alt',onclick:()=>undo()},'↩ Undo');
+  const rollBtn=G.h('button',{class:'btn',onclick:()=>humanRoll()},G.t('🎲 Roll')),undoBtn=G.h('button',{class:'btn alt',onclick:()=>undo()},G.t('↩ Undo'));
   root.append(diceEl,G.h('div',{class:'row'},rollBtn,undoBtn));
   const colX=pt=>{const c=pt>=13?(pt<=18?pt-13:pt-19+7):(pt>=7?12-pt:13-pt);return c*u};
   const isTop=pt=>pt>=13;
@@ -115,7 +116,7 @@ G.register({id:'backgammon',name:'Backgammon',icon:'🎲',mp:true,desc:'Race, hi
     const tray=(n,p,topSide)=>{for(let k=0;k<n;k++){const y=topSide?pad+4+k*(H/2-8)/15:pad+H-4-(k+1)*(H/2-8)/15+ (H/2-8)/15*0;
       cx.fillStyle=p===1?'#f8fafc':'#1e293b';cx.strokeStyle=p===1?'#475569':'#000';cx.lineWidth=1;cx.fillRect(13*u+4,topSide?y:y,u-8,(H/2-8)/15-1);cx.strokeRect(13*u+4,y,u-8,(H/2-8)/15-1)}};
     tray(S.off[1],-1,true);tray(S.off[0],1,false);
-    if(hl.some(m=>m.to===0)){cx.fillStyle='#22c55e88';cx.fillRect(13*u+2,pad+H/2,u-4,H/2-2);cx.fillStyle='#052e16';cx.font=`700 ${u*.45}px sans-serif`;cx.textAlign='center';cx.fillText('OFF',13*u+u/2,pad+H*.75)}
+    if(hl.some(m=>m.to===0)){cx.fillStyle='#22c55e88';cx.fillRect(13*u+2,pad+H/2,u-4,H/2-2);cx.fillStyle='#052e16';cx.font=`700 ${u*.45}px sans-serif`;cx.textAlign='center';cx.fillText(G.t('OFF'),13*u+u/2,pad+H*.75)}
     // dice
     diceEl.innerHTML='';
     dice.forEach((d,i)=>diceEl.append(G.h('span',{style:used[i]?'opacity:.25':''},F[d-1])));
@@ -133,15 +134,15 @@ G.register({id:'backgammon',name:'Backgammon',icon:'🎲',mp:true,desc:'Race, hi
   function afterHumanMove(){
     const al=allowed(S,1,remaining());
     if(!al.length){
-      draw();say(hist.length?'Turn complete':'No legal moves — turn skipped');busy=true;
+      draw();say(hist.length?G.t('Turn complete'):G.t('No legal moves — turn skipped'));busy=true;
       G.later(()=>{busy=false;endHuman()},hist.length?400:1200);return;
     }
     sel=null;hl=[];
     if(S.bar[0]){select(25)}
-    else say(remaining().length+' move'+(remaining().length>1?'s':'')+' left — tap a checker');
+    else say(remaining().length>1?G.t('{0} moves left — tap a checker',remaining().length):G.t('{0} move left — tap a checker',remaining().length));
     draw();
   }
-  function select(from){sel=from;hl=allowed(S,1,remaining()).filter(m=>m.from===from);say('Tap a highlighted destination');draw()}
+  function select(from){sel=from;hl=allowed(S,1,remaining()).filter(m=>m.from===from);say(G.t('Tap a highlighted destination'));draw()}
   function undo(){if(busy||over||turn!==1||!hist.length)return;const h=hist.pop();S=h.s;used=h.used;lastTo=-1;sel=null;hl=[];afterHumanMove()}
   function tap(e){
     if(busy||over||turn!==1||!rolled)return;
@@ -154,7 +155,7 @@ G.register({id:'backgammon',name:'Backgammon',icon:'🎲',mp:true,desc:'Race, hi
     const dest=hl.filter(m=>m.to===pt);
     if(sel!==null&&dest.length){const m=dest.reduce((a,b)=>b.die<a.die?b:a);hist.push({s:S,used:used.slice()});S=doMove(S,1,m);mark(m.die);lastTo=pt;G.beep(400,.05);G.vibe(8);afterHumanMove();return}
     if(pt>=1&&srcs().includes(pt)){select(pt);return}
-    if(sel!==null){sel=null;hl=[];say('Tap a checker');draw()}
+    if(sel!==null){sel=null;hl=[];say(G.t('Tap a checker'));draw()}
   }
   cv.addEventListener('click',tap);
   function endHuman(){
@@ -162,19 +163,19 @@ G.register({id:'backgammon',name:'Backgammon',icon:'🎲',mp:true,desc:'Race, hi
     if(S.off[0]===15){fin();return}
     turn=-1;draw();cpuTurn();
   }
-  function fin(){over=true;const w=S.off[0]===15;say(w?'You win! 🎉':'CPU wins');G.overlay(w?'You win! 🎉':'CPU wins','Bear-off complete: '+S.off[0]+' – '+S.off[1],[['Close',()=>{}]]);draw()}
+  function fin(){over=true;const w=S.off[0]===15;say(w?G.t('You win! 🎉'):G.t('CPU wins'));G.overlay(w?G.t('You win! 🎉'):G.t('CPU wins'),G.t('Bear-off complete: {0} – {1}',S.off[0],S.off[1]),[[G.t('Close'),()=>{}]]);draw()}
   async function cpuTurn(){
-    busy=true;say('CPU rolling…');await G.sleep(600);
+    busy=true;say(G.t('CPU rolling…'));await G.sleep(600);
     dice=[1+G.rand(6),1+G.rand(6)];if(dice[0]===dice[1])dice=[dice[0],dice[0],dice[0],dice[0]];
     used=dice.map(()=>false);memo=new Map();draw();
     const seq=cpuSeq(S,-1,dice.slice());
-    if(!seq.length){say('CPU has no legal moves');await G.sleep(1200)}
+    if(!seq.length){say(G.t('CPU has no legal moves'));await G.sleep(1200)}
     for(const m of seq){await G.sleep(650);S=doMove(S,-1,m);mark(m.die);lastTo=25-m.to;draw();G.beep(300,.05);
-      say(S.bar[0]?'CPU hit you!':'CPU moving…')}
+      say(S.bar[0]?G.t('CPU hit you!'):G.t('CPU moving…'))}
     await G.sleep(300);busy=false;
     if(S.off[1]===15){fin();return}
     turn=1;dice=[];used=[];lastTo=-1;rolled=false;rollBtn.disabled=false;draw();
-    say(S.bar[0]?'You are on the bar — roll':'Your turn — roll the dice');
+    say(S.bar[0]?G.t('You are on the bar — roll'):G.t('Your turn — roll the dice'));
   }
-  draw();say('You are white ⚪ moving 24→1. Roll to start');
+  draw();say(G.t('You are white ⚪ moving 24→1. Roll to start'));
 }});

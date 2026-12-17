@@ -1,3 +1,4 @@
+G.tr({'Checkers':'Dáma','American draughts vs computer':'Amerikai dáma a gép ellen','New game':'Új játék','No moves — CPU wins':'Nincs lépésed — a gép nyert','You win! 🎉':'Nyertél! 🎉','Draw':'Döntetlen','Your move — you must jump':'Te jössz — ütened kell','Your move (red)':'Te jössz (piros)','CPU thinking…':'A gép gondolkodik…'});
 G.register({id:'checkers',name:'Checkers',icon:'🔴',mp:true,desc:'American draughts vs computer',start(root){
 //ENGINE-START
 const jumps=(B,s,king,side,path,caps,out)=>{const r=s>>3,c=s&7;let found=false;
@@ -38,7 +39,7 @@ const say=G.status(root);let B,turn,over,busy,token=0,path,cand,quiet;
 const s=Math.floor(Math.min(440,innerWidth-24)/8);
 const boardEl=G.h('div',{style:`display:grid;grid-template-columns:repeat(8,${s}px);border:2px solid #334155;border-radius:4px;overflow:hidden;touch-action:manipulation`});
 const cells=[];for(let i=0;i<64;i++){const c=G.h('button',{style:`width:${s}px;height:${s}px;border:0;padding:0;margin:0;font-size:${s*.55}px;line-height:1;display:flex;align-items:center;justify-content:center`,onclick:()=>tap(i)});cells.push(c);boardEl.append(c)}
-const ng=G.h('button',{class:'btn',onclick:()=>newGame()},'New game');
+const ng=G.h('button',{class:'btn',onclick:()=>newGame()},G.t('New game'));
 root.append(boardEl,G.h('div',{class:'row'},ng));
 let lastMove=null,legal=[];
 function view(){const V=B.slice();if(path.length>1){const p=V[path[0]];V[path[0]]=0;V[path[path.length-1]]=p;
@@ -51,9 +52,9 @@ function render(){const V=view(),dest=new Set(),movable=new Set();
     c.textContent='';c.style.boxShadow='';
     if(p){const d=G.h('div',{style:`width:${s*.78}px;height:${s*.78}px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:${s*.5}px;color:#facc15;background:${p>0?'#ef4444':'#1e293b'};box-shadow:inset 0 0 0 ${s*.06}px ${p>0?'#b91c1c':'#475569'},0 2px 3px #0006;${movable.has(i)?'outline:3px solid #4ade80;outline-offset:1px;':''}`},Math.abs(p)===2?'♚\uFE0E':'');c.append(d)}})}
 function endCheck(){legal=gen(B,turn);
-  if(!legal.length){over=true;say(turn===1?'No moves — CPU wins':'You win! 🎉');G.vibe(30);return true}
-  if(quiet>=80){over=true;say('Draw');return true}
-  say(turn===1?(legal[0].caps.length?'Your move — you must jump':'Your move (red)'):'');return false}
+  if(!legal.length){over=true;say(turn===1?G.t('No moves — CPU wins'):G.t('You win! 🎉'));G.vibe(30);return true}
+  if(quiet>=80){over=true;say(G.t('Draw'));return true}
+  say(turn===1?(legal[0].caps.length?G.t('Your move — you must jump'):G.t('Your move (red)')):'');return false}
 function finish(m){const p=B[m.path[0]];quiet=(m.caps.length||Math.abs(p)===1)?0:quiet+1;
   doMove(B,m);lastMove=[m.path[0],m.path[m.path.length-1]];path=[];cand=[];turn=-turn;G.beep(m.caps.length?300:440,.06);render()}
 function tap(i){if(over||busy||turn!==1)return;
@@ -63,9 +64,9 @@ function tap(i){if(over||busy||turn!==1)return;
     if(path.length===1){path=[];cand=[]}else return}
   if(B[i]>0&&!path.length){const c=legal.filter(m=>m.path[0]===i);if(c.length){path=[i];cand=c}}
   render()}
-async function after(){if(endCheck())return;busy=true;const my=token;say('CPU thinking…');await G.sleep(40);if(my!==token)return;
+async function after(){if(endCheck())return;busy=true;const my=token;say(G.t('CPU thinking…'));await G.sleep(40);if(my!==token)return;
   const t0=performance.now(),m=think(B,-1,800),dt=performance.now()-t0;if(dt<400)await G.sleep(400-dt);if(my!==token)return;
   finish(m);busy=false;endCheck();render()}
-function newGame(){token++;B=start();turn=1;over=false;busy=false;path=[];cand=[];quiet=0;lastMove=null;legal=gen(B,1);render();say('Your move (red)')}
+function newGame(){token++;B=start();turn=1;over=false;busy=false;path=[];cand=[];quiet=0;lastMove=null;legal=gen(B,1);render();say(G.t('Your move (red)'))}
 newGame();
 }});

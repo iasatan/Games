@@ -1,9 +1,10 @@
+G.tr({'Loading…':'Betöltés…','3D not available':'A 3D nem elérhető','🔥 HOLD TO BOOST':'🔥 TARTSD A GYORSÍTÁSHOZ','Ship destroyed':'Az űrhajó megsemmisült','Score {0} • wave {1} • best {2}':'Pont: {0} • {1}. hullám • rekord: {2}','Fly again':'Újra repülök','🚀 {0}  🌊 Wave {1}':'🚀 {0}  🌊 {1}. hullám',' BOSS':' FŐELLENSÉG','Star Fighter':'Csillagharcos','Tilt to fly, shoot, survive waves':'Döntéssel repülj, lőj, élj túl hullámokat'});
 G.register({id:'spacefly',name:'Star Fighter',icon:'🚀',mp:false,d3:true,desc:'Tilt to fly, shoot, survive waves',start(root){
-  const say=G.status(root);say('Loading…');
+  const say=G.status(root);say(G.t('Loading…'));
   const hpBar=G.h('div',{style:'width:min(360px,92vw);height:10px;border-radius:5px;background:#cbd5e1;overflow:hidden;margin-bottom:6px'}),hpFill=G.h('div',{style:'height:100%;width:100%;background:#4ade80'});
   hpBar.append(hpFill);root.append(hpBar);
   let dead=false;G.onExit(()=>dead=true);
-  G.gl(root,{bg:0x070b24,fog:[60,150],fov:65,reserve:300}).then(ctx=>{if(!dead)init(ctx)}).catch(()=>say('3D not available'));
+  G.gl(root,{bg:0x070b24,fog:[60,150],fov:65,reserve:300}).then(ctx=>{if(!dead)init(ctx)}).catch(()=>say(G.t('3D not available')));
   function init({THREE,renderer,scene,camera,canvas}){
     G.onExit(()=>scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()}));
     const XR=5.5,YR=3.2,M=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c,flatShading:true},o));
@@ -35,7 +36,7 @@ G.register({id:'spacefly',name:'Star Fighter',icon:'🚀',mp:false,d3:true,desc:
     const pw=mk(4,()=>new THREE.Mesh(pwG,new THREE.MeshBasicMaterial({color:0xffffff})));
     const exG=new THREE.IcosahedronGeometry(1,0),exM=new THREE.MeshBasicMaterial({color:0xffa94d}),ex=mk(16,()=>new THREE.Mesh(exG,exM));
     const st=G.tilt(root,canvas,{range:20});
-    const btn=G.h('button',{class:'btn',style:'width:min(360px,92vw);height:64px;font-size:1.3rem;touch-action:none;background:#f97316'},'🔥 HOLD TO BOOST');
+    const btn=G.h('button',{class:'btn',style:'width:min(360px,92vw);height:64px;font-size:1.3rem;touch-action:none;background:#f97316'},G.t('🔥 HOLD TO BOOST'));
     root.append(btn);
     let boost=false;const bo=v=>e=>{e.preventDefault();boost=v};
     btn.addEventListener('pointerdown',bo(true));['pointerup','pointercancel','pointerleave'].forEach(n=>btn.addEventListener(n,bo(false)));
@@ -59,7 +60,7 @@ G.register({id:'spacefly',name:'Star Fighter',icon:'🚀',mp:false,d3:true,desc:
       if(e.k==='boss'||(e.k==='enemy'&&Math.random()<.25)||(e.k==='ast'&&Math.random()<.05)){const p=free(pw);if(p){const ty=e.k==='boss'?G.rand(3):G.rand(3);p.visible=true;p.userData={ty};p.material.color.setHex(pwC[ty]);p.position.copy(e.m.position);p.position.z=Math.min(p.position.z,-5);ents.push({m:p,k:'pw',r:1,ty})}}};
     const hurt=d=>{if(shieldT>0){shieldT=Math.max(0,shieldT-1.5);G.beep(300,.05);return}hp-=d;G.vibe(30);G.beep(150,.12);
       if(hp<=0&&!over){hp=0;over=true;boom(ship.position,3);ship.visible=false;const b=G.best('spacefly',score);
-        G.later(()=>{if(!dead)G.overlay('Ship destroyed',`Score ${score} • wave ${wave} • best ${b}`,[['Fly again',()=>{ship.visible=true;reset()}]])},700)}};
+        G.later(()=>{if(!dead)G.overlay(G.t('Ship destroyed'),G.t('Score {0} • wave {1} • best {2}',score,wave,b),[[G.t('Fly again'),()=>{ship.visible=true;reset()}]])},700)}};
     const stars=sg.attributes.position;
     reset();
     G.loop(dt=>{
@@ -99,7 +100,7 @@ G.register({id:'spacefly',name:'Star Fighter',icon:'🚀',mp:false,d3:true,desc:
         if(!over&&Math.abs(p.z)<1.1&&Math.abs(p.x-sx)<1.2&&Math.abs(p.y-sy)<.9){b.visible=false;hurt(10)}}
       for(const o of ex)if(o.visible){const u=o.userData;u.t+=dt*2.5;if(u.t>=1){o.visible=false;continue}o.scale.setScalar(u.s*Math.sin(u.t*Math.PI)+.05)}
       hpFill.style.width=hp+'%';hpFill.style.background=hp>50?'#4ade80':hp>25?'#facc15':'#f87171';
-      const s=`🚀 ${Math.floor(score)}  🌊 Wave ${wave}${wave%5===0&&bossAlive?' BOSS':''}${shieldT>0?' 🛡':''}${spreadT>0?' ✦':''}`;if(s!==shown){shown=s;say(s)}
+      const s=G.t('🚀 {0}  🌊 Wave {1}',Math.floor(score),wave)+(wave%5===0&&bossAlive?G.t(' BOSS'):'')+(shieldT>0?' 🛡':'')+(spreadT>0?' ✦':'');if(s!==shown){shown=s;say(s)}
       camera.position.set(sx*.55,sy*.5+1.8,7.5);camera.lookAt(sx*.3,sy*.3,-20);
       renderer.render(scene,camera);
     });

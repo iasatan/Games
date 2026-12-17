@@ -1,3 +1,20 @@
+G.tr({
+  'Dungeon Crawl':'Kazamata','10 floors, permadeath':'10 szint, végleges halál',
+  'Rat':'Patkány','Bat':'Denevér','Snake':'Kígyó','Goblin':'Goblin','Skeleton':'Csontváz','Orc':'Ork','Ghost':'Szellem','Gorilla':'Gorilla','Demon':'Démon','Dragon':'Sárkány',
+  'Dagger':'Tőr','Short sword':'Rövid kard','Mace':'Buzogány','Sword':'Kard','Axe':'Balta','War hammer':'Csatakalapács','Greatsword':'Hosszú kard','Blade of Dawn':'Hajnal pengéje',
+  'Leather':'Bőrpáncél','Studded':'Szegecselt','Chain mail':'Láncing','Scale mail':'Pikkelypáncél','Plate':'Lemezpáncél','Mithril':'Mithril',
+  'Find the stairs ▼. Swipe or use the pad to move.':'Keresd a lépcsőt ▼. Húzással vagy a gombokkal mozogj.','Floor {0}.':'{0}. szint.',
+  'F{0} ❤️{1}/{2} ⚔️{3} 🛡️{4} 🧪{5} Lv{6} 💰{7}':'E{0} ❤️{1}/{2} ⚔️{3} 🛡️{4} 🧪{5} Sz{6} 💰{7}',
+  'You died ☠️':'Meghaltál ☠️','{0}. Floor {1}, score {2} (best {3})':'{0}. {1}. szint, pontszám: {2} (rekord: {3})','New run':'Új játék',
+  'Escaped the dungeon! 🏆':'Kijutottál a kazamatából! 🏆','You conquered all {0} floors. Score {1} (best {2})':'Mind a(z) {0} szintet meghódítottad. Pontszám: {1} (rekord: {2})',
+  'Level up! You are level {0}.':'Szintet léptél! Most a(z) {0}. szinten vagy.','LEVEL UP':'SZINTLÉPÉS',
+  '+{0} gold':'+{0} arany','You found a health potion 🧪':'Találtál egy gyógyitalt 🧪',
+  'Equipped {0} (+{1} ⚔️)':'Felszerelted: {0} (+{1} ⚔️)','{0} is worse than yours; left it.':'{0} rosszabb a tiédnél, ott hagytad.','Wearing {0} (+{1} 🛡️)':'Viseled: {0} (+{1} 🛡️)',
+  'The {0} hits you for {1}.':'{0} {1} sebzést okozott neked.','Slain by a {0}':'Megölt: {0}',
+  'You slay the {0}! (+{1})':'Legyőzted: {0}! (+{1})','You hit the {0} for {1}.':'Eltaláltad: {0}, {1} sebzés.',
+  'You wait.':'Vársz.','No potions.':'Nincs több italod.','Already at full health.':'Az életerőd már tele van.','You drink a potion.':'Megittál egy gyógyitalt.',
+  '🧪 Drink':'🧪 Ivás','⏳ Wait':'⏳ Várás'
+});
 G.register({id:'roguelike',name:'Dungeon Crawl',icon:'🗡️',mp:false,desc:'10 floors, permadeath',start(root){
   const MW=40,MH=30,MAXD=10,VW=13,T=Math.floor(Math.min(360,innerWidth-24)/VW),VH=Math.max(9,Math.min(13,Math.floor((innerHeight-330)/T)));
   const say=G.status(root),log=G.h('div',{class:'info',style:'min-height:2.6em;max-width:'+(VW*T)+'px'}),[cv,x]=G.canvas(root,VW*T,VH*T);
@@ -40,31 +57,31 @@ G.register({id:'roguelike',name:'Dungeon Crawl',icon:'🗡️',mp:false,desc:'10
       if(Math.random()<.18){const c=freeCell(r),t=Math.min(ARM.length-1,G.rand(1+Math.ceil(d*.55)));if(c)items.push({x:c[0],y:c[1],k:'arm',v:t})}}
     if(d===MAXD){const c=freeCell(far);if(c)mons.push(mkMon(MON[9],...c))}
     if(!items.some(i=>i.k==='pot')){const c=freeCell(rooms[1]);if(c)items.push({x:c[0],y:c[1],k:'pot'})}
-    fov();msg(d===1?'Find the stairs ▼. Swipe or use the pad to move.':`Floor ${d}.`);hud()};
+    fov();msg(d===1?G.t('Find the stairs ▼. Swipe or use the pad to move.'):G.t('Floor {0}.',d));hud()};
   const fov=()=>{vis=Array.from({length:MH},()=>new Array(MW).fill(0));const R=7;
     for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){if(i*i+j*j>R*R+2)continue;const tx=pl.x+i,ty=pl.y+j;if(!inb(tx,ty))continue;
       const n=Math.max(Math.abs(i),Math.abs(j));let ok=true;
       for(let s=1;s<n;s++){const px=Math.round(pl.x+i*s/n),py=Math.round(pl.y+j*s/n);if(map[py][px]===1){ok=false;break}}
       if(ok){vis[ty][tx]=1;seen[ty][tx]=1}}};
   const wAtk=()=>2+(pl.weap?pl.weap.v:0)+pl.lvl-1+(pl.weap?0:0),aDef=()=>pl.arm?pl.arm.v:0;
-  const hud=()=>say(`F${depth} ❤️${pl.hp}/${pl.mhp} ⚔️${wAtk()} 🛡️${aDef()} 🧪${pl.pots} Lv${pl.lvl} 💰${score}`);
+  const hud=()=>say(G.t('F{0} ❤️{1}/{2} ⚔️{3} 🛡️{4} 🧪{5} Lv{6} 💰{7}',depth,pl.hp,pl.mhp,wAtk(),aDef(),pl.pots,pl.lvl,score));
   const fl=(a,b,t,c)=>floats.push({x:a,y:b,t,c,l:.8});
   const die=why=>{over=true;const b=G.best('roguelike',score);hud();
-    G.overlay('You died ☠️',`${why}. Floor ${depth}, score ${score} (best ${b})`,[['New run',()=>start()]])};
+    G.overlay(G.t('You died ☠️'),G.t('{0}. Floor {1}, score {2} (best {3})',why,depth,score,b),[[G.t('New run'),()=>start()]])};
   const win=()=>{over=true;score+=500+pl.hp*5+pl.lvl*20;const b=G.best('roguelike',score);
-    G.overlay('Escaped the dungeon! 🏆',`You conquered all ${MAXD} floors. Score ${score} (best ${b})`,[['New run',()=>start()]])};
-  const gain=xp=>{pl.xp+=xp;while(pl.xp>=pl.lvl*12){pl.xp-=pl.lvl*12;pl.lvl++;pl.mhp+=5;pl.hp=Math.min(pl.mhp,pl.hp+8);msg(`Level up! You are level ${pl.lvl}.`);fl(pl.x,pl.y,'LEVEL UP','#fde047');G.beep(900,.2)}};
+    G.overlay(G.t('Escaped the dungeon! 🏆'),G.t('You conquered all {0} floors. Score {1} (best {2})',MAXD,score,b),[[G.t('New run'),()=>start()]])};
+  const gain=xp=>{pl.xp+=xp;while(pl.xp>=pl.lvl*12){pl.xp-=pl.lvl*12;pl.lvl++;pl.mhp+=5;pl.hp=Math.min(pl.mhp,pl.hp+8);msg(G.t('Level up! You are level {0}.',pl.lvl));fl(pl.x,pl.y,G.t('LEVEL UP'),'#fde047');G.beep(900,.2)}};
   const pickup=()=>{const i=items.findIndex(t=>t.x===pl.x&&t.y===pl.y);if(i<0)return;const t=items.splice(i,1)[0];
-    if(t.k==='gold'){score+=t.v;msg(`+${t.v} gold`);G.beep(1000,.05)}
-    else if(t.k==='pot'){pl.pots++;msg('You found a health potion 🧪')}
-    else if(t.k==='weap'){const w=WEAP[t.v];if(!pl.weap||w[1]>pl.weap.v){pl.weap={n:w[0],v:w[1]};msg(`Equipped ${w[0]} (+${w[1]} ⚔️)`)}else msg(`${w[0]} is worse than yours; left it.`)}
-    else if(t.k==='arm'){const a=ARM[t.v];if(!pl.arm||a[1]>pl.arm.v){pl.arm={n:a[0],v:a[1]};msg(`Wearing ${a[0]} (+${a[1]} 🛡️)`)}else msg(`${a[0]} is worse than yours; left it.`)}};
+    if(t.k==='gold'){score+=t.v;msg(G.t('+{0} gold',t.v));G.beep(1000,.05)}
+    else if(t.k==='pot'){pl.pots++;msg(G.t('You found a health potion 🧪'))}
+    else if(t.k==='weap'){const w=WEAP[t.v];if(!pl.weap||w[1]>pl.weap.v){pl.weap={n:w[0],v:w[1]};msg(G.t('Equipped {0} (+{1} ⚔️)',G.t(w[0]),w[1]))}else msg(G.t('{0} is worse than yours; left it.',G.t(w[0])))}
+    else if(t.k==='arm'){const a=ARM[t.v];if(!pl.arm||a[1]>pl.arm.v){pl.arm={n:a[0],v:a[1]};msg(G.t('Wearing {0} (+{1} 🛡️)',G.t(a[0]),a[1]))}else msg(G.t('{0} is worse than yours; left it.',G.t(a[0])))}};
   const monsAct=()=>{dist=bfs(pl.x,pl.y);
     for(const m of mons){if(over)return;const d=dist[m.y][m.x];
       if(!m.awake){if(vis[m.y][m.x]||(d>=0&&d<=5))m.awake=1;else continue}
       if(d<0)continue;
-      if(d===1){const dmg=Math.max(1,m.atk+G.rand(3)-1-aDef());pl.hp-=dmg;fl(pl.x,pl.y,'-'+dmg,'#f87171');flash=.15;G.vibe(25);G.beep(150,.08);msg(`The ${m.n} hits you for ${dmg}.`);
-        if(pl.hp<=0){hud();die(`Slain by a ${m.n}`);return}continue}
+      if(d===1){const dmg=Math.max(1,m.atk+G.rand(3)-1-aDef());pl.hp-=dmg;fl(pl.x,pl.y,'-'+dmg,'#f87171');flash=.15;G.vibe(25);G.beep(150,.08);msg(G.t('The {0} hits you for {1}.',G.t(m.n),dmg));
+        if(pl.hp<=0){hud();die(G.t('Slain by a {0}',G.t(m.n)));return}continue}
       if(m.bat&&Math.random()<.5){const [dx,dy]=[[1,0],[-1,0],[0,1],[0,-1]][G.rand(4)];if(floor(m.x+dx,m.y+dy)&&!occ(m.x+dx,m.y+dy)){m.x+=dx;m.y+=dy}continue}
       if(d>14)continue;
       let best=null;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=m.x+dx,ny=m.y+dy;if(!inb(nx,ny)||dist[ny][nx]<0||dist[ny][nx]>=d||occ(nx,ny))continue;if(!best||Math.random()<.5)best=[nx,ny]}
@@ -74,15 +91,15 @@ G.register({id:'roguelike',name:'Dungeon Crawl',icon:'🗡️',mp:false,desc:'10
   const act=(dx,dy)=>{if(over)return;
     const nx=pl.x+dx,ny=pl.y+dy,m=mons.find(q=>q.x===nx&&q.y===ny);
     if(m){const dmg=wAtk()+G.rand(3)-(m.boss?0:0);m.hp-=dmg;m.awake=1;fl(m.x,m.y,'-'+dmg,'#fff');G.beep(300,.05);
-      if(m.hp<=0){mons.splice(mons.indexOf(m),1);score+=m.xp;msg(`You slay the ${m.n}! (+${m.xp})`);gain(m.xp);if(Math.random()<.2)items.push({x:m.x,y:m.y,k:'pot'})}
-      else msg(`You hit the ${m.n} for ${dmg}.`)}
+      if(m.hp<=0){mons.splice(mons.indexOf(m),1);score+=m.xp;msg(G.t('You slay the {0}! (+{1})',G.t(m.n),m.xp));gain(m.xp);if(Math.random()<.2)items.push({x:m.x,y:m.y,k:'pot'})}
+      else msg(G.t('You hit the {0} for {1}.',G.t(m.n),dmg))}
     else if(floor(nx,ny)){pl.x=nx;pl.y=ny;pickup();
       if(nx===stairs.x&&ny===stairs.y){score+=depth*50;if(depth>=MAXD){hud();win();return}G.beep(500,.15);newFloor(depth+1);return}}
     else return;
     endTurn()};
-  const wait=()=>{if(!over){msg('You wait.');endTurn()}};
-  const potion=()=>{if(over)return;if(pl.pots<1){msg('No potions.');return}if(pl.hp>=pl.mhp){msg('Already at full health.');return}
-    pl.pots--;const h=15+depth*2;pl.hp=Math.min(pl.mhp,pl.hp+h);fl(pl.x,pl.y,'+'+h,'#4ade80');msg('You drink a potion.');G.beep(700,.1);endTurn()};
+  const wait=()=>{if(!over){msg(G.t('You wait.'));endTurn()}};
+  const potion=()=>{if(over)return;if(pl.pots<1){msg(G.t('No potions.'));return}if(pl.hp>=pl.mhp){msg(G.t('Already at full health.'));return}
+    pl.pots--;const h=15+depth*2;pl.hp=Math.min(pl.mhp,pl.hp+h);fl(pl.x,pl.y,'+'+h,'#4ade80');msg(G.t('You drink a potion.'));G.beep(700,.1);endTurn()};
   const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
   const start=()=>{pl=null;over=false;turn=0;score=0;floats=[];newFloor(1)};
   G.swipe(cv,d=>act(...D[d]));
@@ -90,7 +107,7 @@ G.register({id:'roguelike',name:'Dungeon Crawl',icon:'🗡️',mp:false,desc:'10
   const pad=G.h('div',{class:'row',style:'gap:10px;margin-top:6px'});
   const sb=(t,fn)=>G.h('button',{class:'btn alt',style:'touch-action:none;width:72px;height:56px;font-size:1.1rem;margin:0',onpointerdown:e=>{e.preventDefault();fn()}},t);
   const left=G.h('div');G.dpad(left,d=>act(...D[d]));
-  pad.append(sb('🧪 Drink',potion),left,sb('⏳ Wait',wait));root.append(pad);
+  pad.append(sb(G.t('🧪 Drink'),potion),left,sb(G.t('⏳ Wait'),wait));root.append(pad);
   const km={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};
   G.keys((k,e)=>{if(km[k]){e.preventDefault();act(...D[km[k]])}else if(k===' '||k==='.'){e.preventDefault();wait()}else if(k==='q'||k==='p')potion()});
   const camX=()=>Math.max(0,Math.min(MW-VW,pl.x-(VW>>1))),camY=()=>Math.max(0,Math.min(MH-VH,pl.y-(VH>>1)));

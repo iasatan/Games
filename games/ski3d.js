@@ -1,7 +1,8 @@
+G.tr({'Loading…':'Betöltés…','3D not available':'A 3D nem elérhető','🌀 HOLD IN AIR TO FLIP':'🌀 TARTSD A FORGÁSHOZ','Wipeout!':'Kidőltél!','Score {0} • {1} m • best {2}':'Pont: {0} • {1} m • rekord: {2}','Ski again':'Újra síelek','Bad landing!':'Rossz landolás!','{0}FLIP +{1}':'{0}FORGÁS +{1}','Air +{0}':'Levegő +{0}','Gate +{0}':'Kapu +{0}','Missed gate':'Kihagyott kapu','Alpine Ski':'Alpesi síelés','Carve, tuck, jump & pass the gates':'Kanyarodj, guggolj, ugorj és hajts át a kapukon'});
 G.register({id:'ski',name:'Alpine Ski',icon:'🎿',mp:false,d3:true,desc:'Carve, tuck, jump & pass the gates',start(root){
-  const say=G.status(root);say('Loading…');
+  const say=G.status(root);say(G.t('Loading…'));
   let dead=false;G.onExit(()=>dead=true);
-  G.gl(root,{bg:0xdbe9f7,fog:[60,190],fov:62,reserve:300}).then(ctx=>{if(!dead)init(ctx)}).catch(()=>say('3D not available'));
+  G.gl(root,{bg:0xdbe9f7,fog:[60,190],fov:62,reserve:300}).then(ctx=>{if(!dead)init(ctx)}).catch(()=>say(G.t('3D not available')));
   function init({THREE,renderer,scene,camera,canvas}){
     G.onExit(()=>scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()}));
     const S=.2,gy=z=>z*S,tilt=-Math.atan(S),RL=7,RH=1.8,FAR=185;
@@ -36,7 +37,7 @@ G.register({id:'ski',name:'Alpine Ski',icon:'🎿',mp:false,d3:true,desc:'Carve,
     add(new THREE.BoxGeometry(.5,.5,.3),L(0x1e293b),body,0,.45,0);
     [-.22,.22].forEach(x=>add(new THREE.BoxGeometry(.1,.06,1.7),L(0xfacc15),sk,x,.05,0));
     const st=G.tilt(root,canvas,{range:22});
-    const trick=G.h('button',{class:'btn',style:'width:min(360px,92vw);height:56px;font-size:1.2rem;touch-action:none;background:#8b5cf6'},'🌀 HOLD IN AIR TO FLIP');root.append(trick);
+    const trick=G.h('button',{class:'btn',style:'width:min(360px,92vw);height:56px;font-size:1.2rem;touch-action:none;background:#8b5cf6'},G.t('🌀 HOLD IN AIR TO FLIP'));root.append(trick);
     let flip=false;const fl=v=>e=>{e.preventDefault();flip=v};trick.addEventListener('pointerdown',fl(true));['pointerup','pointercancel','pointerleave'].forEach(n=>trick.addEventListener(n,fl(false)));trick.addEventListener('contextmenu',e=>e.preventDefault());
     G.keys((k,e)=>{if(k===' '){flip=true;e.preventDefault()}});const ku=e=>{if(e.key===' ')flip=false};addEventListener('keyup',ku);G.onExit(()=>removeEventListener('keyup',ku));
     let px,vx,speed,hy,vy,air,flipA,dist,gatesN,streak,lives,inv,score,over,t=0,nextRow,nextGate,nextRamp,gx,rx,shown='',jumpPts,msg='',msgT=0,shake=0;
@@ -50,7 +51,7 @@ G.register({id:'ski',name:'Alpine Ski',icon:'🎿',mp:false,d3:true,desc:'Carve,
     const reset=()=>{trees.clear();rocks.clear();mounds.clear();gates.forEach(g=>{g.visible=false;g.userData.z=1e5});ramps.forEach(r=>{r.visible=false;r.userData.z=1e5});
       px=vx=0;speed=16;hy=vy=0;air=0;flipA=0;dist=0;gatesN=0;streak=0;lives=3;inv=0;score=0;jumpPts=0;over=false;nextRow=-12;nextGate=-50;nextRamp=-85;gx=0;rx=0;shown='';pz=0};
     const crash=()=>{inv=1.5;lives--;speed*=.35;shake=.5;G.vibe(60);G.beep(120,.25);streak=0;
-      if(lives<=0){over=true;const f=Math.floor(score),b=G.best('ski',f);G.later(()=>{if(!dead)G.overlay('Wipeout!',`Score ${f} • ${Math.floor(dist)} m • best ${b}`,[['Ski again',reset]])},600)}};
+      if(lives<=0){over=true;const f=Math.floor(score),b=G.best('ski',f);G.later(()=>{if(!dead)G.overlay(G.t('Wipeout!'),G.t('Score {0} • {1} m • best {2}',f,Math.floor(dist),b),[[G.t('Ski again'),reset]])},600)}};
     reset();
     G.loop(dt=>{
       t+=dt;st.update();
@@ -67,7 +68,7 @@ G.register({id:'ski',name:'Alpine Ski',icon:'🎿',mp:false,d3:true,desc:'Carve,
         if(air>0){air+=dt;vy-=19*dt;hy+=vy*dt;if(flip)flipA+=dt*9;
           if(hy<=surf){hy=surf;const pts=Math.floor(air*60);
             if(air>.35){const n=Math.round(flipA/6.283),miss=Math.abs(flipA-n*6.283);
-              if(flipA>1&&miss>1.2){speed*=.5;shake=.3;popup('Bad landing!');G.beep(140,.2)}else{const b=pts+n*200;score+=b;popup(n?`${n>1?n+'x ':''}FLIP +${b}`:`Air +${b}`);G.beep(880,.1)}}
+              if(flipA>1&&miss>1.2){speed*=.5;shake=.3;popup(G.t('Bad landing!'));G.beep(140,.2)}else{const b=pts+n*200;score+=b;popup(n?G.t('{0}FLIP +{1}',n>1?n+'x ':'',b):G.t('Air +{0}',b));G.beep(880,.1)}}
             air=0;vy=0;flipA=0}}
         // spawn
         const fz=pz-FAR;
@@ -78,7 +79,7 @@ G.register({id:'ski',name:'Alpine Ski',icon:'🎿',mp:false,d3:true,desc:'Carve,
             for(const p of[trees,rocks])p.d.forEach(o=>{if(o.alive&&Math.abs(o.x-rx)<5.5&&o.z<nextRamp+5&&o.z>nextRamp-RL-8)p.kill(o)});nextRamp-=85+G.rand(50)}}
         // gates
         for(const g of gates){const u=g.userData;if(!g.visible)continue;if(!u.done&&pz<=u.z){u.done=true;
-            if(Math.abs(px-u.x)<3.6){gatesN++;streak++;const b=100+Math.min(streak,8)*25;score+=b;popup(`Gate +${b}`);G.beep(700+streak*50,.1)}else{streak=0;popup('Missed gate');G.beep(200,.1)}}
+            if(Math.abs(px-u.x)<3.6){gatesN++;streak++;const b=100+Math.min(streak,8)*25;score+=b;popup(G.t('Gate +{0}',b));G.beep(700+streak*50,.1)}else{streak=0;popup(G.t('Missed gate'));G.beep(200,.1)}}
           if(u.z>pz+20){g.visible=false;u.z=1e5}}
         for(const r of ramps)if(r.visible&&r.userData.z>pz+20){r.visible=false;r.userData.z=1e5}
         // collisions

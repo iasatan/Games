@@ -1,6 +1,10 @@
+G.tr({'Ball Course':'Labdapálya','Tilt the platform, reach the goal':'Döntsd a platformot, érj a célba','Loading…':'Betöltés…','Game over':'Vége a játéknak',
+'{0} • Score {1} (best {2})':'{0} • Pont: {1} (rekord: {2})','Play again':'Újra','Course cleared! 🏆':'Pálya teljesítve! 🏆','Level {0} clear!':'{0}. szint kész!',
+'+{0} (time {1}, gems {2}) • Score {3}':'+{0} (idő {1}, drágakő {2}) • Pont: {3}','Next level ▶':'Következő szint ▶','You fell!':'Leestél!','Time up!':'Lejárt az idő!',
+'L{0}/{1} ❤️{2} 💎{3}/{4} ⏱{5} ★{6}':'Sz{0}/{1} ❤️{2} 💎{3}/{4} ⏱{5} ★{6}'});
 G.register({id:'rollball',name:'Ball Course',icon:'🏀',mp:false,d3:true,desc:'Tilt the platform, reach the goal',start(root){
   let dead=false;G.onExit(()=>dead=true);
-  const say=G.status(root);say('Loading…');
+  const say=G.status(root);say(G.t('Loading…'));
   // S start, G goal, # floor, o gem, B bumper, . empty. Moving platforms: c,r tile centre, ax axis, rg range (tiles), sp speed, ph phase
   const LV=[
     {m:['S#o#o#o#G']},
@@ -50,12 +54,12 @@ G.register({id:'rollball',name:'Ball Course',icon:'🏀',mp:false,d3:true,desc:'
     const onTile=(x,z,m)=>tiles.some(([a,b])=>Math.abs(x-a*TS)<=TS/2+m&&Math.abs(z-b*TS)<=TS/2+m);
     function lose(why){
       if(state!=='play')return;state='lost';sT=0;G.beep(160,.35);G.vibe(60);lives--;
-      if(lives<=0){over=true;const b=G.best('rollball',score);G.overlay('Game over',`${why} • Score ${score} (best ${b})`,[['Play again',()=>{lives=3;score=0;over=false;load(0)}]])}
+      if(lives<=0){over=true;const b=G.best('rollball',score);G.overlay(G.t('Game over'),G.t('{0} • Score {1} (best {2})',why,score,b),[[G.t('Play again'),()=>{lives=3;score=0;over=false;load(0)}]])}
     }
     function win(){
       state='won';sT=0;const bonus=Math.max(0,Math.round((limit-tm)*5)),gb=gemN*50;score+=100+bonus+gb;G.beep(880,.2);G.vibe(40);
       const last=lvl===LV.length-1;G.best('rollball',score);
-      G.overlay(last?'Course cleared! 🏆':`Level ${lvl+1} clear!`,`+${100+bonus+gb} (time ${bonus}, gems ${gb}) • Score ${score}`,last?[['Play again',()=>{lives=3;score=0;load(0)}]]:[['Next level ▶',()=>load(lvl+1)]]);
+      G.overlay(last?G.t('Course cleared! 🏆'):G.t('Level {0} clear!',lvl+1),G.t('+{0} (time {1}, gems {2}) • Score {3}',100+bonus+gb,bonus,gb,score),last?[[G.t('Play again'),()=>{lives=3;score=0;load(0)}]]:[[G.t('Next level ▶'),()=>load(lvl+1)]]);
     }
     function physics(h){
       let sup=false;
@@ -76,8 +80,8 @@ G.register({id:'rollball',name:'Ball Course',icon:'🏀',mp:false,d3:true,desc:'
         const n=3;for(let i=0;i<n;i++)physics(dt/n);
         for(const g of gems)if(!g.got&&Math.hypot(px-g.x,pz-g.z)<.8&&py<1.2){g.got=true;g.m.visible=false;gemN++;score+=10;G.beep(980,.06)}
         if(Math.hypot(px-goalP[0],pz-goalP[1])<.7&&py<R+.2)win();
-        else if(py<-9)lose('You fell!');
-        else if(tm>limit)lose('Time up!');
+        else if(py<-9)lose(G.t('You fell!'));
+        else if(tm>limit)lose(G.t('Time up!'));
       }else if(state==='lost'||state==='won'){sT+=dt;if(state==='lost'){vy-=22*dt;py+=vy*dt;px+=vx*dt;pz+=vz*dt;if(sT>1&&!over){respawn();tm=0}}}
       gems.forEach(g=>g.m.rotation.y+=dt*2.5);bump.forEach(b=>{b.s=Math.max(0,b.s-dt);b.m.scale.setScalar(1+b.s*1.5)});
       grp.rotation.set(-tl.y*.3,0,-tl.x*.3);
@@ -85,7 +89,7 @@ G.register({id:'rollball',name:'Ball Course',icon:'🏀',mp:false,d3:true,desc:'
       ball.position.set(px,py,pz);
       const s=Math.hypot(vx,vz);if(s>.01&&state==='play'&&py<=R+.06){axis.set(vz,0,-vx).normalize();ball.rotateOnWorldAxis(axis,s*dt/R)}
       const cy=Math.max(py,-1);camera.position.set(px,cy+9,pz+7);camera.lookAt(px,cy,pz-2);
-      const txt=`L${lvl+1}/${LV.length} ❤️${lives} 💎${gemN}/${tot} ⏱${Math.max(0,Math.ceil(limit-tm))} ★${score}`;
+      const txt=G.t('L{0}/{1} ❤️{2} 💎{3}/{4} ⏱{5} ★{6}',lvl+1,LV.length,lives,gemN,tot,Math.max(0,Math.ceil(limit-tm)),score);
       if(txt!==lastTxt){lastTxt=txt;say(txt)}
     }
     load(0);

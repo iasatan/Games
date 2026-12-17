@@ -1,7 +1,8 @@
+G.tr({'Loading…':'Betöltés…','3D not available':'A 3D nem elérhető','Score {0} • {1} rings • best {2}':'Pont: {0} • {1} gyűrű • rekord: {2}','Fly again':'Újra repülök','Crashed into an island!':'Szigetnek ütköztél!','Out of time!':'Lejárt az idő!','Splash! 🌊':'Placcs! 🌊','Paper Plane':'Papírrepülő','Tilt to glide through rings':'Döntéssel repülj át a gyűrűkön'});
 G.register({id:'plane',name:'Paper Plane',icon:'✈️',mp:false,d3:true,desc:'Tilt to glide through rings',start(root){
-  const say=G.status(root);say('Loading…');
+  const say=G.status(root);say(G.t('Loading…'));
   let dead=false;G.onExit(()=>dead=true);
-  G.gl(root,{bg:0xa6dcff,fog:[60,260],fov:65,reserve:230}).then(ctx=>{if(!dead)init(ctx)}).catch(()=>say('3D not available'));
+  G.gl(root,{bg:0xa6dcff,fog:[60,260],fov:65,reserve:230}).then(ctx=>{if(!dead)init(ctx)}).catch(()=>say(G.t('3D not available')));
   function init({THREE,renderer,scene,camera,canvas}){
     G.onExit(()=>scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()}));
     const dummy=new THREE.Object3D(),col=new THREE.Color(),L=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
@@ -41,7 +42,7 @@ G.register({id:'plane',name:'Paper Plane',icon:'✈️',mp:false,d3:true,desc:'T
       for(let i=0;i<NC;i++)placeCloud(i,40-Math.random()*320);
       rings.forEach(makeRing);shown=''};
     const crash=why=>{if(over)return;over=true;G.vibe(80);G.beep(110,.4);const f=Math.floor(score),b=G.best('plane',f);
-      G.later(()=>{if(!dead)G.overlay(why,`Score ${f} • ${passed} rings • best ${b}`,[['Fly again',reset]])},600)};
+      G.later(()=>{if(!dead)G.overlay(G.t(why),G.t('Score {0} • {1} rings • best {2}',f,passed,b),[[G.t('Fly again'),reset]])},600)};
     px=0;pz=0;reset();
     G.loop(dt=>{
       t+=dt;st.update();

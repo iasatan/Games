@@ -1,3 +1,4 @@
+G.tr({'Spider':'Pók','Build K–A runs, 1 or 2 suits':'Építs K–A sorokat, 1 vagy 2 színnel','You won in {0} moves 🎉 (best {1})':'Nyertél {0} lépésben 🎉 (legjobb: {1})','You won! 🎉':'Nyertél! 🎉','{0} moves':'{0} lépés','New game':'Új játék','Illegal move':'Érvénytelen lépés','Runs':'Sorok','New':'Új','Undo':'Vissza','{0} suit':'{0} szín','{0} suits':'{0} szín','Stock is empty':'A pakli üres','Fill every empty column before dealing':'Osztás előtt töltsd fel az üres oszlopokat','Moves: {0}  •  Deals left: {1}':'Lépések: {0}  •  Osztás: {1}','Moves: {0}  •  Deals left: {1}  •  pick destination':'Lépések: {0}  •  Osztás: {1}  •  válaszd a célt'});
 G.register({id:'spider',name:'Spider',icon:'🕷️',mp:false,desc:'Build K–A runs, 1 or 2 suits',start(root){
   const say=G.status(root);
   const BW=Math.min(innerWidth-24,540),GAP=2,W=Math.floor((BW-9*GAP)/10),H=Math.round(W*1.45),UP=Math.round(H*.31),DN=Math.round(H*.1);
@@ -8,12 +9,12 @@ G.register({id:'spider',name:'Spider',icon:'🕷️',mp:false,desc:'Build K–A 
   const btn=(t,f)=>G.h('button',{class:'btn alt',style:'padding:9px 10px;margin:3px',onclick:f},t);
   const suitBtn=btn('',()=>{suits=suits===1?2:1;localStorage.setItem('spider:suits',suits);newGame()});
   root.append(bar,board);
-  bar.append(btn('New',()=>newGame()),btn('Undo',undo),suitBtn);
+  bar.append(btn(G.t('New'),()=>newGame()),btn(G.t('Undo'),undo),suitBtn);
   function newGame(){
     const d=[];for(let n=0;n<8;n++)for(let r=1;r<=13;r++)d.push({r,s:suits===1?0:n%2,u:false});G.shuffle(d);
     st={cols:[],stock:[],done:0};
     for(let i=0;i<10;i++){const n=i<4?6:5;st.cols.push(d.splice(0,n));st.cols[i][n-1].u=true}
-    st.stock=d;hist=[];moves=0;sel=null;won=false;suitBtn.textContent=suits+(suits===1?' suit':' suits');render();
+    st.stock=d;hist=[];moves=0;sel=null;won=false;suitBtn.textContent=G.t(suits===1?'{0} suit':'{0} suits',suits);render();
   }
   const snap=()=>{hist.push(JSON.stringify([st,moves]));if(hist.length>400)hist.shift()};
   function undo(){if(!hist.length)return;[st,moves]=JSON.parse(hist.pop());sel=null;won=false;render()}
@@ -33,8 +34,8 @@ G.register({id:'spider',name:'Spider',icon:'🕷️',mp:false,desc:'Build K–A 
     snap();const cs=st.cols[i].splice(k);st.cols[di].push(...cs);moves++;sel=null;
     const g=sweep();G.vibe(g?30:5);g&&G.beep(660,.12);render();return true}
   function deal(){
-    if(!st.stock.length){say('Stock is empty');return}
-    if(st.cols.some(p=>!p.length)){say('Fill every empty column before dealing');return}
+    if(!st.stock.length){say(G.t('Stock is empty'));return}
+    if(st.cols.some(p=>!p.length)){say(G.t('Fill every empty column before dealing'));return}
     snap();const row=st.stock.splice(0,10);
     row.forEach((c,i)=>{c.u=true;st.cols[i].push(c)});moves++;sel=null;sweep();render()}
   function el(c,x,y,src,drop,extra){
@@ -51,7 +52,7 @@ G.register({id:'spider',name:'Spider',icon:'🕷️',mp:false,desc:'Build K–A 
     for(let n=0;n<left;n++){const c=el({u:false},n*7,0);c.dataset.stock=1;board.append(c)}
     if(!left){const s=G.h('div',{style:`position:absolute;left:0;top:0;width:${W}px;height:${H}px;border:2px dashed #cbd5e1;border-radius:3px`});s.dataset.stock=1;board.append(s)}
     board.append(G.h('div',{style:`position:absolute;left:${X(3)}px;top:0;width:${W*7+GAP*6}px;height:${H}px;display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:.9rem;color:#475569;font-weight:600`},
-      'Runs', G.h('span',{style:'font-size:1.3rem;color:#0f172a'},st.done+'/8')));
+      G.t('Runs'), G.h('span',{style:'font-size:1.3rem;color:#0f172a'},st.done+'/8')));
     st.cols.forEach((p,i)=>{
       let y=top0;const ys=[];
       p.forEach(c=>{ys.push(y);y+=c.u?UP:DN});
@@ -61,8 +62,8 @@ G.register({id:'spider',name:'Spider',icon:'🕷️',mp:false,desc:'Build K–A 
       p.forEach((c,k)=>board.append(el(c,X(i),ys[k],c.u&&seqOk(p,k)?'col:'+i+':'+k:null,'col:'+i,sel&&sel.i===i&&k>=sel.k?SELS:'')));
     });
     board.style.height=maxY+'px';
-    if(!won&&st.done===8){won=true;const b=G.best('spider'+suits,moves,true);say(`You won in ${moves} moves 🎉 (best ${b})`);G.overlay('You won! 🎉',`${moves} moves`,[['New game',newGame]])}
-    else if(!won)say(`Moves: ${moves}  •  Deals left: ${left}`+(sel?'  •  pick destination':''));
+    if(!won&&st.done===8){won=true;const b=G.best('spider'+suits,moves,true);say(G.t('You won in {0} moves 🎉 (best {1})',moves,b));G.overlay(G.t('You won! 🎉'),G.t('{0} moves',moves),[[G.t('New game'),newGame]])}
+    else if(!won)say(sel?G.t('Moves: {0}  •  Deals left: {1}  •  pick destination',moves,left):G.t('Moves: {0}  •  Deals left: {1}',moves,left));
   }
   let down=null,ghost=null;
   board.addEventListener('pointerdown',e=>{
@@ -94,7 +95,7 @@ G.register({id:'spider',name:'Spider',icon:'🕷️',mp:false,desc:'Build K–A 
       const t=document.elementFromPoint(e.clientX,e.clientY),dr=t&&t.closest('[data-drop]');
       cleanup();
       if(dr&&doMove(d.src.i,d.src.k,+dr.dataset.drop.split(':')[1]))return;
-      render();say('Illegal move');return}
+      render();say(G.t('Illegal move'));return}
     cleanup();
     if(d.stock){deal();return}
     if(sel&&d.drop&&doMove(sel.i,sel.k,+d.drop.split(':')[1]))return;

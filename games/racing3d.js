@@ -1,3 +1,9 @@
+G.tr({'Turbo Racing':'Turbó verseny','Tilt to steer, 3 laps vs 3 CPUs':'Döntsd az irányításhoz, 3 kör 3 gép ellen',
+'Sunny Loop':'Napos kör','Twisty Hills':'Kanyargós dombok','Frosty Ring':'Fagyos gyűrű','You':'Te','Choose a track':'Válassz pályát',
+'1st!':'1.!','2nd':'2.','3rd':'3.','4th':'4.','Your time {0}s':'Időd: {0} mp','Your time {0}s – NEW BEST!':'Időd: {0} mp – ÚJ REKORD!','Your time {0}s (best {1}s)':'Időd: {0} mp (rekord: {1} mp)',
+'Race again':'Újra','Change track':'Pályaváltás','Pick a track':'Válassz pályát','3 laps vs 3 CPU racers':'3 kör 3 gépi versenyző ellen',
+'🛑 Brake':'🛑 Fék','⛽ Gas':'⛽ Gáz','Auto-gas: ON':'Auto-gáz: BE','Auto-gas: OFF':'Auto-gáz: KI','GO!':'RAJT!','Get ready…':'Készülj…',
+'P{0}/4 · Lap {1}/{2} · {3} km/h · {4}s':'{0}./4 · {1}/{2}. kör · {3} km/h · {4} mp'});
 G.register({id:'racing3d',name:'Turbo Racing',icon:'🏎️',mp:true,d3:true,desc:'Tilt to steer, 3 laps vs 3 CPUs',start(root){
 const TRACKS=[
   {n:'Sunny Loop',R:105,a:.14,b:0,c:0,ph:0,sky:0x9fd8ff,grass:0x6bbf59,road:0x4b5563,tree:0x2f8f4e},
@@ -7,7 +13,7 @@ const CARCOL=[0x38bdf8,0xf43f5e,0xfacc15,0x22c55e],NAMES=['You','Rex','Mia','Zed
 let dead=false,raf=null;G.onExit(()=>{dead=true});
 const say=G.status(root),box=G.h('div',{style:'position:relative'});root.append(box);
 const banner=G.h('div',{style:'position:absolute;left:0;right:0;top:30%;text-align:center;font-size:4rem;font-weight:900;color:#fff;text-shadow:0 3px 8px #0008;pointer-events:none'});
-say('Choose a track');
+say(G.t('Choose a track'));
 let trackI=+(localStorage.getItem('racing3d:track')||0),auto=true,gas=false,brake=false,gl=null,st=null,S=null,state='idle';
 const dispose=o=>o.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material)[].concat(c.material).forEach(m=>m.dispose())});
 const ang=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
@@ -114,21 +120,21 @@ function finishRace(){
   const pl=rank.indexOf(me)+1,tm=me.fin,key='racing3d-'+trackI,old=G.best(key,null,true),nb=G.best(key,tm,true)===tm&&old!==tm;
   const medal=['🥇','🥈','🥉','4️⃣'][pl-1];G.beep(pl==1?880:330,.4);
   G.later(()=>{if(dead)return;
-    G.overlay(medal+' '+['1st!','2nd','3rd','4th'][pl-1],rank.map((c,i)=>(i+1)+'. '+NAMES[c.i]+(c.fin!=null?'  '+c.fin.toFixed(1)+'s':'')).join('\n')+'\nYour time '+tm.toFixed(1)+'s'+(nb?' – NEW BEST!':old!=null?' (best '+old.toFixed(1)+'s)':''),
-      [['Race again',()=>go(trackI)],['Change track',()=>pick()]]).querySelector('p').style.whiteSpace='pre-line'},900);
+    G.overlay(medal+' '+G.t(['1st!','2nd','3rd','4th'][pl-1]),rank.map((c,i)=>(i+1)+'. '+G.t(NAMES[c.i])+(c.fin!=null?'  '+c.fin.toFixed(1)+'s':'')).join('\n')+'\n'+(nb?G.t('Your time {0}s – NEW BEST!',tm.toFixed(1)):old!=null?G.t('Your time {0}s (best {1}s)',tm.toFixed(1),old.toFixed(1)):G.t('Your time {0}s',tm.toFixed(1))),
+      [[G.t('Race again'),()=>go(trackI)],[G.t('Change track'),()=>pick()]]).querySelector('p').style.whiteSpace='pre-line'},900);
 }
 function pick(){
-  state='idle';say('Choose a track');
-  const b=TRACKS.map((t,i)=>{const r=G.best('racing3d-'+i,null,true);return [t.n+(r?' ('+r.toFixed(1)+'s)':''),()=>go(i)]});
-  G.overlay('Pick a track','3 laps vs 3 CPU racers',b)
+  state='idle';say(G.t('Choose a track'));
+  const b=TRACKS.map((t,i)=>{const r=G.best('racing3d-'+i,null,true);return [G.t(t.n)+(r?' ('+r.toFixed(1)+'s)':''),()=>go(i)]});
+  G.overlay(G.t('Pick a track'),G.t('3 laps vs 3 CPU racers'),b)
 }
 function go(ti){if(dead)return;setup(ti);state='count';banner.textContent='';S.lastCd=4}
 function makeUI(){
   const btn=(txt,st,on,off)=>{const b=G.h('button',{class:'btn',style:'flex:1;height:64px;font-size:1.2rem;touch-action:none;margin:3px;'+st},txt);
     b.addEventListener('pointerdown',e=>{e.preventDefault();on(b)});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>off&&off(b));return b};
-  const bk=btn('🛑 Brake','background:#f87171',()=>brake=true,()=>brake=false);
-  const gb=btn('⛽ Gas','background:#4ade80;color:#0f172a',()=>gas=true,()=>gas=false);
-  const ab=G.h('button',{class:'btn alt',style:'font-size:.85rem',onclick:()=>{auto=!auto;ab.textContent='Auto-gas: '+(auto?'ON':'OFF')}},'Auto-gas: ON');
+  const bk=btn(G.t('🛑 Brake'),'background:#f87171',()=>brake=true,()=>brake=false);
+  const gb=btn(G.t('⛽ Gas'),'background:#4ade80;color:#0f172a',()=>gas=true,()=>gas=false);
+  const ab=G.h('button',{class:'btn alt',style:'font-size:.85rem',onclick:()=>{auto=!auto;ab.textContent=auto?G.t('Auto-gas: ON'):G.t('Auto-gas: OFF')}},G.t('Auto-gas: ON'));
   root.append(G.h('div',{style:'display:flex;width:100%;max-width:420px;align-items:center'},bk,gb),ab);
 }
 G.gl(root,{bg:0x9fd8ff,reserve:310,fov:68}).then(g=>{
@@ -143,8 +149,8 @@ G.gl(root,{bg:0x9fd8ff,reserve:310,fov:68}).then(g=>{
     const me=S.cars[0];st.update();
     if(state==='count'){
       S.cd-=dt;const n=Math.ceil(S.cd);
-      if(n!==S.lastCd){S.lastCd=n;if(n>0){banner.textContent=n;G.beep(440,.15)}else{banner.textContent='GO!';G.beep(880,.35);state='race';S.t=0;G.later(()=>banner.textContent='',900)}}
-      say('Get ready…');
+      if(n!==S.lastCd){S.lastCd=n;if(n>0){banner.textContent=n;G.beep(440,.15)}else{banner.textContent=G.t('GO!');G.beep(880,.35);state='race';S.t=0;G.later(()=>banner.textContent='',900)}}
+      say(G.t('Get ready…'));
     }else if(state==='race'||state==='over'){
       S.t+=dt;
       const ctl=state==='race'&&!me.fin;
@@ -153,7 +159,7 @@ G.gl(root,{bg:0x9fd8ff,reserve:310,fov:68}).then(g=>{
       collide(me);
       for(const c of S.cars)if(c.fin==null&&c.lap>=LAPS){c.fin=S.t;if(c===me){finishRace()}}
       const rank=S.cars.slice().sort((a,b)=>b.prog-a.prog),pl=rank.indexOf(me)+1;
-      if(state==='race')say(`P${pl}/4 · Lap ${Math.min(LAPS,Math.max(1,me.lap+1))}/${LAPS} · ${Math.round(me.v*3)} km/h · ${S.t.toFixed(1)}s`);
+      if(state==='race')say(G.t('P{0}/4 · Lap {1}/{2} · {3} km/h · {4}s',pl,Math.min(LAPS,Math.max(1,me.lap+1)),LAPS,Math.round(me.v*3),S.t.toFixed(1)));
       if(Math.abs(me.lat||0)>HW+1.6&&state==='race'&&me.v>10&&(S.t*10|0)%8==0)G.beep(90,.05);
     }
     const fh=me.h;S.camH+=ang(fh-S.camH)*Math.min(1,dt*5);

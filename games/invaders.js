@@ -1,16 +1,22 @@
+G.tr({
+  'Invaders':'Betolakodók','Drag to move, auto-fire':'Húzd a mozgáshoz, automatikus tűz',
+  'Wave {0}':'{0}. hullám','Score {0}  {1}  Wave {2}':'Pont {0}  {1}  Hullám {2}','🔥 Fire':'🔥 Tűz',
+  'UFO +{0}':'UFO +{0}','Game over — {0} (best {1}) · tap to retry':'Vége a játéknak — {0} (rekord: {1}) · koppints az újrakezdéshez',
+  'Invaded! {0} (best {1}) · tap to retry':'Lerohantak! {0} (rekord: {1}) · koppints az újrakezdéshez'
+});
 G.register({id:'invaders',name:'Invaders',icon:'👾',mp:false,desc:'Drag to move, auto-fire',start(root){
   const W=Math.min(360,innerWidth-24),H=Math.max(300,Math.min(500,innerHeight-240)),say=G.status(root),[cv,x]=G.canvas(root,W,H);
   const COLS=8,SX=Math.min(36,(W-30)/COLS),SY=26,PY=H-24,SHY=H-90,CS=3,TAU=Math.PI*2;
   const inp={l:0,r:0,f:0},ICON=['👾','👽','🤖','🐙','👹'];
   let px,aliens,dir,stepT,bullets,ebullets,shields,wave,score,lives,over,cool,inv,ufo,ufoT,parts,drag,total,msg,msgT,ax,ay,tick;
-  const hud=()=>say(`Score ${score}  ${'🛩️'.repeat(Math.max(0,lives))}  Wave ${wave}`);
+  const hud=()=>say(G.t('Score {0}  {1}  Wave {2}',score,'🛩️'.repeat(Math.max(0,lives)),wave));
   const mkShields=()=>{shields=[];const n=4,w=Math.floor(34/CS),h=Math.floor(22/CS);
     for(let s=0;s<n;s++){const cx=W/n*(s+.5)-w*CS/2,cells=[];
       for(let i=0;i<h;i++)for(let j=0;j<w;j++){if(i<2&&(j<2||j>w-3))continue;if(i>h-3&&j>w/2-3&&j<w/2+2)continue;cells.push({x:cx+j*CS,y:SHY+i*CS,a:1})}
       shields.push(...cells)}};
   const startWave=()=>{wave++;const rows=Math.min(5,3+(wave>>1));aliens=[];
     for(let r=0;r<rows;r++)for(let c=0;c<COLS;c++)aliens.push({c,r,a:1});
-    total=aliens.length;ax=(W-COLS*SX)/2+4;ay=34+Math.min(5,wave-1)*10;dir=1;stepT=0;bullets=[];ebullets=[];tick=0;mkShields();msg='Wave '+wave;msgT=1.5;inv=1.5};
+    total=aliens.length;ax=(W-COLS*SX)/2+4;ay=34+Math.min(5,wave-1)*10;dir=1;stepT=0;bullets=[];ebullets=[];tick=0;mkShields();msg=G.t('Wave {0}',wave);msgT=1.5;inv=1.5};
   const reset=()=>{score=0;lives=3;wave=0;over=false;cool=0;px=W/2;ufo=null;ufoT=14;parts=[];startWave();hud()};
   reset();
   const burst=(bx,by,c)=>{for(let i=0;i<10;i++){const a=Math.random()*TAU,s=30+Math.random()*70;parts.push({x:bx,y:by,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.5,c})}};
@@ -19,7 +25,7 @@ G.register({id:'invaders',name:'Invaders',icon:'👾',mp:false,desc:'Drag to mov
     const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}inp[k]=1},off=e=>{e.preventDefault();inp[k]=0};
     b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,off));
     b.addEventListener('contextmenu',e=>e.preventDefault());return b};
-  root.append(G.h('div',{class:'row'},hold('◀','l',80),hold('🔥 Fire','f',110),hold('▶','r',80)));
+  root.append(G.h('div',{class:'row'},hold('◀','l',80),hold(G.t('🔥 Fire'),'f',110),hold('▶','r',80)));
   const km={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',' ':'f'};
   G.keys((k,e)=>{if(km[k]){inp[km[k]]=1;e.preventDefault()}if(over&&k==='Enter')reset()});
   const ku=e=>{if(km[e.key])inp[km[e.key]]=0};addEventListener('keyup',ku);G.onExit(()=>removeEventListener('keyup',ku));
@@ -28,7 +34,7 @@ G.register({id:'invaders',name:'Invaders',icon:'👾',mp:false,desc:'Drag to mov
   cv.addEventListener('pointermove',e=>{if(drag)mv(e)});
   ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{drag=0;inp.auto=0}));
   const hurt=()=>{burst(px,PY,'#4ade80');G.vibe(70);G.beep(110,.35);lives--;ebullets=[];inv=1.8;hud();
-    if(lives<=0){over=true;say(`Game over — ${score} (best ${G.best('invaders',score)}) · tap to retry`)}};
+    if(lives<=0){over=true;say(G.t('Game over — {0} (best {1}) · tap to retry',score,G.best('invaders',score)))}};
   const hitShield=(b)=>{const i=shields.findIndex(s=>s.a&&b.x>=s.x-1&&b.x<=s.x+CS+1&&b.y>=s.y-1&&b.y<=s.y+CS+1);
     if(i<0)return false;shields[i].a=0;shields.forEach(s=>{if(s.a&&Math.abs(s.x-shields[i].x)<=CS&&Math.abs(s.y-shields[i].y)<=CS&&Math.random()<.5)s.a=0});shields=shields.filter(s=>s.a);return true};
   G.loop(dt=>{
@@ -49,7 +55,7 @@ G.register({id:'invaders',name:'Invaders',icon:'👾',mp:false,desc:'Drag to mov
       for(const b of bullets){
         const a=al.find(a=>a.a&&b.x>a.x-2&&b.x<a.x+22&&b.y>a.y-2&&b.y<a.y+20);
         if(a){a.a=0;b.y=-99;score+=10*(5-a.r%5)+10;burst(a.x+10,a.y+10,'#a78bfa');G.beep(300,.06);hud()}
-        else if(ufo&&b.y<36&&b.y>12&&Math.abs(b.x-ufo.x)<16){const p=[50,100,150,300][G.rand(4)];score+=p;burst(ufo.x,24,'#f43f5e');ufo=null;b.y=-99;G.beep(1000,.2);msg='UFO +'+p;msgT=1;hud()}
+        else if(ufo&&b.y<36&&b.y>12&&Math.abs(b.x-ufo.x)<16){const p=[50,100,150,300][G.rand(4)];score+=p;burst(ufo.x,24,'#f43f5e');ufo=null;b.y=-99;G.beep(1000,.2);msg=G.t('UFO +{0}',p);msgT=1;hud()}
         else if(hitShield(b))b.y=-99}
       bullets=bullets.filter(b=>b.y>0);
       for(const b of ebullets){if(hitShield(b)){b.y=999;continue}
@@ -61,7 +67,7 @@ G.register({id:'invaders',name:'Invaders',icon:'👾',mp:false,desc:'Drag to mov
       if(ufo){ufo.x+=ufo.v*dt;if(ufo.x>W+20){ufo=null;ufoT=15+Math.random()*10}}
       if(!over){
         al.forEach(a=>{if(a.a&&a.y+20>SHY)shields=shields.filter(s=>s.y<a.y||s.x<a.x-2||s.x>a.x+22)});
-        if(al.some(a=>a.a&&a.y+20>PY-10)){lives=1;hurt();lives=0;over=true;say(`Invaded! ${score} (best ${G.best('invaders',score)}) · tap to retry`)}
+        if(al.some(a=>a.a&&a.y+20>PY-10)){lives=1;hurt();lives=0;over=true;say(G.t('Invaded! {0} (best {1}) · tap to retry',score,G.best('invaders',score)))}
         else if(!al.some(a=>a.a)){score+=100*wave;startWave();hud()}}
     }
     parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt});parts=parts.filter(p=>p.l>0);

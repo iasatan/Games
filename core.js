@@ -1,6 +1,19 @@
 (function(){
 const G = window.G = {games:[], _exit:[]};
 G.register = g => G.games.push(g);
+// ---- i18n: G.t('English text {0}', arg) ; Hungarian translations are registered with G.tr({'English text {0}':'Magyar szöveg {0}'}) ----
+G.HU = {};
+G.tr = d => Object.assign(G.HU, d);
+G.lang = localStorage.getItem('lang') || ((navigator.language || '').toLowerCase().startsWith('hu') ? 'hu' : 'en');
+G.setLang = l => { G.lang = l; localStorage.setItem('lang', l); document.documentElement.lang = l; };
+document.documentElement.lang = G.lang;
+G.t = (s, ...a) => { let r = (G.lang === 'hu' && G.HU[s] != null) ? G.HU[s] : s; a.forEach((v, i) => { r = r.split('{' + i + '}').join(v); }); return r; };
+G.tr({
+  'Enable tilt': 'Döntés bekapcsolása', 'Recalibrate': 'Újrakalibrálás', 'Drag to steer (or enable tilt)': 'Húzd az irányításhoz (vagy kapcsold be a döntést)',
+  'Motion access denied – drag to steer': 'A mozgásérzékelő le van tiltva – húzással irányíts', 'Tilt unavailable – drag to steer': 'A döntés nem elérhető – húzással irányíts',
+  'Tilt on – hold phone comfortably': 'Döntés bekapcsolva – tartsd kényelmesen a telefont'
+});
+
 G.h = (tag, attrs, ...kids) => {
   const e = document.createElement(tag);
   for (const k in (attrs||{})) {
@@ -105,13 +118,13 @@ G.tilt = (root, dragEl, o) => {
   const onOri = e => { if (e.gamma == null || e.beta == null) return; st.mode = 'tilt'; st.raw = [e.gamma, e.beta]; if (b0 == null) b0 = e.beta === 0 ? 0 : Math.min(Math.max(e.beta, 20), 70); // calibrate to comfortable hold angle
     const a = (screen.orientation && screen.orientation.angle) || window.orientation || 0; let gx = e.gamma, gy = b0 - e.beta; if (a === 90) { gx = -(e.beta - b0); gy = -e.gamma; } else if (a === -90 || a === 270) { gx = (e.beta - b0); gy = e.gamma; }
     st.tx = clamp(gx / range); st.ty = clamp(gy / range); };
-  const status = G.h('span', {class: 'info'}, 'Drag to steer (or enable tilt)');
+  const status = G.h('span', {class: 'info'}, G.t('Drag to steer (or enable tilt)'));
   const enable = async () => {
-    try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') { status.textContent = 'Motion access denied – drag to steer'; return; } } } catch (e) { status.textContent = 'Tilt unavailable – drag to steer'; return; }
-    addEventListener('deviceorientation', onOri); G.onExit(() => removeEventListener('deviceorientation', onOri)); status.textContent = 'Tilt on – hold phone comfortably';
-    btn.textContent = '⟲ Recalibrate'; btn.onclick = () => { b0 = null; };
+    try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') { status.textContent = G.t('Motion access denied – drag to steer'); return; } } } catch (e) { status.textContent = G.t('Tilt unavailable – drag to steer'); return; }
+    addEventListener('deviceorientation', onOri); G.onExit(() => removeEventListener('deviceorientation', onOri)); status.textContent = G.t('Tilt on – hold phone comfortably');
+    btn.textContent = '⟲ ' + G.t('Recalibrate'); btn.onclick = () => { b0 = null; };
   };
-  const btn = G.h('button', {class: 'btn alt', onclick: enable}, '📱 Enable tilt');
+  const btn = G.h('button', {class: 'btn alt', onclick: enable}, '📱 ' + G.t('Enable tilt'));
   if (!window.DeviceOrientationEvent) btn.hidden = true;
   root.append(G.h('div', {class: 'row'}, btn, status));
   if (window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission) enable(); // Android/desktop: no permission needed

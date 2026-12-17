@@ -1,3 +1,4 @@
+G.tr({'FreeCell':'FreeCell','4 free cells, almost always winnable':'4 szabad hely, szinte mindig megnyerhető','Auto':'Auto','You won in {0} moves 🎉 (best {1})':'Nyertél {0} lépésben 🎉 (legjobb: {1})','You won! 🎉':'Nyertél! 🎉','{0} moves':'{0} lépés','New game':'Új játék','Illegal move':'Érvénytelen lépés','New':'Új','Undo':'Vissza','Moves: {0}  •  Free cells: {1}':'Lépések: {0}  •  Szabad hely: {1}','Moves: {0}  •  Free cells: {1}  •  pick destination':'Lépések: {0}  •  Szabad hely: {1}  •  válaszd a célt'});
 G.register({id:'freecell',name:'FreeCell',icon:'🃏',mp:false,desc:'4 free cells, almost always winnable',start(root){
   const say=G.status(root);
   const BW=Math.min(innerWidth-24,520),GAP=3,W=Math.floor((BW-7*GAP)/8),H=Math.round(W*1.4),OFF=Math.round(H*.33);
@@ -7,7 +8,7 @@ G.register({id:'freecell',name:'FreeCell',icon:'🃏',mp:false,desc:'4 free cell
   const bar=G.h('div',{class:'row'}),board=G.h('div',{style:`position:relative;width:${8*W+7*GAP}px;touch-action:none;margin-top:4px`});
   const btn=(t,f)=>G.h('button',{class:'btn alt',style:'padding:9px 10px;margin:3px',onclick:f},t);
   root.append(bar,board);
-  bar.append(btn('New',()=>newGame()),btn('Undo',undo),btn('Auto',auto));
+  bar.append(btn(G.t('New'),()=>newGame()),btn(G.t('Undo'),undo),btn(G.t('Auto'),auto));
   function newGame(){
     const d=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({r,s});G.shuffle(d);
     st={cells:[null,null,null,null],found:[[],[],[],[]],cas:[[],[],[],[],[],[],[],[]]};
@@ -67,9 +68,9 @@ G.register({id:'freecell',name:'FreeCell',icon:'🃏',mp:false,desc:'4 free cell
       p.forEach((c,k)=>board.append(el(c,X(i),top0+k*OFF,seqOk(p.slice(k))?'cas:'+i+':'+k:null,'cas:'+i,isSel('cas',i,k)?SELS:'')));
     });
     board.style.height=maxY+'px';
-    if(!won&&st.found.every(f=>f.length===13)){won=true;const b=G.best('freecell',moves,true);say(`You won in ${moves} moves 🎉 (best ${b})`);
-      G.overlay('You won! 🎉',`${moves} moves`,[['New game',newGame]])}
-    else if(!won)say(`Moves: ${moves}  •  Free cells: ${st.cells.filter(c=>!c).length}`+(sel?'  •  pick destination':''));
+    if(!won&&st.found.every(f=>f.length===13)){won=true;const b=G.best('freecell',moves,true);say(G.t('You won in {0} moves 🎉 (best {1})',moves,b));
+      G.overlay(G.t('You won! 🎉'),G.t('{0} moves',moves),[[G.t('New game'),newGame]])}
+    else if(!won){const fc=st.cells.filter(c=>!c).length;say(sel?G.t('Moves: {0}  •  Free cells: {1}  •  pick destination',moves,fc):G.t('Moves: {0}  •  Free cells: {1}',moves,fc))};
   }
   let down=null,ghost=null;
   board.addEventListener('pointerdown',e=>{
@@ -101,7 +102,7 @@ G.register({id:'freecell',name:'FreeCell',icon:'🃏',mp:false,desc:'4 free cell
       const t=document.elementFromPoint(e.clientX,e.clientY),dr=t&&t.closest('[data-drop]');
       cleanup();
       if(dr){const [dt,di]=dr.dataset.drop.split(':');if(doMove(d.src,dt,+di))return}
-      say('Illegal move');render();return}
+      say(G.t('Illegal move'));render();return}
     cleanup();
     const key=d.src?d.src.t+d.src.i+':'+d.src.k:null,now=Date.now();
     if(d.src&&lastTap&&lastTap.key===key&&now-lastTap.t<400){lastTap=null;sel=null;if(!autoOne(d.src))render();return}

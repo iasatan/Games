@@ -107,7 +107,7 @@ const buildTextures = () => {
   };
   const exit = g => {
     R(g, '#0f3d22', 0, 0, 64, 64); R(g, '#166534', 3, 3, 58, 58); R(g, '#052e16', 3, 3, 58, 1);
-    g.fillStyle = '#bbf7d0'; g.font = 'bold 15px monospace'; g.textAlign = 'center'; g.fillText('EXIT', 32, 19);
+    g.fillStyle = '#bbf7d0'; const ex = G.t('EXIT'); g.font = `bold ${ex.length > 4 ? 12 : 15}px monospace`; g.textAlign = 'center'; g.fillText(ex, 32, 19);
     R(g, '#0b1d12', 22, 26, 20, 28); R(g, '#1e293b', 28, 30, 8, 20); R(g, '#ef4444', 27, 26, 10, 12); R(g, '#fecaca', 28, 27, 3, 10);
     for (let i = 0; i < 4; i++) { E(g, '#4ade80', 10, 28 + i * 7, 2, 2); E(g, '#4ade80', 54, 28 + i * 7, 2, 2); }
   };
@@ -245,6 +245,30 @@ const WP = [
 ];
 const AMMO_MAX = [200, 50, 30];
 
+G.tr({
+  'Alien Blaster 3D': 'Idegen Lövölde 3D', 'Retro FPS – tilt to aim': 'Retro FPS – döntéssel célozz', '🔫 Alien Blaster 3D': '🔫 Idegen Lövölde 3D',
+  'Docking Bay': 'Dokkoló öböl', 'Cargo Hold': 'Raktér', 'Crew Deck': 'Legénységi szint', 'Flight Deck': 'Repülőfedélzet', 'Hive Core': 'Kaptármag', "Overlord's Nest": 'A Főúr fészke',
+  'Aliens have seized the sky-station Orion-7. Fight through the docking bay and hit the exit switch.': 'Az idegenek elfoglalták az Orion-7 űrállomást. Küzdd át magad a dokkoló öblön, és nyomd meg a kijárat kapcsolóját.',
+  'Crates, chargers and a red keycard. The exit sits behind a red door.': 'Ládák, töltők és egy piros kulcskártya. A kijárat egy piros ajtó mögött van.',
+  'Find the red card, then the blue card. Watch the arena.': 'Keresd meg a piros, majd a kék kártyát. Vigyázz az arénával.',
+  'Snipers and drones patrol the observation wings. Blue card first, then yellow.': 'Orvlövészek és drónok járőröznek a megfigyelőszárnyakban. Előbb a kék kártya kell, aztán a sárga.',
+  'The station is infested. Three cards stand between you and the exit: red, blue, yellow.': 'Az állomást ellepték a lények. Három kártya áll közted és a kijárat között: piros, kék, sárga.',
+  'Reactor control. The alien Overlord waits in the arena. Kill it, then pull the exit lever.': 'Reaktorvezérlő. Az idegen Főúr az arénában vár. Öld meg, aztán húzd meg a kijárat karját.',
+  'EXIT': 'KIJÁRAT', 'PISTOL': 'PISZTOLY', 'SHOTGUN': 'PUMPA', 'CHAINGUN': 'GÉPFEGYVER', 'ROCKETS': 'RAKÉTÁK',
+  'RED': 'PIROS', 'BLUE': 'KÉK', 'YELLOW': 'SÁRGA', 'Need {0} keycard': '{0} kulcskártya kell', '{0} keycard!': '{0} kulcskártya!',
+  'OVERLORD DOWN! Pull the exit lever!': 'A FŐÚR VÉGZETT! Húzd meg a kart!', 'Secret found!': 'Titok megtalálva!', 'Kill the Overlord first!': 'Előbb öld meg a Főurat!',
+  'Level {0}: {1}': '{0}. szint: {1}', 'Drag right side to turn, left stick to move.': 'Húzd a jobb oldalt a fordulathoz, a bal pálcát a mozgáshoz.',
+  'Go!': 'Rajt!', 'New game': 'Új játék', 'Continue – Level {0}': 'Folytatás – {0}. szint',
+  'Captain Ace Rivet vs. the Xenari invaders on sky-station Orion-7. Six decks, three keycards, one Overlord.': 'Ace Rivet kapitány a xenari megszállók ellen az Orion-7 űrállomáson. Hat szint, három kulcskártya, egy Főúr.',
+  'You died 💀': 'Meghaltál 💀', 'Level {0}: {1} – {2}/{3} kills.': '{0}. szint: {1} – {2}/{3} ölés.', 'Retry level': 'Szint újra', 'Quit': 'Kilépés',
+  'Kills {0}/{1} · Secrets {2}/{3} · Items {4}/{5} · Time {6} (par {7}, best {8})': 'Ölések {0}/{1} · Titkok {2}/{3} · Tárgyak {4}/{5} · Idő {6} (cél {7}, rekord {8})',
+  'Kills {0}/{1} · Secrets {2}/{3} · Items {4}/{5} · Time {6} (par {7})': 'Ölések {0}/{1} · Titkok {2}/{3} · Tárgyak {4}/{5} · Idő {6} (cél {7})',
+  '🏆 Station saved!': '🏆 Az állomás megmenekült!', 'The Overlord is dead and Orion-7 is yours. {0}': 'A Főúr halott, az Orion-7 a tiéd. {0}', 'Play again': 'Újra', 'Level {0} complete!': '{0}. szint teljesítve!', 'Next level': 'Következő szint', 'Replay': 'Ismétlés',
+  'Medkit +25': 'Elsősegély +25', 'Armor +50': 'Páncél +50', 'Bullets': 'Golyók', 'Shells': 'Sörét', 'Rockets': 'Rakéták',
+  'FIRE': 'TŰZ', 'USE': 'HASZN.', 'SWAP': 'VÁLT', 'Tilt aim: off': 'Döntés: ki', 'Tilt aim: on': 'Döntés: be', 'Map: on': 'Térkép: be', 'Map: off': 'Térkép: ki',
+  'HP {0}': 'ÉL {0}', 'AR {0}': 'PÁ {0}', '{0} {1}': '{0} {1}', 'L{0}': 'Sz{0}', 'K {0}/{1}  {2}': 'Ö {0}/{1}  {2}'
+});
+
 G.register({id: 'fps', name: 'Alien Blaster 3D', icon: '🔫', mp: false, d3: true, desc: 'Retro FPS – tilt to aim', start(root) {
   let gone = false; G.onExit(() => { gone = true; });
   const cssW = Math.max(240, Math.min(innerWidth - 24, 440)), cssH = Math.round(Math.max(300, Math.min(innerHeight - 170, cssW * 1.4)));
@@ -344,7 +368,7 @@ G.register({id: 'fps', name: 'Alien Blaster 3D', icon: '🔫', mp: false, d3: tr
     if (e.k === 'grunt' && Math.random() < .5) items.push({x: e.x, y: e.y, t: 'i', got: false, drop: true});
     if (e.k === 'sniper' && Math.random() < .5) items.push({x: e.x, y: e.y, t: 'j', got: false, drop: true});
     if (e.k === 'drone') addFx(e.x, e.y, .4, .8, ['boom1', 'boom2', 'boom3'], .45, true);
-    if (e.k === 'boss') { bossAlive = false; for (let i = 0; i < 6; i++) G.later(() => { if (state !== 'menu') addFx(e.x + (Math.random() - .5), e.y + (Math.random() - .5), .5, 1.2, ['boom0', 'boom1', 'boom2', 'boom3'], .6, true); G.beep(70 + i * 20, .25); }, i * 160); msg('OVERLORD DOWN! Pull the exit lever!', 4); }
+    if (e.k === 'boss') { bossAlive = false; for (let i = 0; i < 6; i++) G.later(() => { if (state !== 'menu') addFx(e.x + (Math.random() - .5), e.y + (Math.random() - .5), .5, 1.2, ['boom0', 'boom1', 'boom2', 'boom3'], .6, true); G.beep(70 + i * 20, .25); }, i * 160); msg(G.t('OVERLORD DOWN! Pull the exit lever!'), 4); }
   };
   const wake = e => { if (e.st === 'idle') { e.st = 'chase'; e.cd = .3 + Math.random() * .6; G.beep(210, .06); } };
   const hurtEnemy = (e, d) => {
@@ -466,8 +490,8 @@ G.register({id: 'fps', name: 'Alien Blaster 3D', icon: '🔫', mp: false, d3: tr
   const hasKey = k => k === 'R' ? p.keys.x : k === 'U' ? p.keys.v : k === 'Y' ? p.keys.z : 1;
   const keyName = {R: 'RED', U: 'BLUE', Y: 'YELLOW'};
   const openDoor = (d, manual) => {
-    if (d.k === 'S') { if (!d.want && manual) { d.want = true; secrets++; msg('Secret found!', 2.5); G.beep(660, .08); G.later(() => G.beep(990, .1), 90); } return; }
-    if (!hasKey(d.k)) { if (d.hint <= 0) { msg(`Need ${keyName[d.k]} keycard`, 2); d.hint = 2; G.beep(110, .15); } return; }
+    if (d.k === 'S') { if (!d.want && manual) { d.want = true; secrets++; msg(G.t('Secret found!'), 2.5); G.beep(660, .08); G.later(() => G.beep(990, .1), 90); } return; }
+    if (!hasKey(d.k)) { if (d.hint <= 0) { msg(G.t('Need {0} keycard', G.t(keyName[d.k])), 2); d.hint = 2; G.beep(110, .15); } return; }
     if (!d.want && d.open < 1) G.beep(220, .08);
     d.want = true; d.timer = 3;
   };
@@ -486,7 +510,7 @@ G.register({id: 'fps', name: 'Alien Blaster 3D', icon: '🔫', mp: false, d3: tr
     if (state !== 'play') return;
     for (const dd of [.5, .9, 1.3]) {
       const tx = Math.floor(p.x + Math.cos(p.a) * dd), ty = Math.floor(p.y + Math.sin(p.a) * dd); if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return; const t = map[ty * MW + tx]; if (!t) continue;
-      if (t === 10) { if (!bossAlive) endLevel(); else msg('Kill the Overlord first!', 2.5); return; }
+      if (t === 10) { if (!bossAlive) endLevel(); else msg(G.t('Kill the Overlord first!'), 2.5); return; }
       if (isDoorTex[t - 1]) { const d = doors.find(q => q.tx === tx && q.ty === ty); if (d && d.open < .9) openDoor(d, true); return; }
       return;
     }
@@ -496,36 +520,36 @@ G.register({id: 'fps', name: 'Alien Blaster 3D', icon: '🔫', mp: false, d3: tr
   const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const showLevel = () => {
     state = 'menu';
-    G.overlay(`Level ${lv + 1}: ${def.name}`, def.intro + ' Drag right side to turn, left stick to move.', [['Go!', () => { state = 'play'; }]]);
+    G.overlay(G.t('Level {0}: {1}', lv + 1, G.t(def.name)), G.t(def.intro) + ' ' + G.t('Drag right side to turn, left stick to move.'), [[G.t('Go!'), () => { state = 'play'; }]]);
   };
   const newGame = () => { try { localStorage.removeItem('fps:unlock'); } catch (e) {} loadLevel(0, false); showLevel(); };
   const title = () => {
     state = 'menu'; loadLevel(Math.min(loadSaved(), LEVELS.length - 1), false); const sv = loadSaved();
-    const b = [['New game', newGame]]; if (sv > 0) b.unshift([`Continue – Level ${sv + 1}`, () => { loadLevel(sv, false); showLevel(); }]);
-    G.overlay('🔫 Alien Blaster 3D', 'Captain Ace Rivet vs. the Xenari invaders on sky-station Orion-7. Six decks, three keycards, one Overlord.', b);
+    const b = [[G.t('New game'), newGame]]; if (sv > 0) b.unshift([G.t('Continue – Level {0}', sv + 1), () => { loadLevel(sv, false); showLevel(); }]);
+    G.overlay(G.t('🔫 Alien Blaster 3D'), G.t('Captain Ace Rivet vs. the Xenari invaders on sky-station Orion-7. Six decks, three keycards, one Overlord.'), b);
   };
   const retry = () => { loadLevel(lv, false); showLevel(); };
   const quit = () => { const bk = document.getElementById('back'); if (bk) bk.click(); else title(); };
   const die = () => {
-    state = 'menu'; G.overlay('You died 💀', `Level ${lv + 1}: ${def.name} – ${kills}/${totalKills} kills.`, [['Retry level', retry], ['Quit', quit]]);
+    state = 'menu'; G.overlay(G.t('You died 💀'), G.t('Level {0}: {1} – {2}/{3} kills.', lv + 1, G.t(def.name), kills, totalKills), [[G.t('Retry level'), retry], [G.t('Quit'), quit]]);
   };
   function endLevel() {
     state = 'menu'; G.beep(660, .12); G.later(() => G.beep(880, .12), 120); G.later(() => G.beep(1100, .18), 240);
     const last = lv === LEVELS.length - 1, tm = Math.round(time), nb = G.best('fps:t' + lv, tm, true);
     if (!last) { lv++; save(); lv--; } else { try { localStorage.setItem('fps:unlock', '0'); } catch (e) {} }
-    const stats = `Kills ${kills}/${totalKills} · Secrets ${secrets}/${totalSecrets} · Items ${itemsGot}/${totalItems} · Time ${fmt(time)} (par ${fmt(def.par)}${nb != null ? ', best ' + fmt(nb) : ''})`;
-    if (last) G.overlay('🏆 Station saved!', `The Overlord is dead and Orion-7 is yours. ${stats}`, [['Play again', newGame], ['Quit', quit]]);
-    else G.overlay(`Level ${lv + 1} complete!`, stats, [['Next level', () => { loadLevel(lv + 1, true); showLevel(); }], ['Replay', retry]]);
+    const stats = nb != null ? G.t('Kills {0}/{1} · Secrets {2}/{3} · Items {4}/{5} · Time {6} (par {7}, best {8})', kills, totalKills, secrets, totalSecrets, itemsGot, totalItems, fmt(time), fmt(def.par), fmt(nb)) : G.t('Kills {0}/{1} · Secrets {2}/{3} · Items {4}/{5} · Time {6} (par {7})', kills, totalKills, secrets, totalSecrets, itemsGot, totalItems, fmt(time), fmt(def.par));
+    if (last) G.overlay(G.t('🏆 Station saved!'), G.t('The Overlord is dead and Orion-7 is yours. {0}', stats), [[G.t('Play again'), newGame], [G.t('Quit'), quit]]);
+    else G.overlay(G.t('Level {0} complete!', lv + 1), stats, [[G.t('Next level'), () => { loadLevel(lv + 1, true); showLevel(); }], [G.t('Replay'), retry]]);
   }
 
   // ---------- pickups ----------
   const pickup = it => {
     const t = it.t; let ok = true, m = '';
-    if (t === 'm') { if (p.hp >= 100) ok = false; else { p.hp = Math.min(100, p.hp + 25); m = 'Medkit +25'; } }
-    else if (t === 'a') { if (p.ar >= 100) ok = false; else { p.ar = Math.min(100, p.ar + 50); m = 'Armor +50'; } }
-    else if (t === 'i' || t === 'j' || t === 'q') { const k = t === 'i' ? 0 : t === 'j' ? 1 : 2; if (p.ammo[k] >= AMMO_MAX[k]) ok = false; else { p.ammo[k] = Math.min(AMMO_MAX[k], p.ammo[k] + [25, 8, 4][k]); m = ['Bullets', 'Shells', 'Rockets'][k]; } }
-    else if (t === '2' || t === '3' || t === '4') { const w = +t - 1, k = WP[w].ammo; p.has[w] = 1; p.ammo[k] = Math.min(AMMO_MAX[k], p.ammo[k] + [0, 8, 40, 5][w]); m = WP[w].n + '!'; if (w > p.w) { pendingW = w; } }
-    else { p.keys[t] = 1; m = {x: 'RED', v: 'BLUE', z: 'YELLOW'}[t] + ' keycard!'; }
+    if (t === 'm') { if (p.hp >= 100) ok = false; else { p.hp = Math.min(100, p.hp + 25); m = G.t('Medkit +25'); } }
+    else if (t === 'a') { if (p.ar >= 100) ok = false; else { p.ar = Math.min(100, p.ar + 50); m = G.t('Armor +50'); } }
+    else if (t === 'i' || t === 'j' || t === 'q') { const k = t === 'i' ? 0 : t === 'j' ? 1 : 2; if (p.ammo[k] >= AMMO_MAX[k]) ok = false; else { p.ammo[k] = Math.min(AMMO_MAX[k], p.ammo[k] + [25, 8, 4][k]); m = G.t(['Bullets', 'Shells', 'Rockets'][k]); } }
+    else if (t === '2' || t === '3' || t === '4') { const w = +t - 1, k = WP[w].ammo; p.has[w] = 1; p.ammo[k] = Math.min(AMMO_MAX[k], p.ammo[k] + [0, 8, 40, 5][w]); m = G.t(WP[w].n) + '!'; if (w > p.w) { pendingW = w; } }
+    else { p.keys[t] = 1; m = G.t('{0} keycard!', G.t({x: 'RED', v: 'BLUE', z: 'YELLOW'}[t])); }
     if (!ok) return; it.got = true; if (!it.drop) itemsGot++; msg(m, 2); G.beep(880, .06); G.later(() => G.beep(1175, .06), 60);
   };
 
@@ -539,15 +563,15 @@ G.register({id: 'fps', name: 'Alien Blaster 3D', icon: '🔫', mp: false, d3: tr
   const pad = G.h('div', {style: 'position:absolute;inset:0;touch-action:none'});
   const jBase = G.h('div', {style: 'position:absolute;width:104px;height:104px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);pointer-events:none;left:14px;bottom:14px'});
   const jKnob = G.h('div', {style: 'position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid rgba(255,255,255,.7);pointer-events:none;left:43px;bottom:43px'});
-  const bFire = mkBtn('FIRE', 'right:12px;bottom:14px;width:84px;height:84px;background:rgba(220,38,38,.55);font-size:17px'),
-    bUse = mkBtn('USE', 'right:106px;bottom:16px;width:62px;height:62px;background:rgba(14,165,233,.55)'),
-    bSw = mkBtn('SWAP', 'right:18px;bottom:112px;width:58px;height:58px;background:rgba(124,58,237,.55);font-size:12px'),
-    bTilt = mkBtn('Tilt aim: off', 'left:6px;top:36px;width:auto;height:26px;border-radius:13px;padding:0 10px;font-size:11px;background:rgba(15,23,42,.6)'),
-    bMap = mkBtn('Map: on', 'left:6px;top:66px;width:auto;height:26px;border-radius:13px;padding:0 10px;font-size:11px;background:rgba(15,23,42,.6)');
+  const bFire = mkBtn(G.t('FIRE'), 'right:12px;bottom:14px;width:84px;height:84px;background:rgba(220,38,38,.55);font-size:17px'),
+    bUse = mkBtn(G.t('USE'), 'right:106px;bottom:16px;width:62px;height:62px;background:rgba(14,165,233,.55)'),
+    bSw = mkBtn(G.t('SWAP'), 'right:18px;bottom:112px;width:58px;height:58px;background:rgba(124,58,237,.55);font-size:12px'),
+    bTilt = mkBtn(G.t('Tilt aim: off'), 'left:6px;top:36px;width:auto;height:26px;border-radius:13px;padding:0 10px;font-size:11px;background:rgba(15,23,42,.6)'),
+    bMap = mkBtn(G.t('Map: on'), 'left:6px;top:66px;width:auto;height:26px;border-radius:13px;padding:0 10px;font-size:11px;background:rgba(15,23,42,.6)');
   wrap.append(pad, jBase, jKnob, bFire, bUse, bSw, bTilt, bMap);
-  const toggleMap = () => { showMap = !showMap; bMap.textContent = 'Map: ' + (showMap ? 'on' : 'off'); };
+  const toggleMap = () => { showMap = !showMap; bMap.textContent = showMap ? G.t('Map: on') : G.t('Map: off'); };
   bMap.addEventListener('click', toggleMap);
-  bTilt.addEventListener('click', () => { tiltOn = !tiltOn; bTilt.textContent = 'Tilt aim: ' + (tiltOn ? 'on' : 'off'); bTilt.style.background = tiltOn ? 'rgba(34,197,94,.7)' : 'rgba(15,23,42,.6)'; });
+  bTilt.addEventListener('click', () => { tiltOn = !tiltOn; bTilt.textContent = tiltOn ? G.t('Tilt aim: on') : G.t('Tilt aim: off'); bTilt.style.background = tiltOn ? 'rgba(34,197,94,.7)' : 'rgba(15,23,42,.6)'; });
   const hold = (el, on, off) => { el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (x) {} on(); }); ['pointerup', 'pointercancel'].forEach(n => el.addEventListener(n, e => { e.preventDefault(); off(); })); };
   let fireDown = false;
   hold(bFire, () => { fireDown = true; fireEdge = .25; }, () => { fireDown = false; });
@@ -668,11 +692,11 @@ G.register({id: 'fps', name: 'Alien Blaster 3D', icon: '🔫', mp: false, d3: tr
     // crosshair
     cx.fillStyle = aimOn ? '#ff4040' : 'rgba(255,255,255,.85)'; cx.fillRect(W / 2 - 1, HZ - 6, 2, 4); cx.fillRect(W / 2 - 1, HZ + 2, 2, 4); cx.fillRect(W / 2 - 6, HZ - 1, 4, 2); cx.fillRect(W / 2 + 2, HZ - 1, 4, 2);
     R(cx, 'rgba(8,12,20,.72)', 0, 0, W, 15); cx.font = 'bold 9px monospace'; cx.textBaseline = 'top';
-    hudText(`HP ${p.hp}`, 3, 3, p.hp < 30 ? '#ff6b6b' : '#7CFC8C'); hudText(`AR ${p.ar}`, 44, 3, '#7dc4ff');
-    const w = WP[p.w]; hudText(`${w.n} ${p.ammo[w.ammo]}`, 86, 3, '#ffe27a');
+    hudText(G.t('HP {0}', p.hp), 3, 3, p.hp < 30 ? '#ff6b6b' : '#7CFC8C'); hudText(G.t('AR {0}', p.ar), 44, 3, '#7dc4ff');
+    const w = WP[p.w]; hudText(G.t('{0} {1}', G.t(w.n), p.ammo[w.ammo]), 86, 3, '#ffe27a');
     [['x', '#ef4444'], ['v', '#3b82f6'], ['z', '#facc15']].forEach(([k, c], i) => { R(cx, p.keys[k] ? c : 'rgba(255,255,255,.18)', 184 + i * 11, 3, 8, 9); });
-    hudText(`L${lv + 1}`, W - 4, 3, '#fff', 'right');
-    hudText(`K ${kills}/${totalKills}  ${fmt(time)}`, 3, 17, 'rgba(255,255,255,.75)');
+    hudText(G.t('L{0}', lv + 1), W - 4, 3, '#fff', 'right');
+    hudText(G.t('K {0}/{1}  {2}', kills, totalKills, fmt(time)), 3, 17, 'rgba(255,255,255,.75)');
     if (msgT > 0) hudText(msgS, W / 2, H * .3, '#fff', 'center');
     if (showMap && state !== 'menu') {
       const S = 3, R0 = 10, x0 = W - (R0 * 2 + 1) * S - 3, y0 = 18, pxc = Math.floor(p.x), pyc = Math.floor(p.y);

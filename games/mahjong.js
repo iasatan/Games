@@ -1,3 +1,4 @@
+G.tr({'Mahjong':'Mahjong','Match free tiles, turtle layout':'Párosítsd a szabad lapokat, teknős elrendezés','New':'Új','Undo':'Vissza','Hint':'Súgó','Shuffle':'Keverés','Could not shuffle – try Undo or New':'Nem lehet keverni – próbáld a Vissza vagy Új gombot','No moves left – shuffle!':'Nincs több lépés – keverj!','That tile is blocked':'Ez a lap le van zárva','Tiles: {0}  •  Matches: {1}':'Lapok: {0}  •  Párok: {1}','Cleared in {0}s 🎉 (best {1}s)':'Kész {0} mp alatt 🎉 (rekord: {1} mp)','Board cleared! 🎉':'Pálya kész! 🎉','Time {0}s':'Idő: {0} mp','New game':'Új játék','No moves left!':'Nincs több lépés!','No more moves':'Nincs több lépés','Shuffle the remaining tiles?':'Megkeverjük a megmaradt lapokat?'});
 G.register({id:'mahjong',name:'Mahjong',icon:'🀄',mp:false,desc:'Match free tiles, turtle layout',start(root){
   const say=G.status(root);
   // positions in half-tile units: [x,y,z]
@@ -30,7 +31,7 @@ G.register({id:'mahjong',name:'Mahjong',icon:'🀄',mp:false,desc:'Match free ti
   const bar=G.h('div',{class:'row'});
   const btn=(t,f)=>G.h('button',{class:'btn alt',style:'padding:9px 10px;margin:3px',onclick:f},t);
   root.append(bar,board);
-  bar.append(btn('New',newGame),btn('Undo',undo),btn('Hint',hint),btn('Shuffle',()=>shuffle(false)));
+  bar.append(btn(G.t('New'),newGame),btn(G.t('Undo'),undo),btn(G.t('Hint'),hint),btn(G.t('Shuffle'),()=>shuffle(false)));
 
   // Assign faces by playing the empty layout forward with random matching pairs, so the deal is always solvable
   function build(idx,pairs){
@@ -59,7 +60,7 @@ G.register({id:'mahjong',name:'Mahjong',icon:'🀄',mp:false,desc:'Match free ti
     const idx=[];present.forEach((p,i)=>p&&idx.push(i));
     if(idx.length<2)return;
     const r=build(idx,pairUp(idx.map(i=>face[i])));
-    if(!r){say('Could not shuffle – try Undo or New');return}
+    if(!r){say(G.t('Could not shuffle – try Undo or New'));return}
     for(const i in r.f)face[i]=r.f[i];plan=r.pl;sel=-1;hinted=null;hist=[];paint();check();G.vibe(15)}
   function pairs(){
     const fr=[];present.forEach((p,i)=>freeIn(i,present)&&fr.push(i));const out=[];
@@ -83,7 +84,7 @@ G.register({id:'mahjong',name:'Mahjong',icon:'🀄',mp:false,desc:'Match free ti
     if(!plan)plan=solve();
     let m=plan&&plan[0];
     if(!m){const ps=pairs();m=ps.length?ps[G.rand(ps.length)]:null}
-    if(!m){say('No moves left – shuffle!');return}
+    if(!m){say(G.t('No moves left – shuffle!'));return}
     hinted=m;sel=-1;paint();
     G.later(()=>{if(hinted===m){hinted=null;paint()}},1800)}
   function remove(i,j){
@@ -95,7 +96,7 @@ G.register({id:'mahjong',name:'Mahjong',icon:'🀄',mp:false,desc:'Match free ti
     const h=hist.pop();present[h.i]=present[h.j]=true;left+=2;plan=h.plan;sel=-1;hinted=null;paint();check()}
   function tap(i){
     if(over_||!present[i])return;
-    if(!freeIn(i,present)){say('That tile is blocked');G.vibe(20);return}
+    if(!freeIn(i,present)){say(G.t('That tile is blocked'));G.vibe(20);return}
     hinted=null;
     if(sel===i)sel=-1;
     else if(sel>=0&&grp(face[sel])===grp(face[i])){remove(sel,i);return}
@@ -111,11 +112,11 @@ G.register({id:'mahjong',name:'Mahjong',icon:'🀄',mp:false,desc:'Match free ti
         G.h('div',{style:`font-size:${Math.round(hu*(b?1.05:1.5))}px;opacity:${fr?1:.7}`},a),b?G.h('div',{style:`font-size:${Math.round(hu*.85)}px;margin-top:1px;opacity:${fr?1:.7}`},b):null);
       d.addEventListener('click',()=>tap(i));board.append(d)}
     const pc=pairs().length;
-    if(!over_)say(`Tiles: ${left}  •  Matches: ${pc}`);
+    if(!over_)say(G.t('Tiles: {0}  •  Matches: {1}',left,pc));
   }
   function check(){
     if(over_)return;
-    if(left===0){over_=true;const s=Math.round((Date.now()-t0)/1000),b=G.best('mahjong',s,true);say(`Cleared in ${s}s 🎉 (best ${b}s)`);G.overlay('Board cleared! 🎉',`Time ${s}s`,[['New game',newGame]]);return}
-    if(!pairs().length){say('No moves left!');G.overlay('No more moves','Shuffle the remaining tiles?',[['Shuffle',()=>shuffle(true)],['Undo',undo],['New game',newGame]])}}
+    if(left===0){over_=true;const s=Math.round((Date.now()-t0)/1000),b=G.best('mahjong',s,true);say(G.t('Cleared in {0}s 🎉 (best {1}s)',s,b));G.overlay(G.t('Board cleared! 🎉'),G.t('Time {0}s',s),[[G.t('New game'),newGame]]);return}
+    if(!pairs().length){say(G.t('No moves left!'));G.overlay(G.t('No more moves'),G.t('Shuffle the remaining tiles?'),[[G.t('Shuffle'),()=>shuffle(true)],[G.t('Undo'),undo],[G.t('New game'),newGame]])}}
   newGame();
 }});

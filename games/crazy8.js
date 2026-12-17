@@ -1,8 +1,9 @@
+G.tr({'Crazy Eights':'Bolond nyolcas','Match suit or rank • 8s are wild • draw until you can play • 2 CPUs':'Szín vagy érték egyezzen • a nyolcasok jokerek • húzz, amíg tudsz rakni • 2 gép','You':'Te','{0} card':'{0} lap','{0} cards':'{0} lap','Stock {0} • Current suit {1}':'Pakli {0} • Aktuális szín {1}','Choose a suit':'Válassz színt','{0} played {1}':'{0} lerakta: {1}',' → suit {0}':' → szín: {0}',' • LAST CARD!':' • UTOLSÓ LAP!','Draw card':'Húzás','Your turn — tap a lit card':'Te jössz — koppints egy kiemelt lapra','No playable card — draw':'Nincs rakható lap — húzz','Nothing to play or draw — pass':'Nincs mit rakni vagy húzni — passz','Pass':'Passz','{0} is thinking…':'{0} gondolkodik…','{0} passes':'{0} passzol','{0} draws a card':'{0} húz egy lapot','🎉 You win!':'🎉 Nyertél!','{0} wins':'{0} nyer','You win! 🎉':'Nyertél! 🎉','Game blocked — fewest points wins':'A játék elakadt — a legkevesebb pontú nyer','Went out first':'Elsőként lerakta az összes lapját','Play again':'Új játék'});
 G.register({id: 'crazy8', name: 'Crazy Eights', icon: '8️⃣', mp: true,
   desc: 'Match suit or rank • 8s are wild • draw until you can play • 2 CPUs', start(root) {
   const h = G.h, say = G.status(root);
   const SU = '♠♥♦♣', RK = [, 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-  const NM = ['You', 'Ava', 'Ben'];
+  const NM = [G.t('You'), 'Ava', 'Ben'];
   const CSS = `.pc{flex:none;position:relative;width:50px;height:72px;background:#fff;border:1px solid #94a3b8;border-radius:7px;box-shadow:0 1px 3px #0003;color:#0f172a;font-weight:800}
 .pc.red{color:#dc2626}.pc b{position:absolute;left:4px;top:3px;font-size:16px;line-height:1}
 .pc i{position:absolute;left:4px;top:20px;font-style:normal;font-size:13px;line-height:1}
@@ -32,11 +33,11 @@ G.register({id: 'crazy8', name: 'Crazy Eights', icon: '8️⃣', mp: true,
   function render() {
     opps.innerHTML = '';
     for (let i = 1; i < 3; i++) opps.append(h('div', {class: 'c8-o' + (turn === i && !over ? ' turn' : '')}, h('b', {}, NM[i]),
-      h('div', {class: 'pc sm back'}), hands[i].length + (hands[i].length === 1 ? ' card' : ' cards')));
+      h('div', {class: 'pc sm back'}), G.t(hands[i].length === 1 ? '{0} card' : '{0} cards', hands[i].length)));
     mid.innerHTML = '';
     mid.append(h('div', {class: 'pc back' + (canDraw ? ' ok' : ''), onclick: () => canDraw && onDraw && onDraw()}),
       card(top()), h('div', {style: 'font-size:2rem;font-weight:800;color:' + (suit === 1 || suit === 2 ? '#dc2626' : '#0f172a')}, SU[suit]));
-    info.textContent = `Stock ${stock.length} • Current suit ${SU[suit]}`;
+    info.textContent = G.t('Stock {0} • Current suit {1}', stock.length, SU[suit]);
     handEl.innerHTML = '';
     const row = h('div', {}), hand = hands[0], n = hand.length;
     const step = n > 1 ? Math.min(54, Math.max(26, (350 - 50) / (n - 1))) : 0;
@@ -51,7 +52,7 @@ G.register({id: 'crazy8', name: 'Crazy Eights', icon: '8️⃣', mp: true,
   }
   function chooseSuit() {
     return new Promise(res => {
-      ctl.innerHTML = ''; say('Choose a suit');
+      ctl.innerHTML = ''; say(G.t('Choose a suit'));
       SU.split('').forEach((s, i) => ctl.append(h('button', {class: 'btn alt', style: 'font-size:1.6rem;color:' + (i === 1 || i === 2 ? '#dc2626' : '#0f172a'), onclick: () => { ctl.innerHTML = ''; res(i); }}, s)));
     });
   }
@@ -59,7 +60,7 @@ G.register({id: 'crazy8', name: 'Crazy Eights', icon: '8️⃣', mp: true,
   function place(p, c, s) {
     hands[p].splice(hands[p].indexOf(c), 1); disc.push(c); suit = c.r === 8 ? s : c.s;
     legalSet = new Set(); canDraw = false;
-    say(NM[p] + ' played ' + RK[c.r] + SU[c.s] + (c.r === 8 ? ' → suit ' + SU[suit] : '') + (hands[p].length === 1 ? ' • LAST CARD!' : ''));
+    say(G.t('{0} played {1}', NM[p], RK[c.r] + SU[c.s]) + (c.r === 8 ? G.t(' → suit {0}', SU[suit]) : '') + (hands[p].length === 1 ? G.t(' • LAST CARD!') : ''));
     G.beep(440, .06);
   }
   let passes = 0;
@@ -69,12 +70,12 @@ G.register({id: 'crazy8', name: 'Crazy Eights', icon: '8️⃣', mp: true,
       const refresh = () => {
         legalSet = new Set(hands[0].filter(playable)); canDraw = !legalSet.size && (stock.length || disc.length > 1);
         ctl.innerHTML = '';
-        ctl.append(h('button', {class: 'btn alt', disabled: canDraw ? null : '', onclick: () => onDraw && onDraw()}, 'Draw card'));
+        ctl.append(h('button', {class: 'btn alt', disabled: canDraw ? null : '', onclick: () => onDraw && onDraw()}, G.t('Draw card')));
         if (canDraw) ctl.firstChild.removeAttribute('disabled'); else ctl.firstChild.setAttribute('disabled', '');
         render();
-        if (legalSet.size) say('Your turn — tap a lit card');
-        else if (canDraw) say('No playable card — draw');
-        else { say('Nothing to play or draw — pass'); ctl.innerHTML = ''; ctl.append(h('button', {class: 'btn', onclick: () => { ctl.innerHTML = ''; passes++; res(); }}, 'Pass')); }
+        if (legalSet.size) say(G.t('Your turn — tap a lit card'));
+        else if (canDraw) say(G.t('No playable card — draw'));
+        else { say(G.t('Nothing to play or draw — pass')); ctl.innerHTML = ''; ctl.append(h('button', {class: 'btn', onclick: () => { ctl.innerHTML = ''; passes++; res(); }}, G.t('Pass'))); }
       };
       onDraw = () => { if (!canDraw) return; draw1(0); refresh(); };
       onPick = async c => {
@@ -88,12 +89,12 @@ G.register({id: 'crazy8', name: 'Crazy Eights', icon: '8️⃣', mp: true,
   }
   async function cpuTurn(p) {
     turn = p; legalSet = new Set(); canDraw = false; render();
-    say(NM[p] + ' is thinking…'); await G.sleep(800 + G.rand(400));
+    say(G.t('{0} is thinking…', NM[p])); await G.sleep(800 + G.rand(400));
     let ls = hands[p].filter(playable);
     while (!ls.length) {
       const c = draw1(p);
-      if (!c) { passes++; say(NM[p] + ' passes'); render(); await G.sleep(600); return; }
-      render(); say(NM[p] + ' draws a card'); await G.sleep(500);
+      if (!c) { passes++; say(G.t('{0} passes', NM[p])); render(); await G.sleep(600); return; }
+      render(); say(G.t('{0} draws a card', NM[p])); await G.sleep(500);
       ls = hands[p].filter(playable);
     }
     const non8 = ls.filter(c => c.r !== 8), cnt = [0, 0, 0, 0]; hands[p].forEach(c => cnt[c.s]++);
@@ -104,9 +105,9 @@ G.register({id: 'crazy8', name: 'Crazy Eights', icon: '8️⃣', mp: true,
   function finish(w, blocked) {
     over = true; turn = -1; legalSet = new Set(); render();
     const winner = blocked ? hands.map((hd, i) => [hd.reduce((a, c) => a + (c.r === 8 ? 50 : c.r > 10 ? 10 : c.r), 0), i]).sort((a, b) => a[0] - b[0])[0][1] : w;
-    say(winner === 0 ? '🎉 You win!' : NM[winner] + ' wins');
+    say(winner === 0 ? G.t('🎉 You win!') : G.t('{0} wins', NM[winner]));
     if (winner === 0) G.best('crazy8', (G.best('crazy8') || 0) + 1);
-    G.overlay(winner === 0 ? 'You win! 🎉' : NM[winner] + ' wins', blocked ? 'Game blocked — fewest points wins' : 'Went out first', [['Play again', start]]);
+    G.overlay(winner === 0 ? G.t('You win! 🎉') : G.t('{0} wins', NM[winner]), blocked ? G.t('Game blocked — fewest points wins') : G.t('Went out first'), [[G.t('Play again'), start]]);
   }
   async function loop() {
     for (;;) {

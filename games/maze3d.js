@@ -1,15 +1,23 @@
+G.tr({
+  'Maze Runner FPS': 'Labirintus FPS', 'First-person maze, find keys, dodge the monster': 'Első személyű labirintus: keresd a kulcsokat, kerüld el a szörnyet',
+  'Loading…': 'Betöltés…', '👣 Walk': '👣 Menj', '3D not available on this device': 'A 3D nem elérhető ezen az eszközön',
+  ' · best lvl {0}': ' · legjobb: {0}. szint', 'Lvl {0} · {1}×{1} · 🔑 {2}/{3} · ⏱ {4}{5}': '{0}. szint · {1}×{1} · 🔑 {2}/{3} · ⏱ {4}{5}',
+  '🗺️ Map: on': '🗺️ Térkép: be', '🗺️ Map: off': '🗺️ Térkép: ki', '🔒 Find all keys first! {0}/{1}': '🔒 Előbb találd meg az összes kulcsot! {0}/{1}',
+  'Caught! 👹': 'Elkaptak! 👹', 'The monster got you on level {0}.': 'A szörny elkapott a(z) {0}. szinten.', 'Retry level': 'Szint újra', 'New game': 'Új játék',
+  'Level cleared! 🎉': 'Szint teljesítve! 🎉', 'Level {0} in {1}': '{0}. szint: {1}', ' — new best level!': ' – új rekordszint!', 'Next level': 'Következő szint'
+});
 G.register({id: 'maze3d', name: 'Maze Runner FPS', icon: '🧭', mp: false, d3: true, desc: 'First-person maze, find keys, dodge the monster', start(root) {
   const S = 2, WH = 2.2, PR = .3, WALK = 3.2, TURN = 2.2;
   let dead = false, ctx = null, level = 1, st = null;
   G.onExit(() => { dead = true; });
   const say = G.status(root), box = G.h('div', {style: 'position:relative;touch-action:none'}), ctl = G.h('div', {class: 'row', style: 'flex-wrap:nowrap;width:100%;max-width:420px;touch-action:none;user-select:none'});
   root.append(box, ctl);
-  say('Loading…');
+  say(G.t('Loading…'));
   const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   let walking = false, turnBtn = 0, showMap = true;
   const hold = (el, on, off) => { el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} on(); }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => el.addEventListener(n, off)); };
   const bL = G.h('button', {class: 'btn alt', style: 'flex:1;height:64px;font-size:1.6rem;touch-action:none'}, '⟲'),
-    bW = G.h('button', {class: 'btn', style: 'flex:2.4;height:64px;font-size:1.2rem;touch-action:none'}, '👣 Walk'),
+    bW = G.h('button', {class: 'btn', style: 'flex:2.4;height:64px;font-size:1.2rem;touch-action:none'}, G.t('👣 Walk')),
     bR = G.h('button', {class: 'btn alt', style: 'flex:1;height:64px;font-size:1.6rem;touch-action:none'}, '⟳');
   hold(bL, () => { turnBtn = 1; }, () => { if (turnBtn === 1) turnBtn = 0; }); hold(bR, () => { turnBtn = -1; }, () => { if (turnBtn === -1) turnBtn = 0; }); hold(bW, () => { walking = true; }, () => { walking = false; });
   ctl.append(bL, bW, bR);
@@ -82,21 +90,21 @@ G.register({id: 'maze3d', name: 'Maze Runner FPS', icon: '🧭', mp: false, d3: 
       mon.position.set(M.mon.x, 0, M.mon.z);
       hud();
     };
-    const bestTxt = () => { const b = G.best('maze3d'); return b ? ` · best lvl ${b}` : ''; };
-    const hud = msg => { if (!M) return; say(msg || `Lvl ${level} · ${M.n}×${M.n} · 🔑 ${M.got}/${M.nk} · ⏱ ${fmt(M.time)}${bestTxt()}`); };
+    const bestTxt = () => { const b = G.best('maze3d'); return b ? G.t(' · best lvl {0}', b) : ''; };
+    const hud = msg => { if (!M) return; say(msg || G.t('Lvl {0} · {1}×{1} · 🔑 {2}/{3} · ⏱ {4}{5}', level, M.n, M.got, M.nk, fmt(M.time), bestTxt())); };
 
-    const bMap = G.h('button', {class: 'btn alt', onclick: () => { showMap = !showMap; mini.style.display = showMap ? '' : 'none'; bMap.textContent = showMap ? '🗺️ Map: on' : '🗺️ Map: off'; }}, '🗺️ Map: on');
+    const bMap = G.h('button', {class: 'btn alt', onclick: () => { showMap = !showMap; mini.style.display = showMap ? '' : 'none'; bMap.textContent = showMap ? G.t('🗺️ Map: on') : G.t('🗺️ Map: off'); }}, G.t('🗺️ Map: on'));
     root.append(G.h('div', {class: 'row'}, bMap));
     st = G.tilt(root, canvas, {range: 25});
 
     const cellOf = (x, z) => Math.min(M.n - 1, Math.max(0, (z / S) | 0)) * M.n + Math.min(M.n - 1, Math.max(0, (x / S) | 0));
     const lose = () => {
       M.done = true; walking = false; G.beep(110, .5); G.vibe(120);
-      G.overlay('Caught! 👹', `The monster got you on level ${level}.`, [['Retry level', newLevel], ['New game', () => { level = 1; newLevel(); }]]);
+      G.overlay(G.t('Caught! 👹'), G.t('The monster got you on level {0}.', level), [[G.t('Retry level'), newLevel], [G.t('New game'), () => { level = 1; newLevel(); }]]);
     };
     const win = () => {
       M.done = true; walking = false; const nb = G.best('maze3d'); G.best('maze3d', level); [660, 880, 1100].forEach((f, i) => G.later(() => G.beep(f, .15), i * 110));
-      G.overlay('Level cleared! 🎉', `Level ${level} in ${fmt(M.time)}${nb == null || level > nb ? ' — new best level!' : ''}`, [['Next level', () => { level++; newLevel(); }]]);
+      G.overlay(G.t('Level cleared! 🎉'), G.t('Level {0} in {1}', level, fmt(M.time)) + (nb == null || level > nb ? G.t(' — new best level!') : ''), [[G.t('Next level'), () => { level++; newLevel(); }]]);
     };
 
     const update = dt => {
@@ -119,7 +127,7 @@ G.register({id: 'maze3d', name: 'Maze Runner FPS', icon: '🧭', mp: false, d3: 
       }
       M.ring.rotation.y += dt * 2; M.exit.position.y = 0;
       const ex = M.exit.position.x, ez = M.exit.position.z;
-      if (Math.hypot(ex - p.x, ez - p.z) < .8) { if (M.got === M.nk) { win(); return; } else hud('🔒 Find all keys first! ' + M.got + '/' + M.nk); }
+      if (Math.hypot(ex - p.x, ez - p.z) < .8) { if (M.got === M.nk) { win(); return; } else hud(G.t('🔒 Find all keys first! {0}/{1}', M.got, M.nk)); }
       // monster
       const m = M.mon, ppos = [p.x, p.z], dM = Math.hypot(m.x - p.x, m.z - p.z);
       M.check -= dt;
@@ -167,5 +175,5 @@ G.register({id: 'maze3d', name: 'Maze Runner FPS', icon: '🧭', mp: false, d3: 
       }
       renderer.render(scene, camera);
     });
-  }).catch(() => { if (!dead) say('3D not available on this device'); });
+  }).catch(() => { if (!dead) say(G.t('3D not available on this device')); });
 }});

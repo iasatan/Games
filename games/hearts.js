@@ -1,8 +1,9 @@
+G.tr({'Hearts':'Kőr','4 players • pass 3 left (skipped every 4th hand) • Q♠=13 • shoot the moon • first to 100 ends':'4 játékos • 3 lap balra (minden 4. leosztásban nincs) • ♠D=13 • „holdra lövés” • 100 pontnál vége','You':'Te','Total {0}':'Össz. {0}','Hand {0}':'Kéz {0}','💔 Hearts broken':'💔 Kőr kijátszva','Hearts not yet broken':'Kőr még nincs kijátszva','Pass 3 cards ▶':'3 lap átadása ▶','Select {0} more':'Még {0} lap kell','Pick 3 cards to pass to Ava (left)':'Válassz 3 lapot Ava (bal) számára','You received {0}':'Kaptál: {0}','Hold hand — no passing':'Megtartós kéz — nincs átadás','Your lead':'Te indítasz','Your turn':'Te jössz','{0} is thinking…':'{0} gondolkodik…','{0} takes the trick':'{0} viszi az ütést','{0} takes the trick (+{1})':'{0} viszi az ütést (+{1})','You shot the moon! Everyone else +26':'Holdra lőttél! Mindenki más +26','{0} shot the moon! Everyone else +26':'{0} holdra lőtt! Mindenki más +26','Hand points: {0}':'Pontok a körben: {0}','You win! 🎉':'Nyertél! 🎉','{0} wins':'{0} nyer','Hand over':'Vége a leosztásnak','{0}\nTotals — {1}':'{0}\nÖsszesen — {1}','New game':'Új játék','Next hand':'Következő kéz'});
 G.register({id: 'hearts', name: 'Hearts', icon: '♥️', mp: true,
   desc: '4 players • pass 3 left (skipped every 4th hand) • Q♠=13 • shoot the moon • first to 100 ends', start(root) {
   const h = G.h, say = G.status(root);
   const SU = '♣♦♠♥', RK = [, , '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-  const NM = ['You', 'Ava', 'Ben', 'Cy'];
+  const NM = [G.t('You'), 'Ava', 'Ben', 'Cy'];
   const CSS = `.pc{flex:none;position:relative;width:50px;height:72px;background:#fff;border:1px solid #94a3b8;border-radius:7px;box-shadow:0 1px 3px #0003;color:#0f172a;font-weight:800}
 .pc.red{color:#dc2626}.pc b{position:absolute;left:4px;top:3px;font-size:16px;line-height:1}
 .pc i{position:absolute;left:4px;top:20px;font-style:normal;font-size:13px;line-height:1}
@@ -38,7 +39,7 @@ G.register({id: 'hearts', name: 'Hearts', icon: '♥️', mp: true,
   }
   function render() {
     sc.innerHTML = '';
-    NM.forEach((n, i) => sc.append(h('div', {class: turn === i ? 'turn' : ''}, h('b', {}, n), h('br'), `Total ${total[i]}`, h('br'), `Hand ${taken ? taken[i] : 0}`)));
+    NM.forEach((n, i) => sc.append(h('div', {class: turn === i ? 'turn' : ''}, h('b', {}, n), h('br'), G.t('Total {0}', total[i]), h('br'), G.t('Hand {0}', taken ? taken[i] : 0))));
     tbl.innerHTML = '';
     // grid cells: top(1), left(3), center(4), right(5), bottom(7)
     const pos = {2: 1, 1: 3, 3: 5, 0: 7};
@@ -48,7 +49,7 @@ G.register({id: 'hearts', name: 'Hearts', icon: '♥️', mp: true,
       const t = trick.find(x => x.p === +p);
       tbl.append(t ? card(t.c) : h('div', {class: 'pc ghost', style: 'display:flex;align-items:center;justify-content:center'}, h('small', {}, NM[p])));
     }
-    info.textContent = broken ? '💔 Hearts broken' : 'Hearts not yet broken';
+    info.textContent = broken ? G.t('💔 Hearts broken') : G.t('Hearts not yet broken');
     handEl.innerHTML = '';
     const row = h('div', {}), hand = hands ? hands[0] : [], n = hand.length;
     const step = n > 1 ? Math.min(54, (350 - 50) / (n - 1)) : 0;
@@ -94,19 +95,19 @@ G.register({id: 'hearts', name: 'Hearts', icon: '♥️', mp: true,
     const mine = await new Promise(res => {
       const upd = () => {
         ctl.innerHTML = '';
-        ctl.append(h('button', {class: 'btn', disabled: selected.size === 3 ? null : 'disabled', onclick: () => { ctl.innerHTML = ''; res([...selected]); }}, selected.size === 3 ? 'Pass 3 cards ▶' : `Select ${3 - selected.size} more`));
+        ctl.append(h('button', {class: 'btn', disabled: selected.size === 3 ? null : 'disabled', onclick: () => { ctl.innerHTML = ''; res([...selected]); }}, selected.size === 3 ? G.t('Pass 3 cards ▶') : G.t('Select {0} more', 3 - selected.size)));
         if (selected.size === 3) ctl.firstChild.removeAttribute('disabled'); else ctl.firstChild.setAttribute('disabled', '');
         render();
       };
       onPick = c => { if (selected.has(c)) selected.delete(c); else if (selected.size < 3) selected.add(c); upd(); };
-      say('Pick 3 cards to pass to Ava (left)'); upd();
+      say(G.t('Pick 3 cards to pass to Ava (left)')); upd();
     });
     give.unshift(mine);
     legalSet = new Set(); selected = new Set(); onPick = null; passing = false;
     const recvd = give[3];
     for (let p = 0; p < 4; p++) hands[p] = hands[p].filter(c => !give[p].includes(c)).concat(give[(p + 3) % 4]);
     hands.forEach(sortH);
-    say('You received ' + recvd.map(name).join(' ')); render(); await G.sleep(1800);
+    say(G.t('You received {0}', recvd.map(name).join(' '))); render(); await G.sleep(1800);
   }
   async function playHand() {
     const d = [];
@@ -116,7 +117,7 @@ G.register({id: 'hearts', name: 'Hearts', icon: '♥️', mp: true,
     taken = [0, 0, 0, 0]; broken = false; trick = []; turn = -1;
     const wins = [0, 0, 0, 0];
     render();
-    if (handNo % 4 !== 3) await passPhase(); else { say('Hold hand — no passing'); await G.sleep(900); }
+    if (handNo % 4 !== 3) await passPhase(); else { say(G.t('Hold hand — no passing')); await G.sleep(900); }
     handNo++;
     let lead = hands.findIndex(hd => hd.some(c => c.s === 0 && c.r === 2));
     for (let t = 0; t < 13; t++) {
@@ -125,8 +126,8 @@ G.register({id: 'hearts', name: 'Hearts', icon: '♥️', mp: true,
         const p = (lead + k) % 4; turn = p; render();
         const ls = legal(hands[p], trick, broken, first);
         let c;
-        if (p === 0) { say(k === 0 ? 'Your lead' : 'Your turn'); c = await pickHuman(ls); }
-        else { say(NM[p] + ' is thinking…'); await G.sleep(600 + G.rand(300)); c = cpuChoose(p, ls); }
+        if (p === 0) { say(k === 0 ? G.t('Your lead') : G.t('Your turn')); c = await pickHuman(ls); }
+        else { say(G.t('{0} is thinking…', NM[p])); await G.sleep(600 + G.rand(300)); c = cpuChoose(p, ls); }
         hands[p].splice(hands[p].indexOf(c), 1); trick.push({p, c});
         if (c.s === 3) broken = true;
         render(); G.beep(300 + c.r * 10, .05);
@@ -135,19 +136,19 @@ G.register({id: 'hearts', name: 'Hearts', icon: '♥️', mp: true,
       const w = trick.filter(x => x.c.s === ls0).sort((a, b) => b.c.r - a.c.r)[0].p;
       const worth = trick.reduce((a, x) => a + pts(x.c), 0);
       taken[w] += worth; wins[w]++; turn = w; render();
-      say(NM[w] + ' takes the trick' + (worth ? ` (+${worth})` : '')); await G.sleep(1100);
+      say(worth ? G.t('{0} takes the trick (+{1})', NM[w], worth) : G.t('{0} takes the trick', NM[w])); await G.sleep(1100);
       lead = w;
     }
     trick = []; turn = -1;
     const moon = taken.findIndex(x => x === 26);
     let add = taken.slice(), msg;
-    if (moon >= 0) { add = add.map((_, i) => i === moon ? 0 : 26); msg = (moon === 0 ? 'You shot' : NM[moon] + ' shot') + ' the moon! Everyone else +26'; }
-    else msg = 'Hand points: ' + NM.map((n, i) => n + ' ' + taken[i]).join(', ');
+    if (moon >= 0) { add = add.map((_, i) => i === moon ? 0 : 26); msg = moon === 0 ? G.t('You shot the moon! Everyone else +26') : G.t('{0} shot the moon! Everyone else +26', NM[moon]); }
+    else msg = G.t('Hand points: {0}', NM.map((n, i) => n + ' ' + taken[i]).join(', '));
     add.forEach((a, i) => total[i] += a);
     render(); say(msg);
     const lo = Math.min(...total), end = Math.max(...total) >= 100;
     const board = NM.map((n, i) => `${n}: ${total[i]}`).join('  •  ');
-    await new Promise(res => G.overlay(end ? (total[0] === lo ? 'You win! 🎉' : NM[total.indexOf(lo)] + ' wins') : 'Hand over', msg + '\nTotals — ' + board, [[end ? 'New game' : 'Next hand', res]]));
+    await new Promise(res => G.overlay(end ? (total[0] === lo ? G.t('You win! 🎉') : G.t('{0} wins', NM[total.indexOf(lo)])) : G.t('Hand over'), G.t('{0}\nTotals — {1}', msg, board), [[end ? G.t('New game') : G.t('Next hand'), res]]));
     if (end) { if (total[0] === lo) G.best('hearts', total[0], true); total = [0, 0, 0, 0]; handNo = 0; }
   }
   (async () => { for (;;) await playHand(); })();

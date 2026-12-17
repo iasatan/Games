@@ -1,3 +1,4 @@
+G.tr({'Match 3':'Háromegy','Swap gems, 30 moves':'Cserélj drágaköveket, 30 lépés','Score {0} • Moves {1} • Best {2}':'Pont: {0} • Lépés: {1} • Rekord: {2}','Swap two neighbouring gems':'Cserélj fel két szomszédos követ','No moves — reshuffling!':'Nincs lépés — keverés!','No match there':'Itt nincs találat','Combo x{0}! +{1}':'Kombó x{0}! +{1}','Combo x{0}! +{1} — {2} moves left':'Kombó x{0}! +{1} — {2} lépés van hátra','+{0} — {1} moves left':'+{0} — {1} lépés van hátra','Game over — score {0}':'Vége — pont: {0}','Game over':'Vége a játéknak','Score {0} — new best! 🎉':'Pont: {0} — új rekord! 🎉','Score {0} (best {1})':'Pont: {0} (rekord: {1})','Play again':'Új játék'});
 G.register({id:'match3',name:'Match 3',icon:'🍬',mp:false,desc:'Swap gems, 30 moves',start(root){
   const N=8,MOVES=30,GEMS=['🍒','🍋','🍇','🍊','🍏','🍓'],say=G.status(root);
   const cs=Math.floor(Math.min(46,(Math.min(innerWidth,440)-24)/N)),S=cs*N;
@@ -45,14 +46,14 @@ G.register({id:'match3',name:'Match 3',icon:'🍬',mp:false,desc:'Swap gems, 30 
     }
   };
   const retype=(o,t)=>{o.t=t;o.el.dataset.t=t;o.el.textContent=GEMS[t]};
-  const hud=()=>{info.textContent=`Score ${score} • Moves ${moves} • Best ${G.best('match3')||0}`};
+  const hud=()=>{info.textContent=G.t('Score {0} • Moves {1} • Best {2}',score,moves,G.best('match3')||0)};
   const init=()=>{
     const t=randomTypes();
     g=t.map((row,r)=>row.map((v,c)=>{const o=mk(v,r,c);place(o,r,c);return o}));
-    hud();say('Swap two neighbouring gems');
+    hud();say(G.t('Swap two neighbouring gems'));
   };
   async function reshuffle(){
-    say('No moves — reshuffling!');await G.sleep(500);
+    say(G.t('No moves — reshuffling!'));await G.sleep(500);
     const t=randomTypes(),old=g.flat();
     g=t.map((row,r)=>row.map((v,c)=>{const o=old[r*N+c];retype(o,v);return o}));
     g.forEach((row,r)=>row.forEach((o,c)=>{o.el.style.transform=ps(r,c)+' scale(.4)';o.el.style.opacity='.3'}));
@@ -64,14 +65,14 @@ G.register({id:'match3',name:'Match 3',icon:'🍬',mp:false,desc:'Swap gems, 30 
     busy=true;clearSel();
     const swapData=()=>{const ra=a.r,ca=a.c,rb=b.r,cb=b.c;g[ra][ca]=b;g[rb][cb]=a;place(a,rb,cb);place(b,ra,ca)};
     swapData();await G.sleep(220);
-    if(!findMatches().size){swapData();await G.sleep(220);G.vibe(20);say('No match there');busy=false;return}
+    if(!findMatches().size){swapData();await G.sleep(220);G.vibe(20);say(G.t('No match there'));busy=false;return}
     moves--;let combo=0,gained=0;
     for(;;){
       const m=findMatches();if(!m.size)break;
       combo++;const pts=m.size*10*combo;score+=pts;gained+=pts;
       G.beep(400+combo*100,.1);G.vibe(8);
       for(const k of m){const o=g[(k/N)|0][k%N];o.el.style.transform+=' scale(0)';o.el.style.opacity='0'}
-      say(combo>1?`Combo x${combo}! +${pts}`:`+${pts}`);hud();
+      say(combo>1?G.t('Combo x{0}! +{1}',combo,pts):`+${pts}`);hud();
       await G.sleep(260);
       for(const k of m){g[(k/N)|0][k%N].el.remove();g[(k/N)|0][k%N]=null}
       for(let c=0;c<N;c++){
@@ -87,14 +88,14 @@ G.register({id:'match3',name:'Match 3',icon:'🍬',mp:false,desc:'Swap gems, 30 
     }
     hud();
     if(moves<=0){finish();return}
-    say(combo>1?`Combo x${combo}! +${gained} — ${moves} moves left`:`+${gained} — ${moves} moves left`);
+    say(combo>1?G.t('Combo x{0}! +{1} — {2} moves left',combo,gained,moves):G.t('+{0} — {1} moves left',gained,moves));
     if(!hasMove())await reshuffle();
     busy=false;
   }
   function finish(){
     over=true;const prev=G.best('match3')||0;G.best('match3',score);
-    say(`Game over — score ${score}`);hud();
-    G.later(()=>G.overlay('Game over',score>prev?`Score ${score} — new best! 🎉`:`Score ${score} (best ${prev})`,[['Play again',()=>{board.innerHTML='';score=0;moves=MOVES;over=false;busy=false;sel=null;init()}]]),300);
+    say(G.t('Game over — score {0}',score));hud();
+    G.later(()=>G.overlay(G.t('Game over'),score>prev?G.t('Score {0} — new best! 🎉',score):G.t('Score {0} (best {1})',score,prev),[[G.t('Play again'),()=>{board.innerHTML='';score=0;moves=MOVES;over=false;busy=false;sel=null;init()}]]),300);
   }
   const clearSel=()=>{if(sel){sel.el.style.background='';sel=null}};
   const setSel=o=>{sel=o;o.el.style.background='#7dd3fc'};

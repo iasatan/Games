@@ -117,18 +117,27 @@ G.bowling.cpuPlan=function(sim,skill){
 };
 
 // ---- game ----
+G.tr({
+  'Bowling 3D': '3D bowling', 'Swipe to throw, 10 frames vs CPU': 'Húzd a dobáshoz, 10 menet a gép ellen',
+  'Loading…': 'Betöltés…', 'Swipe up to throw · curve the swipe to hook · tilt to steer the ball': 'Húzd fel a dobáshoz · ívelt húzással csavarsz · döntéssel irányítod a golyót',
+  'You': 'Te', 'CPU': 'Gép', 'Game over': 'Vége a játéknak',
+  'Your turn · Frame {0} · Roll {1}': 'Te jössz · {0}. menet · {1}. dobás', 'CPU turn · Frame {0} · Roll {1}': 'Gép jön · {0}. menet · {1}. dobás',
+  'STRIKE!': 'STRIKE!', 'SPARE!': 'SPARE!', 'Gutter…': 'Csatorna…', 'Miss': 'Mellé',
+  '🏆 You win!': '🏆 Nyertél!', 'Tie game': 'Döntetlen', 'CPU wins': 'A gép nyert',
+  'You {0} – CPU {1}\nBest score: {2}{3} · Wins: {4}': 'Te {0} – Gép {1}\nLegjobb pontszám: {2}{3} · Győzelmek: {4}', ' (new!)': ' (új!)', 'Play again': 'Új játék'
+});
 G.register({id:'bowling',name:'Bowling 3D',icon:'🎳',mp:true,d3:true,desc:'Swipe to throw, 10 frames vs CPU',start(root){
 let dead=false;G.onExit(()=>{dead=true});
 const say=G.status(root),box=G.h('div',{style:'position:relative'});root.append(box);
 const banner=G.h('div',{style:'position:absolute;left:0;right:0;top:22%;text-align:center;font-size:3rem;font-weight:900;color:#fff;text-shadow:0 3px 8px #000a;pointer-events:none'});
 const board=G.h('div',{style:'width:100%;max-width:400px;margin:6px 0 2px'});
-say('Loading…');
+say(G.t('Loading…'));
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 G.gl(root,{bg:0x241b4d,fov:52,reserve:360}).then(gl=>{
   if(dead)return;
   const {THREE,scene,camera,renderer,canvas}=gl;box.append(canvas,banner);root.append(board);
   const st=G.tilt(root,canvas,{range:20});
-  root.append(G.h('p',{class:'info'},'Swipe up to throw · curve the swipe to hook · tilt to steer the ball'));
+  root.append(G.h('p',{class:'info'},G.t('Swipe up to throw · curve the swipe to hook · tilt to steer the ball')));
   const res=[];const tr=o=>{res.push(o);return o};
   G.onExit(()=>res.forEach(o=>{if(o.map)o.map.dispose();o.dispose()}));
   scene.fog=new THREE.Fog(0x241b4d,26,60);
@@ -162,7 +171,7 @@ G.gl(root,{bg:0x241b4d,fov:52,reserve:360}).then(gl=>{
   const hole=new THREE.Mesh(tr(new THREE.CylinderGeometry(.07,.07,.1,6)),tr(new THREE.MeshBasicMaterial({color:0xfacc15})));hole.position.set(.2,.3,.2);ball.add(hole);
   // state
   const sim=new Sim();sim.rack();
-  const rolls=[[],[]],names=['You','CPU'];
+  const rolls=[[],[]],names=[G.t('You'),G.t('CPU')];
   let turn=0,phase='ready',wait=.4,bx=0,over=false,dragging=false,pts=[],camZ=7.5,camX=0,camY=3.3,rest=0,wins=+(G.best('bowling-wins')||0);
   sim.onHit=v=>{if(sim.hits%2===1)G.beep(180+Math.min(v,20)*18,.05)};
   const ray=new THREE.Raycaster(),fingerX=e=>{const b=canvas.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-((e.clientY-b.top)/b.height*2-1)},camera);const o=ray.ray.origin,d=ray.ray.direction;if(d.y>=0)return bx;const t=(RB-o.y)/d.y;return cl(o.x+d.x*t,-LW+RB,LW-RB)};
@@ -179,7 +188,7 @@ G.gl(root,{bg:0x241b4d,fov:52,reserve:360}).then(gl=>{
         G.h('table',{style:'flex:1;border-collapse:collapse;table-layout:fixed'},G.h('tr',{},...Array.from({length:10},(_,f)=>row(f)))),
         G.h('div',{style:'width:36px;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px'},sc.total)))});
   };
-  const setStatus=()=>{const n=next(rolls[turn]);say(over?'Game over':`${turn?'CPU':'Your'} turn · Frame ${n.f+1} · Roll ${n.n+1}`)};
+  const setStatus=()=>{const n=next(rolls[turn]);say(over?G.t('Game over'):G.t(turn?'CPU turn · Frame {0} · Roll {1}':'Your turn · Frame {0} · Roll {1}',n.f+1,n.n+1))};
   // input
   canvas.addEventListener('pointerdown',e=>{if(phase!=='ready'||turn||over)return;dragging=true;try{canvas.setPointerCapture(e.pointerId)}catch(_){}pts=[{t:performance.now(),x:e.clientX,y:e.clientY}];bx=fingerX(e)});
   canvas.addEventListener('pointermove',e=>{if(!dragging)return;pts.push({t:performance.now(),x:e.clientX,y:e.clientY});const p0=pts[0];if(p0.y-e.clientY<28)bx=fingerX(e)});
@@ -197,7 +206,7 @@ G.gl(root,{bg:0x241b4d,fov:52,reserve:360}).then(gl=>{
   const afterRoll=()=>{
     const k=sim.count(),R=rolls[turn],before=next(R);R.push(k);const a=next(R);
     const strike=k===10&&before.standing===10,spare=before.standing<10&&k===before.standing;
-    banner.textContent=strike?'STRIKE!':spare?'SPARE!':k===0?(sim.ball&&sim.ball.gutter?'Gutter…':'Miss'):'';
+    banner.textContent=strike?G.t('STRIKE!'):spare?G.t('SPARE!'):k===0?(sim.ball&&sim.ball.gutter?G.t('Gutter…'):G.t('Miss')):'';
     if(strike){G.beep(880,.2);G.later(()=>G.beep(1175,.3),180);G.vibe(40)}else if(spare)G.beep(780,.25);else if(k===0)G.beep(110,.3);
     sim.pins.forEach(p=>{if(p.down)p.swept=true});
     sim.frameOver=a.n===0||a.done;sim.reRack=sim.frameOver||(a.f===9&&a.standing===10);
@@ -212,7 +221,7 @@ G.gl(root,{bg:0x241b4d,fov:52,reserve:360}).then(gl=>{
     over=true;phase='over';const a=score(rolls[0]).total,b=score(rolls[1]).total;setStatus();drawBoard();
     const win=a>b,tie=a===b,old=G.best('bowling',null),nb=G.best('bowling',a)===a&&old!==a;if(win){wins++;G.best('bowling-wins',wins)}
     banner.textContent=win?'🏆':tie?'🤝':'';
-    G.later(()=>{if(dead)return;banner.textContent='';G.overlay(win?'🏆 You win!':tie?'Tie game':'CPU wins',`You ${a} – CPU ${b}\nBest score: ${G.best('bowling')}${nb?' (new!)':''} · Wins: ${wins}`,[['Play again',reset]]).querySelector('p').style.whiteSpace='pre-line'},1200);
+    G.later(()=>{if(dead)return;banner.textContent='';G.overlay(win?G.t('🏆 You win!'):tie?G.t('Tie game'):G.t('CPU wins'),G.t('You {0} – CPU {1}\nBest score: {2}{3} · Wins: {4}',a,b,G.best('bowling'),nb?G.t(' (new!)'):'',wins),[[G.t('Play again'),reset]]).querySelector('p').style.whiteSpace='pre-line'},1200);
   };
   const reset=()=>{rolls[0]=[];rolls[1]=[];turn=0;over=false;sim.rack();beginTurn()};
   beginTurn();

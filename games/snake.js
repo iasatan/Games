@@ -1,3 +1,4 @@
+G.tr({'Snake':'Kígyó','Swipe to steer':'Húzással irányíts','Game over — {0} (best {1})':'Vége — {0} (rekord: {1})','Score {0}':'Pont: {0}'});
 G.register({id:'snake',name:'Snake',icon:'🐍',mp:false,desc:'Swipe to steer',start(root){
   const N=18,S=Math.floor(Math.min(360,innerWidth-24,innerHeight-260)/N),W=N*S,say=G.status(root),[cv,x]=G.canvas(root,W,W);
   let sn=[[9,9],[8,9],[7,9]],dir=[1,0],nd=dir,food,score=0,over=false,t=0;
@@ -8,8 +9,8 @@ G.register({id:'snake',name:'Snake',icon:'🐍',mp:false,desc:'Swipe to steer',s
     sn.forEach((p,i)=>{x.fillStyle=i?'#4ade80':'#bef264';x.fillRect(p[0]*S+1,p[1]*S+1,S-2,S-2)})};
   G.loop(dt=>{if(over)return;t+=dt;const spd=Math.max(.06,.16-score*.002);if(t<spd){return}t=0;dir=nd;
     const h=[sn[0][0]+dir[0],sn[0][1]+dir[1]];
-    if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||sn.some(p=>p[0]===h[0]&&p[1]===h[1])){over=true;const b=G.best('snake',score);say(`Game over — ${score} (best ${b})`);G.vibe(80);return}
+    if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||sn.some(p=>p[0]===h[0]&&p[1]===h[1])){over=true;const b=G.best('snake',score);say(G.t('Game over — {0} (best {1})',score,b));G.vibe(80);return}
     sn.unshift(h);if(h[0]===food[0]&&h[1]===food[1]){score++;place();G.beep(660,.08)}else sn.pop();
-    say('Score '+score);paint()});
-  say('Score 0');paint();
+    say(G.t('Score {0}',score));paint()});
+  say(G.t('Score {0}',0));paint();
 }});

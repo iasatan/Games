@@ -1,3 +1,4 @@
+G.tr({'Mancala':'Mancala','Kalah: sow seeds, capture':'Kalah: vess magokat, ejts foglyul','CPU ↑ (top)':'Gép ↑ (felül)','You ↓ (bottom) • tap a pit':'Te ↓ (alul) • koppints egy mélyedésre','CPU captures {0}!':'A gép elfog {0} magot!','Captured {0}!':'Elfogtál {0} magot!','You win {0}–{1}! 🎉':'Nyertél {0}–{1}! 🎉','CPU wins {0}–{1}':'A gép nyert {0}–{1}','Draw {0}–{1}':'Döntetlen {0}–{1}','CPU goes again':'A gép még egyszer lép','Extra turn! Go again':'Extra kör! Lépj még egyszer','Your turn':'Te jössz','CPU thinking…':'A gép gondolkodik…'});
 G.register({id:'mancala',name:'Mancala',icon:'🥜',mp:true,desc:'Kalah: sow seeds, capture',start(root){
   const say=G.status(root);
   // board: 0-5 your pits (left→right), 6 your store, 7-12 CPU pits (CPU sows 7→12), 13 CPU store
@@ -37,7 +38,7 @@ G.register({id:'mancala',name:'Mancala',icon:'🥜',mp:true,desc:'Kalah: sow see
   const sL=stoneEl(0),sR=stoneEl(0);el[13]=sL;el[6]=sR;
   sL.style.background='#fecaca';sR.style.background='#bfdbfe';
   const mid=G.h('div',{style:'display:flex;flex-direction:column;gap:6px'},top,bot);
-  root.append(G.h('div',{class:'info'},'CPU ↑ (top)'),G.h('div',{style:'display:flex;gap:6px;align-items:center;margin:6px 0'},sL,mid,sR),G.h('div',{class:'info'},'You ↓ (bottom) • tap a pit'));
+  root.append(G.h('div',{class:'info'},G.t('CPU ↑ (top)')),G.h('div',{style:'display:flex;gap:6px;align-items:center;margin:6px 0'},sL,mid,sR),G.h('div',{class:'info'},G.t('You ↓ (bottom) • tap a pit')));
   const render=(bb=b)=>{for(let i=0;i<14;i++)el[i].textContent=bb[i];for(let i=0;i<14;i++)if(i!==6&&i!==13)el[i].style.opacity=bb[i]?1:.5;
     if(turn===0&&!busy&&!over)for(let i=0;i<6;i++)el[i].style.background=bb[i]?'#bfdbfe':'#e2e8f0';else for(let i=0;i<6;i++)el[i].style.background='#e2e8f0';
     for(let i=7;i<13;i++)el[i].style.background='#e2e8f0'};
@@ -45,17 +46,17 @@ G.register({id:'mancala',name:'Mancala',icon:'🥜',mp:true,desc:'Kalah: sow see
     busy=true;
     const r=apply(b,i),d=b.slice();d[i]=0;render(d);
     for(const j of r.path){await G.sleep(220);d[j]++;render(d);G.beep(300+j*20,.05)}
-    if(r.cap){await G.sleep(250);G.vibe(20);say(side(i)?'CPU captures '+r.cap+'!':'Captured '+r.cap+'!')}
+    if(r.cap){await G.sleep(250);G.vibe(20);say(side(i)?G.t('CPU captures {0}!',r.cap):G.t('Captured {0}!',r.cap))}
     b=r.b;await G.sleep(r.cap?300:100);render();busy=false;
-    if(r.ended){over=true;const a=b[6],c=b[13];say(a>c?`You win ${a}–${c}! 🎉`:a<c?`CPU wins ${c}–${a}`:`Draw ${a}–${a}`);return}
+    if(r.ended){over=true;const a=b[6],c=b[13];say(a>c?G.t('You win {0}–{1}! 🎉',a,c):a<c?G.t('CPU wins {0}–{1}',c,a):G.t('Draw {0}–{1}',a,a));return}
     turn=r.extra?side(i):1-side(i);
-    next(r.extra?(side(i)?'CPU goes again':'Extra turn! Go again'):'');
+    next(r.extra?(side(i)?G.t('CPU goes again'):G.t('Extra turn! Go again')):'');
   }
   async function next(msg){
     render();
-    if(turn===0){say(msg||'Your turn');return}
-    say(msg||'CPU thinking…');busy=true;await G.sleep(500);const m=cpuPick();busy=false;run(m);
+    if(turn===0){say(msg||G.t('Your turn'));return}
+    say(msg||G.t('CPU thinking…'));busy=true;await G.sleep(500);const m=cpuPick();busy=false;run(m);
   }
   function play(i){if(busy||over||turn!==0||!b[i])return;run(i)}
-  b=[4,4,4,4,4,4,0,4,4,4,4,4,4,0];turn=0;busy=false;over=false;render();say('Your turn');
+  b=[4,4,4,4,4,4,0,4,4,4,4,4,4,0];turn=0;busy=false;over=false;render();say(G.t('Your turn'));
 }});

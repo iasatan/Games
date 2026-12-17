@@ -1,3 +1,4 @@
+G.tr({'Picross number pictures':'Számokból kirakott képek','Solved in {0} taps! 🎉':'Megoldva {0} koppintással! 🎉','Tap or drag to paint • dimmed clues are done':'Koppints vagy húzz a festéshez • a halvány számok készen vannak','■ Fill':'■ Festés','✕ Cross':'✕ Kereszt'});
 G.register({id:'nonogram',name:'Nonogram',icon:'🖼️',mp:false,desc:'Picross number pictures',start(root){
   const say=G.status(root);
   const n=+(localStorage.getItem('nonogram:size')||5);
@@ -50,7 +51,7 @@ G.register({id:'nonogram',name:'Nonogram',icon:'🖼️',mp:false,desc:'Picross 
   const clueFs=n===5?15:12;
   const bar=G.h('div',{class:'row'});
   const sizeBtn=s=>G.h('button',{class:'btn'+(s===n?'':' alt'),onclick:()=>{localStorage.setItem('nonogram:size',s);G.runExit();root.innerHTML='';G.games.find(g=>g.id==='nonogram').start(root)}},s+'×'+s);
-  const fillBtn=G.h('button',{class:'btn',onclick:()=>setMode(1)},'■ Fill'),xBtn=G.h('button',{class:'btn alt',onclick:()=>setMode(2)},'✕ Cross');
+  const fillBtn=G.h('button',{class:'btn',onclick:()=>setMode(1)},G.t('■ Fill')),xBtn=G.h('button',{class:'btn alt',onclick:()=>setMode(2)},G.t('✕ Cross'));
   const setMode=m=>{mode=m;fillBtn.className='btn'+(m===1?'':' alt');xBtn.className='btn'+(m===2?'':' alt')};
   bar.append(sizeBtn(5),sizeBtn(10),fillBtn,xBtn);
   const wrap=G.h('div',{style:`display:grid;grid-template-columns:${maxR*rcw}px ${n*cs+(n-1)*2}px;gap:4px;margin:6px 0;touch-action:none`});
@@ -69,8 +70,8 @@ G.register({id:'nonogram',name:'Nonogram',icon:'🖼️',mp:false,desc:'Picross 
     let all=true;
     for(let y=0;y<n;y++){const ok=same(runs(st[y]),rc[y]);all=all&&ok;rEls[y].style.opacity=ok?.3:1}
     for(let x=0;x<n;x++){const ok=same(runs(st.map(r=>r[x])),cc[x]);all=all&&ok;cEls[x].style.opacity=ok?.3:1}
-    if(all&&!over){over=true;say(`Solved in ${moves} taps! 🎉`);G.beep(880,.3);G.vibe(40)}
-    else if(!over)say('Tap or drag to paint • dimmed clues are done');
+    if(all&&!over){over=true;say(G.t('Solved in {0} taps! 🎉',moves));G.beep(880,.3);G.vibe(40)}
+    else if(!over)say(G.t('Tap or drag to paint • dimmed clues are done'));
   };
   let paintVal=null;
   const cellAt=e=>cells.indexOf(document.elementFromPoint(e.clientX,e.clientY));

@@ -1,8 +1,9 @@
+G.tr({'Go Fish':'Halacska','Ask for ranks, collect books of 4 • 2 CPUs':'Kérj lapokat, gyűjts négyeseket • 2 gép','You':'Te','{0} card':'{0} lap','{0} cards':'{0} lap','Sixes':'Hatosok','Aces':'Ászok','{0}s':'{0}-ek','Pond {0} • Your books 📚 {1}':'Tó {0} • Négyeseid 📚 {1}','Pond {0} • Your books 📚 {1}: {2}':'Tó {0} • Négyeseid 📚 {1}: {2}','{0} laid down a book of {1}! 📚':'{0} lerakott egy négyest: {1}! 📚','{0} asks {1}: "Any {2}?"':'{0} kérdezi {1}-t: „Van {2}?”','{0} gives {1} {2} to {3}':'{0} ad {1} db {2} neki: {3}','{0}: "Go fish!" 🐟':'{0}: „Halacska!” 🐟','The pond is empty':'A tó üres','{0} fished the {1} they wanted! Go again':'{0} kihalászta a kért {1} lapot! Újra jön','You drew {0}':'Húztál: {0}','{0} draws a card':'{0} húz egy lapot','Tap a card to choose a rank to ask for':'Koppints egy lapra a kért érték kiválasztásához','Ask who for {0}?':'Kitől kéred: {0}?','Ask {0}':'Kérdez: {0}','{0} has no cards and draws one':'{0}-nak nincs lapja, húz egyet','{0} draws from the pond':'{0} húz a tóból','{0} is thinking…':'{0} gondolkodik…','Tie! {0}':'Döntetlen! {0}','You win! 🎉':'Nyertél! 🎉','{0} wins':'{0} nyer','Play again':'Új játék','Go Fish! Tap a card to ask for its rank.':'Halacska! Koppints egy lapra, és kérd az értékét.'});
 G.register({id: 'gofish', name: 'Go Fish', icon: '🐟', mp: true,
   desc: 'Ask for ranks, collect books of 4 • 2 CPUs', start(root) {
   const h = G.h, say = G.status(root);
   const SU = '♠♥♦♣', RK = [, 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-  const NM = ['You', 'Ava', 'Ben'];
+  const NM = [G.t('You'), 'Ava', 'Ben'];
   const CSS = `.pc{flex:none;position:relative;width:50px;height:72px;background:#fff;border:1px solid #94a3b8;border-radius:7px;box-shadow:0 1px 3px #0003;color:#0f172a;font-weight:800}
 .pc.red{color:#dc2626}.pc b{position:absolute;left:4px;top:3px;font-size:16px;line-height:1}
 .pc i{position:absolute;left:4px;top:20px;font-style:normal;font-size:13px;line-height:1}
@@ -24,13 +25,13 @@ G.register({id: 'gofish', name: 'Go Fish', icon: '🐟', mp: true,
   const card = c => h('div', {class: 'pc' + (c.s === 1 || c.s === 2 ? ' red' : '')}, h('b', {}, RK[c.r]), h('i', {}, SU[c.s]), h('u', {}, SU[c.s]));
   let stock, hands, books, known, turn, over, rank = null, myTurn = false, onPick = null, logs = [];
   const sortH = a => a.sort((x, y) => x.r - y.r || x.s - y.s);
-  const plural = r => r === 6 ? 'Sixes' : RK[r] === 'A' ? 'Aces' : RK[r] + 's';
+  const plural = r => r === 6 ? G.t('Sixes') : RK[r] === 'A' ? G.t('Aces') : G.t('{0}s', RK[r]);
   const log = t => { logs.push(t); logs = logs.slice(-4); logEl.innerHTML = ''; logs.forEach(l => logEl.append(h('div', {}, l))); say(t); };
   function render() {
     opps.innerHTML = '';
     for (let i = 1; i < 3; i++) opps.append(h('div', {class: 'gf-o' + (turn === i && !over ? ' turn' : '')}, h('b', {}, NM[i]),
-      h('div', {class: 'pc sm back'}), hands[i].length + (hands[i].length === 1 ? ' card' : ' cards'), h('div', {}, '📚 ' + books[i].length + (books[i].length ? ': ' + books[i].map(r => RK[r]).join(' ') : ''))));
-    info.textContent = `Pond ${stock.length} • Your books 📚 ${books[0].length}${books[0].length ? ': ' + books[0].map(r => RK[r]).join(' ') : ''}`;
+      h('div', {class: 'pc sm back'}), G.t(hands[i].length === 1 ? '{0} card' : '{0} cards', hands[i].length), h('div', {}, '📚 ' + books[i].length + (books[i].length ? ': ' + books[i].map(r => RK[r]).join(' ') : ''))));
+    info.textContent = books[0].length ? G.t('Pond {0} • Your books 📚 {1}: {2}', stock.length, books[0].length, books[0].map(r => RK[r]).join(' ')) : G.t('Pond {0} • Your books 📚 {1}', stock.length, books[0].length);
     handEl.innerHTML = '';
     const row = h('div', {}), hand = hands[0], n = hand.length;
     const step = n > 1 ? Math.min(54, Math.max(22, (350 - 50) / (n - 1))) : 0;
@@ -45,31 +46,31 @@ G.register({id: 'gofish', name: 'Go Fish', icon: '🐟', mp: true,
   function checkBooks(p) {
     const cnt = {}; hands[p].forEach(c => cnt[c.r] = (cnt[c.r] || 0) + 1);
     const out = [];
-    for (const r in cnt) if (cnt[r] === 4) { hands[p] = hands[p].filter(c => c.r !== +r); books[p].push(+r); known.forEach(k => k.delete(+r)); out.push(+r); log(`${NM[p]} laid down a book of ${plural(+r)}! 📚`); }
+    for (const r in cnt) if (cnt[r] === 4) { hands[p] = hands[p].filter(c => c.r !== +r); books[p].push(+r); known.forEach(k => k.delete(+r)); out.push(+r); log(G.t('{0} laid down a book of {1}! 📚', NM[p], plural(+r))); }
     return out.length;
   }
   function drawCard(p) { if (!stock.length) return null; const c = stock.pop(); hands[p].push(c); sortH(hands[p]); return c; }
   const done = () => books.reduce((a, b) => a + b.length, 0) >= 13 || (!stock.length && hands.every(x => !x.length));
   // returns true if the asker keeps the turn
   async function ask(p, t, r) {
-    log(`${NM[p]} asks ${NM[t]}: "Any ${plural(r)}?"`);
+    log(G.t('{0} asks {1}: "Any {2}?"', NM[p], NM[t], plural(r)));
     known[p].add(r);
     await G.sleep(900);
     const got = hands[t].filter(c => c.r === r);
     if (got.length) {
       hands[t] = hands[t].filter(c => c.r !== r); hands[p].push(...got); sortH(hands[p]);
       known[t].delete(r); known[p].add(r);
-      log(`${NM[t]} gives ${got.length} ${got.length > 1 ? plural(r) : RK[r]} to ${NM[p]}`);
+      log(G.t('{0} gives {1} {2} to {3}', NM[t], got.length, got.length > 1 ? plural(r) : RK[r], NM[p]));
       checkBooks(p); render(); await G.sleep(500);
       return true;
     }
     known[t].delete(r);
-    log(`${NM[t]}: "Go fish!" 🐟`); render(); await G.sleep(700);
+    log(G.t('{0}: "Go fish!" 🐟', NM[t])); render(); await G.sleep(700);
     const c = drawCard(p);
-    if (!c) { log('The pond is empty'); return false; }
+    if (!c) { log(G.t('The pond is empty')); return false; }
     render();
-    if (c.r === r) { log(`${NM[p]} fished the ${RK[r]} they wanted! Go again`); known[p].add(r); checkBooks(p); render(); await G.sleep(600); return true; }
-    log(p === 0 ? `You drew ${RK[c.r]}${SU[c.s]}` : `${NM[p]} draws a card`);
+    if (c.r === r) { log(G.t('{0} fished the {1} they wanted! Go again', NM[p], RK[r])); known[p].add(r); checkBooks(p); render(); await G.sleep(600); return true; }
+    log(p === 0 ? G.t('You drew {0}', RK[c.r] + SU[c.s]) : G.t('{0} draws a card', NM[p]));
     checkBooks(p); render(); await G.sleep(500);
     return false;
   }
@@ -78,10 +79,10 @@ G.register({id: 'gofish', name: 'Go Fish', icon: '🐟', mp: true,
       rank = null; myTurn = true;
       const refresh = () => {
         ctl.innerHTML = '';
-        if (rank == null) say('Tap a card to choose a rank to ask for');
+        if (rank == null) say(G.t('Tap a card to choose a rank to ask for'));
         else {
-          say(`Ask who for ${plural(rank)}?`);
-          [1, 2].filter(i => hands[i].length).forEach(i => ctl.append(h('button', {class: 'btn', onclick: () => { myTurn = false; ctl.innerHTML = ''; render(); res([i, rank]); }}, 'Ask ' + NM[i])));
+          say(G.t('Ask who for {0}?', plural(rank)));
+          [1, 2].filter(i => hands[i].length).forEach(i => ctl.append(h('button', {class: 'btn', onclick: () => { myTurn = false; ctl.innerHTML = ''; render(); res([i, rank]); }}, G.t('Ask {0}', NM[i]))));
         }
         render();
       };
@@ -106,14 +107,14 @@ G.register({id: 'gofish', name: 'Go Fish', icon: '🐟', mp: true,
       if (done()) return;
       if (!hands[p].length) {
         if (!drawCard(p)) return;
-        log(`${NM[p]} has no cards and draws one`); checkBooks(p); render(); await G.sleep(600);
+        log(G.t('{0} has no cards and draws one', NM[p])); checkBooks(p); render(); await G.sleep(600);
         if (!hands[p].length) return;
       }
       const targets = [0, 1, 2].filter(i => i !== p && hands[i].length);
-      if (!targets.length) { if (!stock.length) return; log(`${NM[p]} draws from the pond`); drawCard(p); render(); return; }
+      if (!targets.length) { if (!stock.length) return; log(G.t('{0} draws from the pond', NM[p])); drawCard(p); render(); return; }
       let t, r;
       if (p === 0) [t, r] = await humanAsk();
-      else { say(NM[p] + ' is thinking…'); await G.sleep(700); [t, r] = cpuPlan(p); }
+      else { say(G.t('{0} is thinking…', NM[p])); await G.sleep(700); [t, r] = cpuPlan(p); }
       again = await ask(p, t, r);
       if (!hands[p].length && again && !stock.length) return;
     }
@@ -121,9 +122,9 @@ G.register({id: 'gofish', name: 'Go Fish', icon: '🐟', mp: true,
   function finish() {
     over = true; turn = -1; myTurn = false; render();
     const mx = Math.max(...books.map(b => b.length)), ws = books.map((b, i) => b.length === mx ? i : -1).filter(i => i >= 0);
-    const t = ws.length > 1 ? 'Tie! ' + ws.map(i => NM[i]).join(' & ') : (ws[0] === 0 ? 'You win! 🎉' : NM[ws[0]] + ' wins');
+    const t = ws.length > 1 ? G.t('Tie! {0}', ws.map(i => NM[i]).join(' & ')) : (ws[0] === 0 ? G.t('You win! 🎉') : G.t('{0} wins', NM[ws[0]]));
     say(t); if (ws.includes(0)) G.best('gofish', books[0].length);
-    G.overlay(t, books.map((b, i) => `${NM[i]}: ${b.length}`).join(' • '), [['Play again', start]]);
+    G.overlay(t, books.map((b, i) => `${NM[i]}: ${b.length}`).join(' • '), [[G.t('Play again'), start]]);
   }
   async function loop() {
     while (!done()) {
@@ -138,7 +139,7 @@ G.register({id: 'gofish', name: 'Go Fish', icon: '🐟', mp: true,
     stock = G.shuffle(d); hands = [[], [], []]; books = [[], [], []]; known = [new Set(), new Set(), new Set()]; over = false; turn = 0; logs = [];
     for (let i = 0; i < 7; i++) for (let p = 0; p < 3; p++) hands[p].push(stock.pop());
     hands.forEach(sortH); for (let p = 0; p < 3; p++) checkBooks(p);
-    log('Go Fish! Tap a card to ask for its rank.'); render(); loop();
+    log(G.t('Go Fish! Tap a card to ask for its rank.')); render(); loop();
   }
   start();
 }});

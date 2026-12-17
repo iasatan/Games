@@ -1,9 +1,16 @@
+G.tr({
+  'Tank Battle 3D': '3D tankcsata', 'Move & aim sticks, ricochet shots, 1 vs 3 CPUs': 'Mozgató és célzó kar, lövedékvisszapattanás, 1 a 3 gép ellen',
+  'Loading…': 'Betöltés…', 'MOVE': 'MOZGÁS', 'AIM / FIRE': 'CÉLZÁS / TŰZ', '📱 Tilt drives': '📱 Döntéssel', '🕹 Stick drives': '🕹 Karral',
+  'Round {0} · {1}{2} · {3} pts · 👾{4}': '{0}. kör · {1}{2} · {3} pont · 👾{4}', 'Round {0}': '{0}. kör', 'DESTROYED': 'MEGSEMMISÜLTÉL',
+  'Round clear!\n+{0}': 'Kör teljesítve!\n+{0}', 'Game over': 'Vége a játéknak',
+  'Reached round {0} · {1} pts\nBest: {2}': 'Elért kör: {0} · {1} pont\nLegjobb: {2}', 'Play again': 'Új játék'
+});
 G.register({id:'tanks',name:'Tank Battle 3D',icon:'🪖',mp:true,d3:true,desc:'Move & aim sticks, ricochet shots, 1 vs 3 CPUs',start(root){
 const AW=28,AD=38,TR=.95,CELL=1,GX=AW/CELL,GZ=AD/CELL,PHP=4;
 let dead=false;G.onExit(()=>{dead=true});
 const say=G.status(root),box=G.h('div',{style:'position:relative'});root.append(box);
 const banner=G.h('div',{style:'position:absolute;left:0;right:0;top:34%;text-align:center;font-size:2.6rem;font-weight:900;color:#fff;text-shadow:0 3px 8px #000a;pointer-events:none;white-space:pre-line'});
-say('Loading…');
+say(G.t('Loading…'));
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ang=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
 // virtual stick (pointer events, one per pad so both can be used at once)
 const pad=(label,col)=>{
@@ -15,13 +22,13 @@ const pad=(label,col)=>{
   const up=e=>{if(e.pointerId!==v.id)return;v.on=false;v.x=v.y=0;knob.style.transform=''};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   return {el,v}};
-const mv=pad('MOVE','#0ea5e9'),aim=pad('AIM / FIRE','#f43f5e');
+const mv=pad(G.t('MOVE'),'#0ea5e9'),aim=pad(G.t('AIM / FIRE'),'#f43f5e');
 let tiltMove=false;
 G.gl(root,{bg:0x9bd1e8,fov:44,reserve:390}).then(gl=>{
   if(dead)return;
   const {THREE,scene,camera,renderer,canvas}=gl;box.append(canvas,banner);
   const st=G.tilt(root,canvas,{range:18});
-  const tb=G.h('button',{class:'btn alt',style:'font-size:.8rem;padding:8px;width:100px',onclick:()=>{tiltMove=!tiltMove;tb.textContent=tiltMove?'📱 Tilt drives':'🕹 Stick drives'}},'🕹 Stick drives');
+  const tb=G.h('button',{class:'btn alt',style:'font-size:.8rem;padding:8px;width:100px',onclick:()=>{tiltMove=!tiltMove;tb.textContent=tiltMove?G.t('📱 Tilt drives'):G.t('🕹 Stick drives')}},G.t('🕹 Stick drives'));
   root.append(G.h('div',{style:'display:flex;justify-content:space-between;align-items:center;width:100%;max-width:380px;margin-top:4px'},mv.el,tb,aim.el));
   const res=[];const tr=o=>{res.push(o);return o};
   G.onExit(()=>res.forEach(o=>{if(o.map)o.map.dispose();o.dispose()}));
@@ -58,7 +65,7 @@ G.gl(root,{bg:0x9bd1e8,fov:44,reserve:390}).then(gl=>{
   const CPUC=[0xef4444,0xf97316,0xa855f7];
   let player=null,cpus=[],bullets=[],round=0,score=0,phase='intro',wait=1.2,over=false,dist=null,distT=0,shake=0,shakeT=0;
   const best=()=>G.best('tanks',null)||0;
-  const info=()=>say(`Round ${round} · ${'❤️'.repeat(Math.max(0,player?player.hp:PHP))}${'🖤'.repeat(Math.max(0,PHP-(player?player.hp:PHP)))} · ${score} pts · 👾${cpus.filter(c=>c.hp>0).length}`);
+  const info=()=>say(G.t('Round {0} · {1}{2} · {3} pts · 👾{4}',round,'❤️'.repeat(Math.max(0,player?player.hp:PHP)),'🖤'.repeat(Math.max(0,PHP-(player?player.hp:PHP))),score,cpus.filter(c=>c.hp>0).length));
   const rectHit=(x,z,r,b)=>{const nx=cl(x,b.x0,b.x1),nz=cl(z,b.z0,b.z1),dx=x-nx,dz=z-nz,d=Math.hypot(dx,dz);return {d,nx,nz,dx,dz}};
   const clearOf=(x,z,r)=>boxes.every(b=>rectHit(x,z,0,b).d>r);
   // segment vs inflated boxes: true if clear
@@ -110,13 +117,13 @@ G.gl(root,{bg:0x9bd1e8,fov:44,reserve:390}).then(gl=>{
     cpus.forEach(rmTank);cpus=[];
     const n=Math.min(3,round);
     for(let i=0;i<n;i++){const s=SP[[[2],[1,3],[1,2,3]][n-1][i]],c=newTank(CPUC[i],s[0],s[1]);c.hp=round>3&&i===0?3:2;c.maxhp=c.hp;c.aim=c.head=0;c.fireCd=Math.max(.9,2.1-round*.15);c.cd=1.5+i*.5;c.err=Math.max(.04,.28-round*.03);c.sp=4.6+Math.min(2,round*.25);c.react=1.2;c.strafe=Math.random()<.5?1:-1;c.strafeT=1+Math.random()*2;cpus.push(c)}
-    bullets.forEach(b=>b.m.visible=false);bullets=[];phase='intro';wait=1.6;banner.textContent='Round '+round;dist=null;info();
+    bullets.forEach(b=>b.m.visible=false);bullets=[];phase='intro';wait=1.6;banner.textContent=G.t('Round {0}',round);dist=null;info();
   };
   const reset=()=>{if(player){rmTank(player);player=null}round=0;score=0;over=false;startRound()};
   const endGame=()=>{
     over=true;phase='over';G.best('tanks',score);
-    banner.textContent='DESTROYED';
-    G.later(()=>{if(dead)return;banner.textContent='';G.overlay('Game over',`Reached round ${round} · ${score} pts\nBest: ${best()}`,[['Play again',reset]]).querySelector('p').style.whiteSpace='pre-line'},1300)};
+    banner.textContent=G.t('DESTROYED');
+    G.later(()=>{if(dead)return;banner.textContent='';G.overlay(G.t('Game over'),G.t('Reached round {0} · {1} pts\nBest: {2}',round,score,best()),[[G.t('Play again'),reset]]).querySelector('p').style.whiteSpace='pre-line'},1300)};
   const moveTank=(t,vx,vz,dt)=>{
     t.x=cl(t.x+vx*dt,-AW/2+TR,AW/2-TR);t.z=cl(t.z+vz*dt,-AD/2+TR,AD/2-TR);
     for(const b of boxes){const h=rectHit(t.x,t.z,TR,b);
@@ -145,7 +152,7 @@ G.gl(root,{bg:0x9bd1e8,fov:44,reserve:390}).then(gl=>{
   const hit=(t,own)=>{
     t.hp--;t.flash=.25;G.beep(t===player?150:600,.1);
     if(t===player){shake=.4;G.vibe(60);info()}
-    if(t.hp<=0){killTank(t);if(t!==player){score+=100;info();if(cpus.every(c=>c.hp<=0)){phase='clear';wait=1.8;score+=50*round;banner.textContent='Round clear!\n+'+50*round;G.beep(880,.2);G.later(()=>G.beep(1175,.3),200);info()}}else{endGame();return true}}
+    if(t.hp<=0){killTank(t);if(t!==player){score+=100;info();if(cpus.every(c=>c.hp<=0)){phase='clear';wait=1.8;score+=50*round;banner.textContent=G.t('Round clear!\n+{0}',50*round);G.beep(880,.2);G.later(()=>G.beep(1175,.3),200);info()}}else{endGame();return true}}
     else if(t!==player){t.bodyM.color.setHex(0x374151).lerp(new THREE.Color(t.col),t.hp/t.maxhp)}
   };
   const stepBullets=dt=>{

@@ -1,7 +1,10 @@
+G.tr({'Temple Dash 3D':'Templomfutás 3D','Tilt or swipe to dash, jump & slide':'Döntéssel vagy swipe-pal fuss, ugorj és csússz','Loading…':'Betöltés…','3D not available':'A 3D nem elérhető',
+'Crashed!':'Nekimentél!','Score {0} • best {1}':'Pont: {0} • rekord: {1}','Run again':'Újra','🏃 {0} m   🪙 {1}   ★ {2}':'🏃 {0} m   🪙 {1}   ★ {2}',
+'Tilt/swipe ◀ ▶ lanes • swipe ▲ jump ▼ slide':'Döntés/húzás ◀ ▶ sáv • ▲ ugrás • ▼ csúszás'});
 G.register({id:'runner3d',name:'Temple Dash 3D',icon:'🏃',mp:false,d3:true,desc:'Tilt or swipe to dash, jump & slide',start(root){
-  const say=G.status(root);say('Loading…');
+  const say=G.status(root);say(G.t('Loading…'));
   let dead=false;G.onExit(()=>dead=true);
-  G.gl(root,{bg:0xbfe3f5,fog:[30,100],fov:62,reserve:240}).then(ctx=>{if(!dead)init(ctx)}).catch(()=>say('3D not available'));
+  G.gl(root,{bg:0xbfe3f5,fog:[30,100],fov:62,reserve:240}).then(ctx=>{if(!dead)init(ctx)}).catch(()=>say(G.t('3D not available')));
   function init({THREE,renderer,scene,camera,canvas}){
     G.onExit(()=>scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()}));
     const LW=2.2,FAR=-110,dummy=new THREE.Object3D(),L=(c)=>new THREE.MeshLambertMaterial({color:c});
@@ -53,7 +56,7 @@ G.register({id:'runner3d',name:'Temple Dash 3D',icon:'🏃',mp:false,d3:true,des
     const pu=e=>{if(!sd||e.pointerId!==sid)return;sd=false;if(!fired&&Math.hypot(e.clientX-sx,e.clientY-sy)<10&&st.mode==='tilt')jump()};
     addEventListener('pointermove',pm);addEventListener('pointerup',pu);G.onExit(()=>{removeEventListener('pointermove',pm);removeEventListener('pointerup',pu)});
     const end=()=>{over=true;G.vibe(80);G.beep(120,.4);const b=G.best('runner3d',Math.floor(dist+cn*10));
-      G.later(()=>{if(!dead)G.overlay('Crashed!',`Score ${Math.floor(dist+cn*10)} • best ${b}`,[['Run again',reset]])},500)};
+      G.later(()=>{if(!dead)G.overlay(G.t('Crashed!'),G.t('Score {0} • best {1}',Math.floor(dist+cn*10),b),[[G.t('Run again'),reset]])},500)};
     reset();
     G.loop(dt=>{
       t+=dt;st.update();
@@ -71,7 +74,7 @@ G.register({id:'runner3d',name:'Temple Dash 3D',icon:'🏃',mp:false,d3:true,des
             const hit=it.k===0?py<.8:it.k===1?slide<=0&&py<2:it.k===2?py<2.4:py<.12;
             if(hit&&!over)end()}}
         for(const c of coins)if(c.on){c.z+=d;if(c.z>6)c.on=false;else if(Math.abs(c.z)<.9&&Math.abs(c.x-px)<1.0&&Math.abs(c.y+0-py-1)<1.4){c.on=false;cn++;G.beep(900+Math.min(cn,20)*20,.05)}}
-        const s=Math.floor(dist+cn*10)+'';if(s!==shown){shown=s;say(`🏃 ${Math.floor(dist)} m   🪙 ${cn}   ★ ${s}`)}
+        const s=Math.floor(dist+cn*10)+'';if(s!==shown){shown=s;say(G.t('🏃 {0} m   🪙 {1}   ★ {2}',Math.floor(dist),cn,s))}
       }
       const sl=slide>0&&py<.05;
       P.position.set(px,py,0);P.rotation.z=(lane*LW-px)*-.12;P.scale.y=sl?.55:1;
@@ -87,6 +90,6 @@ G.register({id:'runner3d',name:'Temple Dash 3D',icon:'🏃',mp:false,d3:true,des
       camera.position.set(px*.6,3.6,6.5);camera.lookAt(px*.3,1.2,-8);
       renderer.render(scene,camera);
     });
-    say('Tilt/swipe ◀ ▶ lanes • swipe ▲ jump ▼ slide');
+    say(G.t('Tilt/swipe ◀ ▶ lanes • swipe ▲ jump ▼ slide'));
   }
 }});

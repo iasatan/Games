@@ -1,3 +1,4 @@
+G.tr({'Chess':'Sakk','Full chess vs computer':'Teljes sakk a gép ellen','Level: {0}':'Szint: {0}','Easy':'Könnyű','Normal':'Normál','New game':'Új játék','Checkmate — CPU wins':'Sakk-matt — a gép nyert','Checkmate — you win! 🎉':'Sakk-matt — nyertél! 🎉','Stalemate — draw':'Pat — döntetlen','Draw (50-move rule)':'Döntetlen (50 lépés szabály)','Draw (insufficient material)':'Döntetlen (kevés anyag)','Draw (repetition)':'Döntetlen (háromszori ismétlés)','Check! Your move':'Sakk! Te jössz','Your move (white)':'Te jössz (világos)','Promote to:':'Átváltozás:','CPU thinking…':'A gép gondolkodik…'});
 G.register({id:'chess',name:'Chess',icon:'♟️',mp:true,desc:'Full chess vs computer',start(root){
 //ENGINE-START
 const VAL=[0,100,320,330,500,900,0];
@@ -98,8 +99,8 @@ const s=Math.floor(Math.min(440,innerWidth-24)/8);
 const boardEl=G.h('div',{style:`display:grid;grid-template-columns:repeat(8,${s}px);border:2px solid #334155;border-radius:4px;overflow:hidden;touch-action:manipulation`});
 const cells=[];for(let i=0;i<64;i++){const c=G.h('button',{style:`width:${s}px;height:${s}px;border:0;padding:0;margin:0;font-size:${s*.78}px;line-height:1;display:flex;align-items:center;justify-content:center`,onclick:()=>tap(i)});cells.push(c);boardEl.append(c)}
 const promoEl=G.h('div',{class:'row',style:'min-height:56px'});
-const lvl=G.h('button',{class:'btn alt',onclick:()=>{level=level==='easy'?'normal':'easy';lvl.textContent='Level: '+(level==='easy'?'Easy':'Normal')}},'Level: Normal');
-const ng=G.h('button',{class:'btn',onclick:()=>newGame()},'New game');
+const lvl=G.h('button',{class:'btn alt',onclick:()=>{level=level==='easy'?'normal':'easy';lvl.textContent=G.t('Level: {0}',G.t(level==='easy'?'Easy':'Normal'))}},G.t('Level: {0}',G.t('Normal')));
+const ng=G.h('button',{class:'btn',onclick:()=>newGame()},G.t('New game'));
 root.append(boardEl,promoEl,G.h('div',{class:'row'},lvl,ng));
 function render(){const {B}=eng.get(),chk=eng.inCheck(),k=eng.get().side;
   cells.forEach((c,i)=>{const r=i>>3,f=i&7,p=B[i];let bg=(r+f)%2?'#b58863':'#f0d9b5';
@@ -113,12 +114,12 @@ function render(){const {B}=eng.get(),chk=eng.inCheck(),k=eng.get().side;
     c.style.color=p>0?'#fff':'#111';
     c.style.textShadow=p>0?'0 0 2px #000,0 0 2px #000,0 0 1px #000,0 0 3px #000':'0 0 1px #fff4'})}
 function endCheck(){legal=eng.legal();const g=eng.get();let msg=null;
-  if(!legal.length)msg=eng.inCheck()?(g.side===1?'Checkmate — CPU wins':'Checkmate — you win! 🎉'):'Stalemate — draw';
-  else if(g.half>=100)msg='Draw (50-move rule)';
-  else if(insufficient())msg='Draw (insufficient material)';
-  else{const k=eng.key();if(hist().filter(x=>x===k).length>=3)msg='Draw (repetition)'}
+  if(!legal.length)msg=eng.inCheck()?(g.side===1?G.t('Checkmate — CPU wins'):G.t('Checkmate — you win! 🎉')):G.t('Stalemate — draw');
+  else if(g.half>=100)msg=G.t('Draw (50-move rule)');
+  else if(insufficient())msg=G.t('Draw (insufficient material)');
+  else{const k=eng.key();if(hist().filter(x=>x===k).length>=3)msg=G.t('Draw (repetition)')}
   if(msg){over=true;say(msg);G.vibe(30);return true}
-  say(g.side===1?(eng.inCheck()?'Check! Your move':'Your move (white)'):'');return false}
+  say(g.side===1?(eng.inCheck()?G.t('Check! Your move'):G.t('Your move (white)')):'');return false}
 const keys=[];const hist=()=>keys;
 function insufficient(){const {B}=eng.get();let n=0,minor=0;for(const p of B){const t=Math.abs(p);if(!t||t===6)continue;if(t===1||t===4||t===5)return false;minor++;n++}return minor<=1}
 function apply(m){eng.make(m);last=[m&63,m>>6&63];keys.push(eng.key());sel=-1;targets=[];render();G.beep(420,.06)}
@@ -129,11 +130,11 @@ function tap(i){if(over||busy||eng.get().side!==1||pend)return;const {B}=eng.get
   if(B[i]>0){const ms=legal.filter(m=>(m&63)===i);if(ms.length&&sel!==i){sel=i;targets=ms.map(m=>m>>6&63)}else{sel=-1;targets=[]}}
   else{sel=-1;targets=[]}
   render()}
-function showPromo(ms){say('Promote to:');promoEl.textContent='';
+function showPromo(ms){say(G.t('Promote to:'));promoEl.textContent='';
   for(const m of ms)promoEl.append(G.h('button',{class:'btn alt',style:'font-size:2rem;width:64px;height:56px;padding:0',onclick:()=>{promoEl.textContent='';pend=null;apply(m);after()}},SYM[m>>12&7]+'\uFE0E'))}
-async function after(){if(endCheck())return;busy=true;const my=token;say('CPU thinking…');await G.sleep(40);if(my!==token)return;
+async function after(){if(endCheck())return;busy=true;const my=token;say(G.t('CPU thinking…'));await G.sleep(40);if(my!==token)return;
   const t0=performance.now(),m=eng.search(level,700);const dt=performance.now()-t0;if(dt<350)await G.sleep(350-dt);if(my!==token)return;
   apply(m);busy=false;endCheck()}
-function newGame(){token++;eng.reset();keys.length=0;keys.push(eng.key());sel=-1;targets=[];last=null;over=false;busy=false;pend=null;promoEl.textContent='';legal=eng.legal();render();say('Your move (white)')}
+function newGame(){token++;eng.reset();keys.length=0;keys.push(eng.key());sel=-1;targets=[];last=null;over=false;busy=false;pend=null;promoEl.textContent='';legal=eng.legal();render();say(G.t('Your move (white)'))}
 newGame();
 }});

@@ -1,3 +1,4 @@
+G.tr({'Connect Four':'Négy egy sorban','Drop discs, get four':'Ejts korongokat, rakj ki négyet','CPU thinking…':'A gép gondolkodik…','You win! 🎉':'Nyertél! 🎉','CPU wins':'A gép nyert','Draw':'Döntetlen','Your turn (red)':'Te jössz (piros)'});
 G.register({id:'c4',name:'Connect Four',icon:'🔴',mp:true,desc:'Drop discs, get four',start(root){
   const R=6,C=7,say=G.status(root);let b=Array.from({length:R},()=>Array(C).fill(0)),over=false,busy=false;
   const s=Math.min(52,(innerWidth-40)/C),{cells}=G.grid(root,R,C,s,(c,i)=>{c.style.borderRadius='50%';c.onclick=()=>play(i%C)});
@@ -12,9 +13,9 @@ G.register({id:'c4',name:'Connect Four',icon:'🔴',mp:true,desc:'Drop discs, ge
     const order=[3,2,4,1,5,0,6];let best=max?-Infinity:Infinity;
     for(const c of order){const r=drop(b,c,max?2:1);if(r<0)continue;const v=ab(b,d-1,al,be,!max);b[r][c]=0;
       if(max){best=Math.max(best,v);al=Math.max(al,v)}else{best=Math.min(best,v);be=Math.min(be,v)}if(al>=be)break}return best};
-  async function play(c){if(over||busy)return;let r=drop(b,c,1);if(r<0)return;draw();if(fin(1))return;busy=true;say('CPU thinking…');await G.sleep(250);
+  async function play(c){if(over||busy)return;let r=drop(b,c,1);if(r<0)return;draw();if(fin(1))return;busy=true;say(G.t('CPU thinking…'));await G.sleep(250);
     let bc=-1,bv=-Infinity;for(const k of G.shuffle([3,2,4,1,5,0,6])){const rr=drop(b,k,2);if(rr<0)continue;const v=ab(b,4,-Infinity,Infinity,false)+Math.random();b[rr][k]=0;if(v>bv){bv=v;bc=k}}
     drop(b,bc,2);draw();busy=false;fin(2)}
-  function fin(p){if(four(b,p)){over=true;say(p===1?'You win! 🎉':'CPU wins');return true}if(full(b)){over=true;say('Draw');return true}say('Your turn (red)');return false}
-  say('Your turn (red)');
+  function fin(p){if(four(b,p)){over=true;say(p===1?G.t('You win! 🎉'):G.t('CPU wins'));return true}if(full(b)){over=true;say(G.t('Draw'));return true}say(G.t('Your turn (red)'));return false}
+  say(G.t('Your turn (red)'));
 }});

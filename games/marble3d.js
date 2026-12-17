@@ -1,6 +1,9 @@
+G.tr({'Tilt Maze':'Döntős labirintus','Tilt the board, roll to the goal':'Döntsd a táblát, gurulj a célba','Loading…':'Betöltés…',
+'Time {0}s — new best! 🎉':'Idő: {0} mp — új rekord! 🎉','Time {0}s (best {1}s)':'Idő: {0} mp (rekord: {1} mp)','All mazes solved! 🏆':'Minden labirintus kész! 🏆','Level {0} done!':'{0}. szint kész!',
+'Play again':'Újra','Next level ▶':'Következő szint ▶','Replay':'Újrajátszás','Level {0}/{1} • ⏱ {2}s':'Szint: {0}/{1} • ⏱ {2} mp','Level {0}/{1} • ⏱ {2}s • best {3}s':'Szint: {0}/{1} • ⏱ {2} mp • rekord: {3} mp'});
 G.register({id:'marble3d',name:'Tilt Maze',icon:'🔮',mp:false,d3:true,desc:'Tilt the board, roll to the goal',start(root){
   let dead=false;G.onExit(()=>dead=true);
-  const say=G.status(root);say('Loading…');
+  const say=G.status(root);say(G.t('Loading…'));
   G.gl(root,{bg:0xdbeafe,fog:[30,70],fov:45,reserve:215}).then(S=>{if(!dead)init(S)});
   function init(S){
     const T=S.THREE,{scene,camera,renderer}=S,TOT=12,SZ=[5,5,6,6,7,7,8,8,9,9,10,11],R=.2,WT=.12;
@@ -63,8 +66,8 @@ G.register({id:'marble3d',name:'Tilt Maze',icon:'🔮',mp:false,d3:true,desc:'Ti
     function respawn(){px=spawn.x;pz=spawn.z;vx=vz=0;ball.scale.setScalar(1);state='play'}
     function finish(){
       state='done';G.beep(880,.2);G.vibe(40);const t=Math.round(tm*10)/10,old=G.best('marble3d:'+lvl),nb=old==null||t<old;G.best('marble3d:'+lvl,t,true);
-      const last=lvl===TOT-1,txt=`Time ${t.toFixed(1)}s`+(nb?' — new best! 🎉':` (best ${old.toFixed(1)}s)`);
-      G.overlay(last?'All mazes solved! 🏆':`Level ${lvl+1} done!`,txt,last?[['Play again',()=>load(0)]]:[['Next level ▶',()=>load(lvl+1)],['Replay',()=>load(lvl)]]);
+      const last=lvl===TOT-1,txt=nb?G.t('Time {0}s — new best! 🎉',t.toFixed(1)):G.t('Time {0}s (best {1}s)',t.toFixed(1),old.toFixed(1));
+      G.overlay(last?G.t('All mazes solved! 🏆'):G.t('Level {0} done!',lvl+1),txt,last?[[G.t('Play again'),()=>load(0)]]:[[G.t('Next level ▶'),()=>load(lvl+1)],[G.t('Replay'),()=>load(lvl)]]);
     }
     function step(h){
       const ax=tl.x*17,az=-tl.y*17;vx+=ax*h;vz+=az*h;const dmp=Math.exp(-.7*h);vx*=dmp;vz*=dmp;
@@ -88,7 +91,7 @@ G.register({id:'marble3d',name:'Tilt Maze',icon:'🔮',mp:false,d3:true,desc:'Ti
       }
       ball.position.set(px,state==='fall'?R*ball.scale.x-.0:R,pz);
       const sp=Math.hypot(vx,vz);if(sp>.01&&state==='play'){axis.set(vz,0,-vx).normalize();ball.rotateOnWorldAxis(axis,sp*dt/R)}
-      const txt=`Level ${lvl+1}/${TOT} • ⏱ ${tm.toFixed(1)}s`+(G.best('marble3d:'+lvl)!=null?` • best ${G.best('marble3d:'+lvl).toFixed(1)}s`:'');
+      const txt=G.best('marble3d:'+lvl)!=null?G.t('Level {0}/{1} • ⏱ {2}s • best {3}s',lvl+1,TOT,tm.toFixed(1),G.best('marble3d:'+lvl).toFixed(1)):G.t('Level {0}/{1} • ⏱ {2}s',lvl+1,TOT,tm.toFixed(1));
       if(txt!==lastTxt){lastTxt=txt;say(txt)}
     }
     let fx=0,fz=0;const axis=new T.Vector3();

@@ -1,14 +1,15 @@
+G.tr({'Loading…':'Betöltés…','3D not available':'A 3D nem elérhető','💥 Nudge':'💥 Lökés','◀ Left':'◀ Bal','⬇ Plunger':'⬇ Kilövő','Right ▶':'Jobb ▶','TILT! −500':'TILT! −500','Careful… ⚠️':'Vigyázz… ⚠️','Multiplier x{0}!':'Szorzó x{0}!','Bonus 2000!':'Bónusz 2000!','Game over':'Játék vége','Score {0} (best {1})':'Pont: {0} (rekord: {1})','Play again':'Új játék','Ball {0}/3 • {1} • x{2}':'Golyó {0}/3 • {1} • x{2}','Pinball 3D':'Flipper 3D','Flippers, bumpers, nudge & multipliers':'Karok, ütközők, lökés és szorzók'});
 G.register({id:'pinball',name:'Pinball 3D',icon:'📍',mp:false,d3:true,desc:'Flippers, bumpers, nudge & multipliers',start(root){
   let dead=false;G.onExit(()=>dead=true);
-  const say=G.status(root);say('Loading…');
+  const say=G.status(root);say(G.t('Loading…'));
   const H=Math.max(300,Math.min(innerHeight-300,560)),box=G.h('div',{style:`display:flex;justify-content:center;width:100%;min-height:${H}px`});root.append(box);
   const held={l:false,r:false,p:false},ptrs=new Map();
   const btn=(label,k,grow)=>{const b=G.h('button',{class:'btn'+(k==='p'?'':' alt'),style:`flex:${grow};height:64px;font-size:1.3rem;touch-action:none;margin:3px`},label);
     b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}});
     const up=()=>{held[k]=false};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
     b.addEventListener('contextmenu',e=>e.preventDefault());return b};
-  const nudgeBtn=G.h('button',{class:'btn alt',style:'touch-action:none;margin:3px',onpointerdown:e=>{e.preventDefault();nudge()}},'💥 Nudge');
-  root.append(G.h('div',{style:'display:flex;width:100%;max-width:400px'},btn('◀ Left','l',1),btn('⬇ Plunger','p',1.2),btn('Right ▶','r',1)));
+  const nudgeBtn=G.h('button',{class:'btn alt',style:'touch-action:none;margin:3px',onpointerdown:e=>{e.preventDefault();nudge()}},G.t('💥 Nudge'));
+  root.append(G.h('div',{style:'display:flex;width:100%;max-width:400px'},btn(G.t('◀ Left'),'l',1),btn(G.t('⬇ Plunger'),'p',1.2),btn(G.t('Right ▶'),'r',1)));
   G.gl(root,{bg:0xe0f2fe,fov:42,h:H}).then(S=>{if(!dead)init(S)});
   let nudge=()=>{};
   function init(S){
@@ -58,8 +59,8 @@ G.register({id:'pinball',name:'Pinball 3D',icon:'📍',mp:false,d3:true,desc:'Fl
       if(dead||!state||state==='over'||state==='drain'||tilted)return;
       const now=performance.now()/1000;nudges=nudges.filter(t=>now-t<6);nudges.push(now);shake=.3;G.vibe(25);G.beep(110,.06);
       if(state==='play'){vx+=(Math.random()-.5)*5;vy+=3.5}
-      if(nudges.length>=4){tilted=true;mult=1;score=Math.max(0,score-500);note('TILT! −500',3);G.beep(90,.5);G.vibe(120)}
-      else if(nudges.length===3)note('Careful… ⚠️',1.2);
+      if(nudges.length>=4){tilted=true;mult=1;score=Math.max(0,score-500);note(G.t('TILT! −500'),3);G.beep(90,.5);G.vibe(120)}
+      else if(nudges.length===3)note(G.t('Careful… ⚠️'),1.2);
     };
     G.keys(k=>{if(k==='n'||k==='N')nudge();if(k===' '||k==='ArrowDown')held.p=true;if(k==='z'||k==='ArrowLeft')held.l=true;if(k==='/'||k==='ArrowRight')held.r=true});
     const ku=e=>{if(e.key===' '||e.key==='ArrowDown')held.p=false;if(e.key==='z'||e.key==='ArrowLeft')held.l=false;if(e.key==='/'||e.key==='ArrowRight')held.r=false};
@@ -96,7 +97,7 @@ G.register({id:'pinball',name:'Pinball 3D',icon:'📍',mp:false,d3:true,desc:'Fl
       }
       const sp=Math.hypot(vx,vy);if(sp>38){vx*=38/sp;vy*=38/sp}
       for(const r of roll)if(!r.on&&Math.hypot(bx-r.x,by-r.y)<.45){r.on=true;add(50);G.beep(880,.05);
-        if(roll.every(q=>q.on)){roll.forEach(q=>q.on=false);if(mult<5){mult++;note(`Multiplier x${mult}!`,2)}else{score+=2000;note('Bonus 2000!',2)}G.beep(1100,.25)}}
+        if(roll.every(q=>q.on)){roll.forEach(q=>q.on=false);if(mult<5){mult++;note(G.t('Multiplier x{0}!',mult),2)}else{score+=2000;note(G.t('Bonus 2000!'),2)}G.beep(1100,.25)}}
     }
     function update(dt){
       if(msgT>0)msgT-=dt;
@@ -113,14 +114,14 @@ G.register({id:'pinball',name:'Pinball 3D',icon:'📍',mp:false,d3:true,desc:'Fl
         if(state==='play'){const sp=Math.hypot(vx,vy);idle=sp<.4?idle+dt:0;if(idle>5){vx+=(Math.random()-.5)*6;vy+=4;idle=0}}
         if(by<-1.2&&bx<3.75||by<-3){state='drain';sT=0;G.beep(140,.3);G.vibe(50)}
       }else if(state==='drain'){
-        sT+=dt;if(sT>1.1){if(ball>=3){state='over';G.overlay('Game over',`Score ${fmt(score)} (best ${fmt(G.best('pinball',score))})`,[['Play again',newGame]])}else{ball++;mult=1;serve()}}}
+        sT+=dt;if(sT>1.1){if(ball>=3){state='over';G.overlay(G.t('Game over'),G.t('Score {0} (best {1})',fmt(score),fmt(G.best('pinball',score))),[[G.t('Play again'),newGame]])}else{ball++;mult=1;serve()}}}
       shake=Math.max(0,shake-dt);tg.position.set(shake>0?Math.sin(shake*80)*.12:0,0,0);
       ballM.position.set(bx,R,-by);ballM.visible=state!=='drain'||sT<.3&&by>-3;
       fl.forEach(f=>f.grp.rotation.y=f.ang);
       circ.forEach(c=>c.m.scale.setScalar(1+c.s*1.2));slM.forEach(s=>s.visible=true);
       roll.forEach(r=>r.m.material.color.set(r.on?0xfde047:0x94a3b8));
       plunger.position.z=.9+charge*1.2;meter.scale.x=Math.max(.01,charge*.7+.01);
-      const txt=(msgT>0?msg+' • ':'')+`Ball ${ball}/3 • ${fmt(score)} • x${mult}`;if(txt!==lastTxt){lastTxt=txt;say(txt)}
+      const txt=(msgT>0?msg+' • ':'')+G.t('Ball {0}/3 • {1} • x{2}',ball,fmt(score),mult);if(txt!==lastTxt){lastTxt=txt;say(txt)}
     }
     newGame();
     G.loop(dt=>{if(dead)return;st.update();update(dt);renderer.render(scene,camera)});

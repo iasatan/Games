@@ -1,3 +1,4 @@
+G.tr({'Ludo':'Ki nevet a végén','Race your tokens home':'Told haza a bábuidat','Red':'Piros','Green':'Zöld','Yellow':'Sárga','Blue':'Kék','🎲 Roll':'🎲 Dobás','{0} rolled three 6s — turn lost':'{0} háromszor dobott 6-ost — kimarad','{0} rolled {1} — no move':'{0} {1}-et dobott — nem léphet','Moving…':'Lépés…','You rolled {0} — tap a token':'{0}-et dobtál — koppints egy bábura','{0} rolled {1}':'{0} {1}-et dobott','{0} captured {1} token!':'{0} leütött {1} bábut!','{0} captured {1} tokens!':'{0} leütött {1} bábut!','You win! 🎉':'Nyertél! 🎉','{0} wins':'{0} nyert','All four tokens are home.':'Mind a négy bábu hazaért.','Close':'Bezár','6! Roll again':'6-os! Dobj újra','Your turn — roll the dice':'Te jössz — dobj a kockával','{0} rolls again':'{0} újra dob',"{0}'s turn":'{0} köre','You are Blue 🔵 — roll a 6 to leave base':'Te vagy a Kék 🔵 — dobj 6-ost a kijutáshoz'});
 G.register({id:'ludo',name:'Ludo',icon:'🎯',mp:true,desc:'Race your tokens home',start(root){
   const say=G.status(root);
   // build the 52-cell clockwise track
@@ -22,7 +23,7 @@ G.register({id:'ludo',name:'Ludo',icon:'🎯',mp:true,desc:'Race your tokens hom
   const sz=Math.min(innerWidth-16,420),cs=sz/15;
   const [cv,cx]=G.canvas(root,sz,sz);cv.style.background='#fff';
   const dieEl=G.h('div',{style:'font-size:3rem;min-width:60px;text-align:center'},'🎲'),F='⚀⚁⚂⚃⚄⚅';
-  const rollBtn=G.h('button',{class:'btn',onclick:()=>humanRoll()},'🎲 Roll');
+  const rollBtn=G.h('button',{class:'btn',onclick:()=>humanRoll()},G.t('🎲 Roll'));
   root.append(G.h('div',{class:'row',style:'gap:8px;margin-top:6px'},rollBtn,dieEl));
   function cellPos(p,pr,t){
     if(pr<0){const o=ORG[p],k=t;return [(o[0]+1.5+(k%2)*2+.0)*cs,(o[1]+1.5+((k/2)|0)*2)*cs]}
@@ -63,14 +64,14 @@ G.register({id:'ludo',name:'Ludo',icon:'🎯',mp:true,desc:'Race your tokens hom
     for(let i=0;i<6;i++){dieEl.textContent=F[G.rand(6)];await G.sleep(60)}
     roll=1+G.rand(6);dieEl.textContent=F[roll-1];dieEl.style.color=COL[p];G.beep(500,.05);
     if(roll===6)sixes++;else sixes=0;
-    if(sixes===3){say(NAME[p]+' rolled three 6s — turn lost');await G.sleep(1000);sixes=0;busy=false;return endTurn(p,false)}
+    if(sixes===3){say(G.t('{0} rolled three 6s — turn lost',G.t(NAME[p])));await G.sleep(1000);sixes=0;busy=false;return endTurn(p,false)}
     legal=legalMoves(p,roll);
-    if(!legal.length){say(`${NAME[p]} rolled ${roll} — no move`);await G.sleep(900);busy=false;return endTurn(p,false)}
+    if(!legal.length){say(G.t('{0} rolled {1} — no move',G.t(NAME[p]),roll));await G.sleep(900);busy=false;return endTurn(p,false)}
     if(p===HUMAN){
-      if(legal.length===1||new Set(legal.map(t=>tok[p][t])).size===1){say('Moving…');await G.sleep(350);busy=false;return doMove(p,legal[0])}
-      say(`You rolled ${roll} — tap a token`);busy=false;draw();return;
+      if(legal.length===1||new Set(legal.map(t=>tok[p][t])).size===1){say(G.t('Moving…'));await G.sleep(350);busy=false;return doMove(p,legal[0])}
+      say(G.t('You rolled {0} — tap a token',roll));busy=false;draw();return;
     }
-    say(`${NAME[p]} rolled ${roll}`);await G.sleep(500);
+    say(G.t('{0} rolled {1}',G.t(NAME[p]),roll));await G.sleep(500);
     busy=false;doMove(p,cpuChoose(p));
   }
   function cpuChoose(p){
@@ -100,8 +101,8 @@ G.register({id:'ludo',name:'Ludo',icon:'🎯',mp:true,desc:'Race your tokens hom
     if(pr<=50){const a=abs(p,pr);
       if(!SAFE.has(a))for(let q=0;q<4;q++)if(q!==p)for(let u=0;u<4;u++){const o=tok[q][u];if(o>=0&&o<=50&&abs(q,o)===a){tok[q][u]=-1;capt++}}}
     draw();
-    if(capt){G.vibe(30);G.beep(120,.2);say(`${NAME[p]} captured ${capt} token${capt>1?'s':''}!`);await G.sleep(700)}
-    if(tok[p].every(x=>x===56)){over=true;busy=false;say(p===HUMAN?'You win! 🎉':NAME[p]+' wins');G.overlay(p===HUMAN?'You win! 🎉':NAME[p]+' wins','All four tokens are home.',[['Close',()=>{}]]);return}
+    if(capt){G.vibe(30);G.beep(120,.2);say(capt>1?G.t('{0} captured {1} tokens!',G.t(NAME[p]),capt):G.t('{0} captured {1} token!',G.t(NAME[p]),capt));await G.sleep(700)}
+    if(tok[p].every(x=>x===56)){over=true;busy=false;say(p===HUMAN?G.t('You win! 🎉'):G.t('{0} wins',G.t(NAME[p])));G.overlay(p===HUMAN?G.t('You win! 🎉'):G.t('{0} wins',G.t(NAME[p])),G.t('All four tokens are home.'),[[G.t('Close'),()=>{}]]);return}
     busy=false;endTurn(p,roll===6);
   }
   function endTurn(p,again){
@@ -109,8 +110,8 @@ G.register({id:'ludo',name:'Ludo',icon:'🎯',mp:true,desc:'Race your tokens hom
     if(!again){turn=(p+1)%4;sixes=0}
     else turn=p;
     draw();
-    if(turn===HUMAN){rollBtn.disabled=false;say(again?'6! Roll again':'Your turn — roll the dice')}
-    else{rollBtn.disabled=true;say(NAME[turn]+(again?' rolls again':"'s turn"));G.later(()=>doRoll(turn),600)}
+    if(turn===HUMAN){rollBtn.disabled=false;say(again?G.t('6! Roll again'):G.t('Your turn — roll the dice'))}
+    else{rollBtn.disabled=true;say(again?G.t('{0} rolls again',G.t(NAME[turn])):G.t("{0}'s turn",G.t(NAME[turn])));G.later(()=>doRoll(turn),600)}
   }
-  draw();say('You are Blue 🔵 — roll a 6 to leave base');
+  draw();say(G.t('You are Blue 🔵 — roll a 6 to leave base'));
 }});

@@ -1,3 +1,17 @@
+G.tr({
+  'Mini Golf 3D': '3D minigolf', '9 holes, drag back to putt, ghost CPU': '9 lyuk, húzd vissza az ütéshez, szellem-gép',
+  'Loading…': 'Betöltés…', '3D not available on this device': 'A 3D nem elérhető ezen az eszközön',
+  'Hole {0}/9 · Par {1} · Strokes {2}': '{0}/9. lyuk · Par {1} · Ütés {2}', ' · You {0}': ' · Te {0}',
+  '{0}. par {1}  you {2}': '{0}. par {1}  te {2}', '  CPU {0}': '  Gép {0}', ' · CPU {0}': ' · Gép {0}',
+  '\nTotal: {0} ({1})': '\nÖsszesen: {0} ({1})',
+  'Round complete ⛳': 'Kör vége ⛳', 'You beat the ghost! 🏆': 'Legyőzted a szellemet! 🏆', 'The ghost wins 👻': 'A szellem nyert 👻',
+  'Tie with the ghost': 'Döntetlen a szellemmel', 'Play again': 'Új játék', '\nNew best!': '\nÚj rekord!', '\nBest {0}': '\nRekord: {0}',
+  'Hole in one! 🎉': 'Lyukba ütés elsőre! 🎉', 'Eagle! 🦅': 'Eagle! 🦅', 'Birdie! 🐦': 'Birdie! 🐦', 'Par': 'Par', 'Bogey': 'Bogey',
+  '9 holes. Drag back anywhere on the screen like a slingshot, then release.': '9 lyuk. Húzd hátra az ujjad a képernyőn, mint egy parittyát, aztán engedd el.',
+  'Solo': 'Egyedül', 'vs CPU ghost 👻': 'Szellem-gép ellen 👻',
+  '📱 Tilt nudge: {0}': '📱 Döntéses lökés: {0}', 'on': 'be', 'off': 'ki', '📋 Card': '📋 Kártya', 'Scorecard': 'Pontkártya', 'Close': 'Bezár',
+  'Drag back to aim · ⟲⟳ rotates the view': 'Húzd vissza a célzáshoz · ⟲⟳ forgatja a nézetet', '💦 Splash! +1 stroke': '💦 Placcs! +1 ütés'
+});
 G.register({id: 'golf', name: 'Mini Golf 3D', icon: '⛳', mp: true, d3: true, desc: '9 holes, drag back to putt, ghost CPU', start(root) {
   const R = .22, FR = 2.4, SAND = 8, MAXV = 11.5, E = .78;
   const H = [
@@ -19,7 +33,7 @@ G.register({id: 'golf', name: 'Mini Golf 3D', icon: '⛳', mp: true, d3: true, d
   G.onExit(() => { dead = true; });
   const say = G.status(root), box = G.h('div', {class: 'row'}), bar = G.h('div', {class: 'row'});
   root.append(box, bar);
-  say('Loading…');
+  say(G.t('Loading…'));
   const sum = a => a.reduce((x, y) => x + y, 0), sgn = v => (v > 0 ? '+' : '') + v;
   const parTo = n => sum(H.slice(0, n).map(h => h.par));
 
@@ -140,32 +154,32 @@ G.register({id: 'golf', name: 'Mini Golf 3D', icon: '⛳', mp: true, d3: true, d
     let base = .35; const skill = () => Math.max(.2, base + (Math.random() - .5) * .3);
     const hud = () => {
       const tot = sum(you), done = you.length;
-      let s = `Hole ${hi + 1}/9 · Par ${hole.par} · Strokes ${strokes}`;
-      if (done) s += ` · You ${sgn(tot - parTo(done))}`;
-      if (cpuMode && done) s += ` · CPU ${sgn(sum(cpu.slice(0, done)) - parTo(done))}`;
+      let s = G.t('Hole {0}/9 · Par {1} · Strokes {2}', hi + 1, hole.par, strokes);
+      if (done) s += G.t(' · You {0}', sgn(tot - parTo(done)));
+      if (cpuMode && done) s += G.t(' · CPU {0}', sgn(sum(cpu.slice(0, done)) - parTo(done)));
       say(s);
     };
     const card = () => {
-      const lines = H.map((h, i) => `${i + 1}. par ${h.par}  you ${you[i] == null ? '–' : you[i]}` + (cpuMode ? `  CPU ${i < you.length || phase === 'end' ? cpu[i] : '–'}` : '')), n = you.length;
-      return lines.join('\n') + `\nTotal: ${sum(you)} (${sgn(sum(you) - parTo(n))})` + (cpuMode ? ` · CPU ${sum(cpu.slice(0, n))}` : '');
+      const lines = H.map((h, i) => G.t('{0}. par {1}  you {2}', i + 1, h.par, you[i] == null ? '–' : you[i]) + (cpuMode ? G.t('  CPU {0}', i < you.length || phase === 'end' ? cpu[i] : '–') : '')), n = you.length;
+      return lines.join('\n') + G.t('\nTotal: {0} ({1})', sum(you), sgn(sum(you) - parTo(n))) + (cpuMode ? G.t(' · CPU {0}', sum(cpu.slice(0, n))) : '');
     };
     const overlayCard = (title, btns, text) => { const o = G.overlay(title, text || card(), btns); const p = o.querySelector('p'); p.style.whiteSpace = 'pre-line'; p.style.textAlign = 'left'; return o; };
     const finishGame = () => {
       phase = 'end'; const tot = sum(you), c = sum(cpu), nb = G.best('golf'); G.best('golf', tot, true);
-      let head = 'Round complete ⛳';
-      if (cpuMode) head = tot < c ? 'You beat the ghost! 🏆' : tot > c ? 'The ghost wins 👻' : 'Tie with the ghost';
-      overlayCard(head, [['Play again', menu]], card() + (nb == null || tot < nb ? '\nNew best!' : `\nBest ${nb}`));
+      let head = G.t('Round complete ⛳');
+      if (cpuMode) head = tot < c ? G.t('You beat the ghost! 🏆') : tot > c ? G.t('The ghost wins 👻') : G.t('Tie with the ghost');
+      overlayCard(head, [[G.t('Play again'), menu]], card() + (nb == null || tot < nb ? G.t('\nNew best!') : G.t('\nBest {0}', nb)));
       [523, 659, 784, 1046].forEach((f, i) => G.later(() => G.beep(f, .15), i * 120));
     };
     const holeDone = () => {
       you[hi] = strokes; phase = 'between';
-      const d = strokes - hole.par, nm = strokes === 1 ? 'Hole in one! 🎉' : d <= -2 ? 'Eagle! 🦅' : d === -1 ? 'Birdie! 🐦' : d === 0 ? 'Par' : d === 1 ? 'Bogey' : '+' + d;
-      say(`${nm} (${strokes})` + (cpuMode ? ` · CPU ${cpu[hi]}` : ''));
+      const d = strokes - hole.par, nm = strokes === 1 ? G.t('Hole in one! 🎉') : d <= -2 ? G.t('Eagle! 🦅') : d === -1 ? G.t('Birdie! 🐦') : d === 0 ? G.t('Par') : d === 1 ? G.t('Bogey') : '+' + d;
+      say(`${nm} (${strokes})` + (cpuMode ? G.t(' · CPU {0}', cpu[hi]) : ''));
       endT = 1.6;
     };
     const menu = () => {
-      you = []; cpu = []; phase = 'menu'; if (holeG) disposeHole(); ballM.visible = shadowM.visible = ghostM.visible = false; say('Mini Golf 3D');
-      G.overlay('Mini Golf 3D', '9 holes. Drag back anywhere on the screen like a slingshot, then release.', [['Solo', () => begin(false)], ['vs CPU ghost 👻', () => begin(true)]]);
+      you = []; cpu = []; phase = 'menu'; if (holeG) disposeHole(); ballM.visible = shadowM.visible = ghostM.visible = false; say(G.t('Mini Golf 3D'));
+      G.overlay(G.t('Mini Golf 3D'), G.t('9 holes. Drag back anywhere on the screen like a slingshot, then release.'), [[G.t('Solo'), () => begin(false)], [G.t('vs CPU ghost 👻'), () => begin(true)]]);
     };
     const begin = c => { cpuMode = c; base = .3 + Math.random() * .6; you = []; cpu = []; loadHole(0); };
     const shoot = (dx, dz, p) => {
@@ -181,9 +195,9 @@ G.register({id: 'golf', name: 'Mini Golf 3D', icon: '⛳', mp: true, d3: true, d
     canvas.addEventListener('pointerup', () => release(false)); canvas.addEventListener('pointercancel', () => release(true));
     const turn = d => { cam.ty += d; };
     const mk = (txt, fn) => G.h('button', {class: 'btn alt', onclick: fn}, txt);
-    const bTilt = mk('📱 Tilt nudge: off', () => { tiltOn = !tiltOn; bTilt.textContent = '📱 Tilt nudge: ' + (tiltOn ? 'on' : 'off'); if (tiltOn && !nudge) nudge = G.tilt(root, null, {range: 25}); });
-    bar.append(mk('⟲', () => turn(.5)), mk('⟳', () => turn(-.5)), mk('📋 Card', () => { if (phase === 'aim' || phase === 'roll') { overlayCard('Scorecard', [['Close', () => {}]]); } }), bTilt);
-    root.append(G.h('p', {class: 'info'}, 'Drag back to aim · ⟲⟳ rotates the view'));
+    const bTilt = mk(G.t('📱 Tilt nudge: {0}', G.t('off')), () => { tiltOn = !tiltOn; bTilt.textContent = G.t('📱 Tilt nudge: {0}', tiltOn ? G.t('on') : G.t('off')); if (tiltOn && !nudge) nudge = G.tilt(root, null, {range: 25}); });
+    bar.append(mk('⟲', () => turn(.5)), mk('⟳', () => turn(-.5)), mk(G.t('📋 Card'), () => { if (phase === 'aim' || phase === 'roll') { overlayCard(G.t('Scorecard'), [[G.t('Close'), () => {}]]); } }), bTilt);
+    root.append(G.h('p', {class: 'info'}, G.t('Drag back to aim · ⟲⟳ rotates the view')));
 
     const setAim = () => {
       const on = aim && aim.v && phase === 'aim' && aim.v.p > .08;
@@ -203,7 +217,7 @@ G.register({id: 'golf', name: 'Mini Golf 3D', icon: '⛳', mp: true, d3: true, d
           if (tiltOn && nudge) { nudge.update(); const f = fwd(), r = rgt(); ex = [(r[0] * nudge.x + f[0] * nudge.y) * 1.6, (r[1] * nudge.x + f[1] * nudge.y) * 1.6]; }
           const res = step(ball, dt, t, hole, ex);
           if (ball.hit > 1.5) { G.beep(180, .04); ball.hit = 0; } else ball.hit = 0;
-          if (res === 'water') { G.beep(120, .3); G.vibe(40); ball.x = rest[0]; ball.z = rest[1]; ball.vx = ball.vz = 0; strokes++; phase = 'aim'; say('💦 Splash! +1 stroke'); }
+          if (res === 'water') { G.beep(120, .3); G.vibe(40); ball.x = rest[0]; ball.z = rest[1]; ball.vx = ball.vz = 0; strokes++; phase = 'aim'; say(G.t('💦 Splash! +1 stroke')); }
           else if (res === 'sunk') { phase = 'sunk'; sunkT = .5; ball.x = hole.cup[0]; ball.z = hole.cup[1]; G.beep(880, .2); G.vibe(40); }
           else if (settled(ball)) { phase = 'aim'; if (strokes >= 8) { strokes = 9; holeDone(); } else hud(); }
         } else if (phase === 'sunk') {
@@ -234,5 +248,5 @@ G.register({id: 'golf', name: 'Mini Golf 3D', icon: '⛳', mp: true, d3: true, d
       renderer.render(scene, camera);
     });
     menu();
-  }).catch(() => { if (!dead) say('3D not available on this device'); });
+  }).catch(() => { if (!dead) say(G.t('3D not available on this device')); });
 }});
