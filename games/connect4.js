@@ -1,7 +1,7 @@
 G.register({id:'c4',name:'Connect Four',icon:'🔴',mp:true,desc:'Drop discs, get four',start(root){
   const R=6,C=7,say=G.status(root);let b=Array.from({length:R},()=>Array(C).fill(0)),over=false,busy=false;
   const s=Math.min(52,(innerWidth-40)/C),{cells}=G.grid(root,R,C,s,(c,i)=>{c.style.borderRadius='50%';c.onclick=()=>play(i%C)});
-  const draw=()=>cells.forEach((c,i)=>{const v=b[(i/C)|0][i%C];c.style.background=v===1?'#ef4444':v===2?'#facc15':'#1e293b'});
+  const draw=()=>cells.forEach((c,i)=>{const v=b[(i/C)|0][i%C];c.style.background=v===1?'#ef4444':v===2?'#facc15':'#e2e8f0'});
   const drop=(b,c,p)=>{for(let r=R-1;r>=0;r--)if(!b[r][c]){b[r][c]=p;return r}return -1};
   const four=(b,p)=>{for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){let k=0;for(;k<4;k++){const y=r+dr*k,x=c+dc*k;if(y<0||y>=R||x<0||x>=C||b[y][x]!==p)break}if(k===4)return true}return false};
   const full=b=>b[0].every(v=>v);

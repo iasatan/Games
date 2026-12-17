@@ -6,7 +6,7 @@ G.register({id:'mines',name:'Minesweeper',icon:'💣',mp:false,desc:'Tap to dig,
   mines=new Set();open=new Set();flag=new Set();
   const nb=i=>{const r=(i/C)|0,c=i%C,o=[];for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if((y!==r||x!==c)&&y>=0&&x>=0&&y<R&&x<C)o.push(y*C+x);return o};
   const num=i=>nb(i).filter(j=>mines.has(j)).length;
-  const paint=()=>{cells.forEach((c,i)=>{if(open.has(i)){const n=num(i);c.textContent=mines.has(i)?'💥':n||'';c.style.background=mines.has(i)?'#7f1d1d':'#0f172a';c.style.color=['','#38bdf8','#4ade80','#f87171','#a78bfa','#fb923c','#2dd4bf','#fff','#fff'][n]}else{c.textContent=flag.has(i)?'🚩':'';c.style.background=''}});
+  const paint=()=>{cells.forEach((c,i)=>{if(open.has(i)){const n=num(i);c.textContent=mines.has(i)?'💥':n||'';c.style.background=mines.has(i)?'#7f1d1d':'#f8fafc';c.style.color=['','#38bdf8','#4ade80','#f87171','#a78bfa','#fb923c','#2dd4bf','#fff','#fff'][n]}else{c.textContent=flag.has(i)?'🚩':'';c.style.background=''}});
     if(!over)say(`💣 ${M-flag.size}`)};
   function tog(i){if(over||open.has(i))return;flag.has(i)?flag.delete(i):flag.add(i);G.vibe();paint()}
   function dig(i){if(over||flag.has(i))return;

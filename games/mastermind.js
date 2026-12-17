@@ -1,7 +1,7 @@
 G.register({id:'master',name:'Mastermind',icon:'🎯',mp:false,desc:'Crack the colour code',start(root){
   const say=G.status(root),CL=['#ef4444','#f97316','#facc15','#22c55e','#3b82f6','#a855f7'],L=4,MAX=10;
   const code=Array.from({length:L},()=>G.rand(6));let cur=[],rows=0,over=false;
-  const board=G.h('div',{style:'display:flex;flex-direction:column;gap:5px;margin:6px'}),dot=(c,s)=>G.h('span',{style:`display:inline-block;width:${s||30}px;height:${s||30}px;border-radius:50%;background:${c||'#1e293b'};margin:0 3px`});
+  const board=G.h('div',{style:'display:flex;flex-direction:column;gap:5px;margin:6px'}),dot=(c,s)=>G.h('span',{style:`display:inline-block;width:${s||30}px;height:${s||30}px;border-radius:50%;background:${c||'#e2e8f0'};margin:0 3px`});
   root.append(board);const cur_=G.h('div',{style:'min-height:36px'}),pal=G.h('div',{class:'row'});root.append(cur_,pal);
   CL.forEach((c,i)=>pal.append(G.h('button',{class:'btn',style:`background:${c};width:46px;height:46px;border-radius:50%`,onclick:()=>{if(!over&&cur.length<L){cur.push(i);paintCur()}}})));
   root.append(G.h('div',{class:'row'},G.h('button',{class:'btn alt',onclick:()=>{cur.pop();paintCur()}},'⌫'),G.h('button',{class:'btn',onclick:submit},'Guess')));
