@@ -1,6 +1,6 @@
 G.register({id:'rev',name:'Reversi',icon:'⚫',mp:true,desc:'Flip the opponent\'s discs',start(root){
   const N=8,say=G.status(root);let b=Array.from({length:N},()=>Array(N).fill(0));b[3][3]=b[4][4]=2;b[3][4]=b[4][3]=1;
-  const D=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];let busy=false,over=false;
+  const D=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];let busy=false,over=false,lvl='normal';
   const flips=(b,r,c,p)=>{if(b[r][c])return[];const out=[];for(const [dr,dc] of D){const t=[];let y=r+dr,x=c+dc;while(y>=0&&y<N&&x>=0&&x<N&&b[y][x]===3-p){t.push([y,x]);y+=dr;x+=dc}if(t.length&&y>=0&&y<N&&x>=0&&x<N&&b[y][x]===p)out.push(...t)}return out};
   const moves=(b,p)=>{const m=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const f=flips(b,r,c,p);if(f.length)m.push([r,c,f])}return m};
   const s=Math.min(44,(innerWidth-40)/N),{cells}=G.grid(root,N,N,s,(c,i)=>{c.style.background='#166534';c.onclick=()=>click((i/N)|0,i%N)});
@@ -15,7 +15,14 @@ G.register({id:'rev',name:'Reversi',icon:'⚫',mp:true,desc:'Flip the opponent\'
       say(p===1?'No moves — CPU plays':'CPU passes');busy=p===1?true:false;if(p===1){await G.sleep(600);return next(2)}return next(1)}
     if(p===1){say(`Your turn  ●${n1}  ○${n2}`);return}
     say('CPU thinking…');await G.sleep(500);
-    let best=null,bv=-1e9;for(const [r,c,f] of m){const v=wt(r,c)*3+f.length+Math.random()-moves((()=>{const t=b.map(x=>x.slice());apply(r,c,2,f);const tt=t;tt[r][c]=2;f.forEach(([y,x])=>tt[y][x]=2);return tt})(),1).length*2;if(v>bv){bv=v;best=[r,c,f]}}
+    const cl=b=>b.map(x=>x.slice()),sim=(bd,r,c,p,f)=>{const t=cl(bd);t[r][c]=p;f.forEach(([y,x])=>t[y][x]=p);return t};
+    const ev=bd=>{let s=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(bd[r][c])s+=(bd[r][c]===2?1:-1)*wt(r,c);return s+(moves(bd,2).length-moves(bd,1).length)*3};
+    const ab=(bd,d,al,be,p)=>{const mv=moves(bd,p);if(!d)return ev(bd);if(!mv.length){const o=moves(bd,3-p);if(!o.length){const d2=bd.flat().reduce((a,v)=>a+(v===2?1:v===1?-1:0),0);return d2*1000}return ab(bd,d-1,al,be,3-p)}
+      let best=p===2?-1e9:1e9;for(const [r,c,f] of mv){const v=ab(sim(bd,r,c,p,f),d-1,al,be,3-p);if(p===2){best=Math.max(best,v);al=Math.max(al,v)}else{best=Math.min(best,v);be=Math.min(be,v)}if(al>=be)break}return best};
+    let best=null,bv=-1e9;
+    if(lvl==='easy')best=m[G.rand(m.length)];
+    else for(const [r,c,f] of m){const v=lvl==='hard'?ab(sim(b,r,c,2,f),4,-1e9,1e9,1)+Math.random():wt(r,c)*3+f.length+Math.random()-moves(sim(b,r,c,2,f),1).length*2;if(v>bv){bv=v;best=[r,c,f]}}
     apply(best[0],best[1],2,best[2]);next(1)}
+  root.append(G.h('div',{class:'row'},G.h('button',{class:'btn alt',onclick:e=>{lvl={easy:'normal',normal:'hard',hard:'easy'}[lvl];e.target.textContent='Level: '+lvl}},'Level: normal')));
   next(1);
 }});
