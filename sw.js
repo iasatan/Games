@@ -1,0 +1,5 @@
+const CACHE='arcade-v1';
+const FILES=['./', 'index.html', 'style.css', 'core.js', 'app.js', 'manifest.webmanifest', 'games/battleship.js', 'games/blackjack.js', 'games/breakout.js', 'games/connect4.js', 'games/dots.js', 'games/flappy.js', 'games/g2048.js', 'games/gomoku.js', 'games/hangman.js', 'games/lightsout.js', 'games/mastermind.js', 'games/memory.js', 'games/minesweeper.js', 'games/nim.js', 'games/pig.js', 'games/pong.js', 'games/reversi.js', 'games/rps.js', 'games/simon.js', 'games/slide.js', 'games/snake.js', 'games/stack.js', 'games/sudoku.js', 'games/tetris.js', 'games/tictactoe.js', 'games/whack.js', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});
