@@ -76,4 +76,57 @@ G.canvas = (root, w, h) => {
 };
 // Standard two-player-vs-CPU board game shell: handles turn state and restart
 G.beep = (f, d) => { try { const a = G._a || (G._a = new (window.AudioContext || window.webkitAudioContext)()); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.value = .08; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + (d || .15)); } catch (e) {} };
+
+// ---- 3D / tilt helpers ----
+// G.three(cb): lazy-loads vendor/three.min.js (global THREE), cb(THREE)
+G.three = () => window.THREE ? Promise.resolve(window.THREE) : new Promise((res, rej) => {
+  const s = document.createElement('script'); s.src = 'vendor/three.min.js'; s.onload = () => res(window.THREE); s.onerror = rej; document.head.append(s);
+});
+// G.gl(root,{w,h,fov,bg,fog}) -> Promise<{THREE,renderer,scene,camera,canvas,w,h}>. Renderer is disposed on exit (iOS limits WebGL contexts).
+G.gl = async (root, o) => {
+  o = o || {}; const THREE = await G.three();
+  const w = o.w || Math.min(innerWidth - 16, 420), h = o.h || Math.max(260, Math.min(innerHeight - (o.reserve || 170), 620));
+  const renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h);
+  const canvas = renderer.domElement; canvas.style.cssText = `width:${w}px;height:${h}px;border-radius:12px;touch-action:none;background:#000`; root.append(canvas);
+  const scene = new THREE.Scene(); if (o.bg != null) scene.background = new THREE.Color(o.bg);
+  if (o.fog) scene.fog = new THREE.Fog(o.bg != null ? o.bg : 0x000000, o.fog[0], o.fog[1]);
+  const camera = new THREE.PerspectiveCamera(o.fov || 60, w / h, .1, 500);
+  G.onExit(() => { renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) {} canvas.remove(); });
+  canvas.pos = e => { const b = canvas.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return [(t.clientX - b.left) / b.width * 2 - 1, -((t.clientY - b.top) / b.height * 2 - 1)]; };
+  return {THREE, renderer, scene, camera, canvas, w, h};
+};
+// G.tilt(root, dragEl, {range}) -> live state {x,y,mode}. x>0 = phone tilted right, y>0 = top edge tilted away (forward), both -1..1.
+// Appends an "Enable tilt" button (iOS needs a tap to grant motion permission). Falls back to drag-on-dragEl (and arrow keys) when no sensor.
+G.tilt = (root, dragEl, o) => {
+  o = o || {}; const range = o.range || 25, st = {x: 0, y: 0, mode: 'touch', raw: null};
+  let b0 = null, dx = 0, dy = 0, kx = 0, ky = 0, ox = 0, oy = 0, dragging = false;
+  const clamp = v => Math.max(-1, Math.min(1, v));
+  const onOri = e => { if (e.gamma == null || e.beta == null) return; st.mode = 'tilt'; st.raw = [e.gamma, e.beta]; if (b0 == null) b0 = e.beta === 0 ? 0 : Math.min(Math.max(e.beta, 20), 70); // calibrate to comfortable hold angle
+    const a = (screen.orientation && screen.orientation.angle) || window.orientation || 0; let gx = e.gamma, gy = b0 - e.beta; if (a === 90) { gx = -(e.beta - b0); gy = -e.gamma; } else if (a === -90 || a === 270) { gx = (e.beta - b0); gy = e.gamma; }
+    st.tx = clamp(gx / range); st.ty = clamp(gy / range); };
+  const status = G.h('span', {class: 'info'}, 'Drag to steer (or enable tilt)');
+  const enable = async () => {
+    try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') { status.textContent = 'Motion access denied – drag to steer'; return; } } } catch (e) { status.textContent = 'Tilt unavailable – drag to steer'; return; }
+    addEventListener('deviceorientation', onOri); G.onExit(() => removeEventListener('deviceorientation', onOri)); status.textContent = 'Tilt on – hold phone comfortably';
+    btn.textContent = '⟲ Recalibrate'; btn.onclick = () => { b0 = null; };
+  };
+  const btn = G.h('button', {class: 'btn alt', onclick: enable}, '📱 Enable tilt');
+  if (!window.DeviceOrientationEvent) btn.hidden = true;
+  root.append(G.h('div', {class: 'row'}, btn, status));
+  if (window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission) enable(); // Android/desktop: no permission needed
+  if (dragEl) {
+    const R = 60; dragEl.addEventListener('pointerdown', e => { dragging = true; ox = e.clientX; oy = e.clientY; });
+    addEventListener('pointermove', e => { if (dragging) { dx = clamp((e.clientX - ox) / R); dy = clamp(-(e.clientY - oy) / R); } });
+    const up = () => { dragging = false; dx = dy = 0; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    G.onExit(() => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); });
+  }
+  const kd = e => { if (e.key === 'ArrowLeft') kx = -1; if (e.key === 'ArrowRight') kx = 1; if (e.key === 'ArrowUp') ky = 1; if (e.key === 'ArrowDown') ky = -1; };
+  const ku = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') kx = 0; if (e.key === 'ArrowUp' || e.key === 'ArrowDown') ky = 0; };
+  addEventListener('keydown', kd); addEventListener('keyup', ku); G.onExit(() => { removeEventListener('keydown', kd); removeEventListener('keyup', ku); });
+  // call st.update() once per frame, then read st.x / st.y
+  st.tx = st.ty = 0;
+  st.update = () => { st.x = clamp(st.tx + dx + kx); st.y = clamp(st.ty + dy + ky); return st; };
+  return st;
+};
 })();
