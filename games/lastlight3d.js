@@ -1,5 +1,5 @@
 (function () {
-const chapters = [
+const introChapters = [
   {
     name: 'Drowned Market', sky: 0x183744, stone: 0x628c91, accent: 0x73ead8,
     story: 'Mara: The sea took our streets, not our city. Its lighthouse has gone dark. Pip, follow the old tram road and wake the market relay.',
@@ -38,7 +38,7 @@ const chapters = [
   },
   {
     name: 'The Lantern', sky: 0x352439, stone: 0x775975, accent: 0xffb697,
-    story: 'Mara: Those cells carry the city archive, including my mother’s voice. There is only enough charge for one transmission. Get to the lantern; we’ll decide there.',
+    story: 'Mara: Those cells carry the city archive, including my mother''s voice. There is only enough charge for one transmission. Get to the lantern; we''ll decide there.',
     map: [
       '~~~~~~~~~~~~~~~',
       '~~C...#R#...C~~',
@@ -55,6 +55,108 @@ const chapters = [
     ]
   }
 ];
+
+const colorPalettes = [
+  {sky: 0x183744, stone: 0x628c91, accent: 0x73ead8},
+  {sky: 0x18263f, stone: 0x53578b, accent: 0xb2a5ff},
+  {sky: 0x352439, stone: 0x775975, accent: 0xffb697},
+  {sky: 0x1a2f3f, stone: 0x4a6b7d, accent: 0x6dd5e8},
+  {sky: 0x2d1b2e, stone: 0x6b4c7a, accent: 0xd4a5ff},
+  {sky: 0x3a2817, stone: 0x8b6f47, accent: 0xffb366},
+  {sky: 0x1f2f38, stone: 0x5a7a8f, accent: 0x7cddff}
+];
+
+function generateRandomMap(levelIndex, seed) {
+  const rng = (s) => {
+    const x = Math.sin(s) * 10000;
+    return x - Math.floor(x);
+  };
+  const width = 15, height = 12;
+  const map = [];
+  for (let z = 0; z < height; z++) map.push('~'.repeat(width));
+  
+  const baseComplexity = Math.floor(levelIndex / 10);
+  const cellCount = Math.min(5, 2 + Math.floor(levelIndex / 5));
+  const droneCount = Math.min(4, 1 + Math.floor(levelIndex / 8));
+  
+  let attempts = 0;
+  let startPos, relayPos, cellPositions = [], dronePositions = [];
+  
+  while (attempts < 50) {
+    startPos = {x: 2 + Math.floor(rng(seed + attempts) * 11), z: 10};
+    relayPos = {x: 2 + Math.floor(rng(seed + attempts + 100) * 11), z: 1};
+    
+    if (Math.abs(startPos.x - relayPos.x) > 4) {
+      cellPositions = [];
+      dronePositions = [];
+      
+      for (let i = 0; i < cellCount; i++) {
+        const cx = 2 + Math.floor(rng(seed + attempts + 200 + i * 50) * 11);
+        const cz = 3 + Math.floor(rng(seed + attempts + 300 + i * 50) * 8);
+        if (Math.hypot(cx - startPos.x, cz - startPos.z) > 1 && 
+            Math.hypot(cx - relayPos.x, cz - relayPos.z) > 1) {
+          cellPositions.push({x: cx, z: cz});
+        }
+      }
+      
+      for (let i = 0; i < droneCount; i++) {
+        const dx = 3 + Math.floor(rng(seed + attempts + 400 + i * 50) * 9);
+        const dz = 3 + Math.floor(rng(seed + attempts + 500 + i * 50) * 6);
+        dronePositions.push({x: dx, z: dz, horizontal: rng(seed + 600 + i) > 0.5});
+      }
+      
+      if (cellPositions.length === cellCount && dronePositions.length === droneCount) break;
+    }
+    attempts++;
+  }
+  
+  const mapArray = map.map(r => [...r]);
+  mapArray[startPos.z][startPos.x] = 'S';
+  mapArray[relayPos.z][relayPos.x] = 'R';
+  cellPositions.forEach(p => { mapArray[p.z][p.x] = 'C'; });
+  dronePositions.forEach(p => { mapArray[p.z][p.x] = p.horizontal ? 'D' : 'd'; });
+  
+  for (let z = 1; z < height - 1; z++) {
+    for (let x = 1; x < width - 1; x++) {
+      if (mapArray[z][x] !== '~') continue;
+      const r = rng(seed * 1000 + x * 71 + z * 113);
+      const complexity = 0.15 + baseComplexity * 0.05;
+      if (r < complexity && Math.abs(x - startPos.x) > 2 && Math.abs(x - relayPos.x) > 2) {
+        mapArray[z][x] = r < complexity * 0.3 ? '#' : '.';
+      }
+    }
+  }
+  
+  return mapArray.map(r => r.join(''));
+}
+
+function generateChapter(levelIndex) {
+  const seed = levelIndex + 12345;
+  const palette = colorPalettes[levelIndex % colorPalettes.length];
+  const map = generateRandomMap(levelIndex, seed);
+  const storyVariations = [
+    'Mara: Every district strengthens the signal. Keep gathering the power cells and push forward.',
+    'Pip: I am receiving stronger signals now. The relay network is becoming active.',
+    'Archive: Incoming data confirmed. Continue the restoration sequence.',
+    'Mara: The lighthouse grows brighter with each relay. You''re doing well, Pip.',
+    'Relay network: Synchronization in progress. Collect the power cells to continue.',
+    'Archive system: Signal propagation increasing. Push onwards.',
+    'Mara: I can almost see the lighthouse beacon now. Keep going, Pip.',
+    'Pip: The power cells are resonating with the relay network. Progress confirmed.'
+  ];
+  
+  const story = storyVariations[levelIndex % storyVariations.length];
+  const name = `District ${levelIndex + 1}`;
+  
+  return {name, story, map, ...palette};
+}
+
+function getChapter(index) {
+  if (index < introChapters.length) return introChapters[index];
+  return generateChapter(index);
+}
+
+const chapters = introChapters;
 const endings = [
   ['Guide the ferry', 'A white beam cuts the fog. The ferry answers three times, then comes safely home. The archive goes quiet. On the dock, Mara begins to tell the stories herself.'],
   ['Broadcast the archive', 'The ferry drops anchor until dawn. Across the bay, radios fill with market songs and familiar voices. Mara hears her mother laugh, and this time the whole city hears it too.']
@@ -91,6 +193,8 @@ G.tr({
   'Choose the final transmission.': 'Válaszd ki az utolsó adást.',
   'Transmission sent.': 'Az adás elküldve.',
   'Mara: Light the channel now, or send our archive to every radio on the coast. I trust you, Pip.': 'Mara: Világítsd meg most a hajóutat, vagy küldd el az archívumot a part összes rádiójára. Bízom benned, Pip.',
+  'Continue to infinite districts': 'Folytatás az végtelen körzetekben',
+  'Infinite': 'Végtelen',
   'Play again': 'Új játék'
 });
 
@@ -570,14 +674,15 @@ G.register({
     }
     function load(i) {
       index = i;
-      const chapter = chapters[i];
+      const chapter = getChapter(i);
       if (art) art.dispose();
       state = mission(chapter);
       art = district(T, chapter, i, state, scene);
       applyQuality();
       follow.set(state.player.x, 0, state.player.z);
       game.style.setProperty('--signal', '#' + chapter.accent.toString(16));
-      log.textContent = t('CHAPTER {0} / {1}', i + 1, chapters.length);
+      const displayIndex = i < introChapters.length ? `${i + 1} / ${introChapters.length}` : `${i + 1} ∞`;
+      log.textContent = t('CHAPTER {0} / {1}', i + 1, 'Infinite');
       count.textContent = t('Cells {0}/{1}', 0, state.cells.length);
       objectiveText();
       dirty = true;
@@ -589,16 +694,18 @@ G.register({
     }
     function connect() {
       if (!playing || !canLink(state)) return;
-      if (index + 1 < chapters.length) load(index + 1);
-      else {
+      if (index < introChapters.length - 1) load(index + 1);
+      else if (index === introChapters.length - 1) {
         objectiveText('Choose the final transmission.');
         panel('One transmission left', 'Mara: Light the channel now, or send our archive to every radio on the coast. I trust you, Pip.',
           endings.map(([label, ending], choice) => [label, () => {
             state.transmission = choice;
             dirty = true;
             objectiveText('Transmission sent.');
-            panel(label, ending, [['Play again', () => load(0)]]);
+            panel(label, ending, [['Continue to infinite districts', () => load(introChapters.length)]]);
           }]));
+      } else {
+        load(index + 1);
       }
     }
     const keydown = e => {
