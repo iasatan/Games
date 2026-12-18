@@ -15,14 +15,14 @@ G.tr({
   'You wait.':'Vársz.','No potions.':'Nincs több italod.','Already at full health.':'Az életerőd már tele van.','You drink a potion.':'Megittál egy gyógyitalt.',
   '🧪 Drink':'🧪 Ivás','⏳ Wait':'⏳ Várás'
 });
-G.register({id:'roguelike',name:'Dungeon Crawl',icon:'🗡️',mp:false,desc:'10 floors, permadeath',start(root){
+G.register({id:'roguelike',name:'Dungeon Crawl',icon:'🗡️',mp:false,desc:'Dungeon adventure - defeat monsters',start(root,savedState){
   const MW=40,MH=30,MAXD=10,VW=13,T=Math.floor(Math.min(360,innerWidth-24)/VW),VH=Math.max(9,Math.min(13,Math.floor((innerHeight-330)/T)));
   const say=G.status(root),log=G.h('div',{class:'info',style:'min-height:2.6em;max-width:'+(VW*T)+'px'}),[cv,x]=G.canvas(root,VW*T,VH*T);
   root.insertBefore(log,cv);
   const MON=[['Rat','🐀',3,2,3,1],['Bat','🦇',4,2,4,1],['Snake','🐍',7,3,6,2],['Goblin','👺',9,4,9,3],['Skeleton','💀',12,5,12,4],['Orc','👹',18,6,16,5],['Ghost','👻',16,7,20,6],['Gorilla','🦍',28,8,28,7],['Demon','😈',34,10,40,8],['Dragon','🐉',70,13,150,10]];
   const WEAP=[['Dagger',1],['Short sword',2],['Mace',3],['Sword',4],['Axe',5],['War hammer',6],['Greatsword',8],['Blade of Dawn',10]];
   const ARM=[['Leather',1],['Studded',2],['Chain mail',3],['Scale mail',4],['Plate',5],['Mithril',7]];
-  let map,seen,vis,rooms,mons,items,pl,depth,turn,score,over,floats=[],stairs,flash=0,dist;
+  let gameState=savedState||{depth:1,score:0,over:false};let map,seen,vis,rooms,mons,items,pl=gameState.pl,depth=gameState.depth,turn=0,score=gameState.score,over=gameState.over,floats=[],stairs,flash=0,dist;
   const inb=(a,b)=>a>=0&&b>=0&&a<MW&&b<MH,floor=(a,b)=>inb(a,b)&&map[b][a]===0;
   const msg=t=>log.textContent=t;
   const gen=d=>{
@@ -113,6 +113,7 @@ G.register({id:'roguelike',name:'Dungeon Crawl',icon:'🗡️',mp:false,desc:'10
   const camX=()=>Math.max(0,Math.min(MW-VW,pl.x-(VW>>1))),camY=()=>Math.max(0,Math.min(MH-VH,pl.y-(VH>>1)));
   start();
   if(window.__DBG)__DBG.rogue={gen,bfs:(m,sx,sy)=>{map=m;return bfs(sx,sy)},get:()=>({map,stairs,pl,rooms,mons,items,depth,over}),act,newFloor,MW,MH};
+  G.autoSave('roguelike',()=>({pl,depth,score,over}));
   G.loop(dt=>{
     flash-=dt;floats.forEach(f=>f.l-=dt);floats=floats.filter(f=>f.l>0);
     const cx=camX(),cy=camY();

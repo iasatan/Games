@@ -1,5 +1,5 @@
 G.tr({'Loading…':'Betöltés…','3D not available':'A 3D nem elérhető','🌀 HOLD IN AIR TO FLIP':'🌀 TARTSD A FORGÁSHOZ','Wipeout!':'Kidőltél!','Score {0} • {1} m • best {2}':'Pont: {0} • {1} m • rekord: {2}','Ski again':'Újra síelek','Bad landing!':'Rossz landolás!','{0}FLIP +{1}':'{0}FORGÁS +{1}','Air +{0}':'Levegő +{0}','Gate +{0}':'Kapu +{0}','Missed gate':'Kihagyott kapu','Alpine Ski':'Alpesi síelés','Carve, tuck, jump & pass the gates':'Kanyarodj, guggolj, ugorj és hajts át a kapukon'});
-G.register({id:'ski',name:'Alpine Ski',icon:'🎿',mp:false,d3:true,desc:'Carve, tuck, jump & pass the gates',start(root){
+G.register({id:'ski',name:'Alpine Ski',icon:'🎿',mp:false,d3:true,desc:'3D skiing - carve down the mountain',start(root){
   const say=G.status(root);say(G.t('Loading…'));
   let dead=false;G.onExit(()=>dead=true);
   G.gl(root,{bg:0xdbe9f7,fog:[60,190],fov:62,reserve:300}).then(ctx=>{if(!dead)init(ctx)}).catch(()=>say(G.t('3D not available')));

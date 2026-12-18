@@ -1,7 +1,7 @@
 G.tr({'Temple Dash 3D':'Templomfutás 3D','Tilt or swipe to dash, jump & slide':'Döntéssel vagy swipe-pal fuss, ugorj és csússz','Loading…':'Betöltés…','3D not available':'A 3D nem elérhető',
 'Crashed!':'Nekimentél!','Score {0} • best {1}':'Pont: {0} • rekord: {1}','Run again':'Újra','🏃 {0} m   🪙 {1}   ★ {2}':'🏃 {0} m   🪙 {1}   ★ {2}',
 'Tilt/swipe ◀ ▶ lanes • swipe ▲ jump ▼ slide':'Döntés/húzás ◀ ▶ sáv • ▲ ugrás • ▼ csúszás'});
-G.register({id:'runner3d',name:'Temple Dash 3D',icon:'🏃',mp:false,d3:true,desc:'Tilt or swipe to dash, jump & slide',start(root){
+G.register({id:'runner3d',name:'Temple Dash 3D',icon:'🏃',mp:false,d3:true,desc:'3D endless runner - dodge obstacles',start(root){
   const say=G.status(root);say(G.t('Loading…'));
   let dead=false;G.onExit(()=>dead=true);
   G.gl(root,{bg:0xbfe3f5,fog:[30,100],fov:62,reserve:240}).then(ctx=>{if(!dead)init(ctx)}).catch(()=>say(G.t('3D not available')));

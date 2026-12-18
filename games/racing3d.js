@@ -4,7 +4,7 @@ G.tr({'Turbo Racing':'Turbó verseny','Tilt to steer, 3 laps vs 3 CPUs':'Döntsd
 'Race again':'Újra','Change track':'Pályaváltás','Pick a track':'Válassz pályát','3 laps vs 3 CPU racers':'3 kör 3 gépi versenyző ellen',
 '🛑 Brake':'🛑 Fék','⛽ Gas':'⛽ Gáz','Auto-gas: ON':'Auto-gáz: BE','Auto-gas: OFF':'Auto-gáz: KI','GO!':'RAJT!','Get ready…':'Készülj…',
 'P{0}/4 · Lap {1}/{2} · {3} km/h · {4}s':'{0}./4 · {1}/{2}. kör · {3} km/h · {4} mp'});
-G.register({id:'racing3d',name:'Turbo Racing',icon:'🏎️',mp:true,d3:true,desc:'Tilt to steer, 3 laps vs 3 CPUs',start(root){
+G.register({id:'racing3d',name:'Turbo Racing',icon:'🏎️',mp:true,d3:true,desc:'3D car racing - beat the clock',start(root){
 const TRACKS=[
   {n:'Sunny Loop',R:105,a:.14,b:0,c:0,ph:0,sky:0x9fd8ff,grass:0x6bbf59,road:0x4b5563,tree:0x2f8f4e},
   {n:'Twisty Hills',R:110,a:.1,b:.13,c:0,ph:.6,sky:0xffc79a,grass:0x8fb04f,road:0x57534e,tree:0xb45f2a},

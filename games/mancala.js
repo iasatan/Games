@@ -1,5 +1,5 @@
 G.tr({'Mancala':'Mancala','Kalah: sow seeds, capture':'Kalah: vess magokat, ejts foglyul','CPU ↑ (top)':'Gép ↑ (felül)','You ↓ (bottom) • tap a pit':'Te ↓ (alul) • koppints egy mélyedésre','CPU captures {0}!':'A gép elfog {0} magot!','Captured {0}!':'Elfogtál {0} magot!','You win {0}–{1}! 🎉':'Nyertél {0}–{1}! 🎉','CPU wins {0}–{1}':'A gép nyert {0}–{1}','Draw {0}–{1}':'Döntetlen {0}–{1}','CPU goes again':'A gép még egyszer lép','Extra turn! Go again':'Extra kör! Lépj még egyszer','Your turn':'Te jössz','CPU thinking…':'A gép gondolkodik…'});
-G.register({id:'mancala',name:'Mancala',icon:'🥜',mp:true,desc:'Kalah: sow seeds, capture',start(root){
+G.register({id:'mancala',name:'Mancala',icon:'🥜',mp:true,desc:'Capture stones - African strategy game',start(root){
   const say=G.status(root);
   // board: 0-5 your pits (left→right), 6 your store, 7-12 CPU pits (CPU sows 7→12), 13 CPU store
   let b,turn,busy,over;

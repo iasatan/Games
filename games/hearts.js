@@ -1,6 +1,6 @@
 G.tr({'Hearts':'Kőr','4 players • pass 3 left (skipped every 4th hand) • Q♠=13 • shoot the moon • first to 100 ends':'4 játékos • 3 lap balra (minden 4. leosztásban nincs) • ♠D=13 • „holdra lövés” • 100 pontnál vége','You':'Te','Total {0}':'Össz. {0}','Hand {0}':'Kéz {0}','💔 Hearts broken':'💔 Kőr kijátszva','Hearts not yet broken':'Kőr még nincs kijátszva','Pass 3 cards ▶':'3 lap átadása ▶','Select {0} more':'Még {0} lap kell','Pick 3 cards to pass to Ava (left)':'Válassz 3 lapot Ava (bal) számára','You received {0}':'Kaptál: {0}','Hold hand — no passing':'Megtartós kéz — nincs átadás','Your lead':'Te indítasz','Your turn':'Te jössz','{0} is thinking…':'{0} gondolkodik…','{0} takes the trick':'{0} viszi az ütést','{0} takes the trick (+{1})':'{0} viszi az ütést (+{1})','You shot the moon! Everyone else +26':'Holdra lőttél! Mindenki más +26','{0} shot the moon! Everyone else +26':'{0} holdra lőtt! Mindenki más +26','Hand points: {0}':'Pontok a körben: {0}','You win! 🎉':'Nyertél! 🎉','{0} wins':'{0} nyer','Hand over':'Vége a leosztásnak','{0}\nTotals — {1}':'{0}\nÖsszesen — {1}','New game':'Új játék','Next hand':'Következő kéz'});
 G.register({id: 'hearts', name: 'Hearts', icon: '♥️', mp: true,
-  desc: '4 players • pass 3 left (skipped every 4th hand) • Q♠=13 • shoot the moon • first to 100 ends', start(root) {
+  desc: 'Card game - avoid taking hearts', start(root) {
   const h = G.h, say = G.status(root);
   const SU = '♣♦♠♥', RK = [, , '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
   const NM = [G.t('You'), 'Ava', 'Ben', 'Cy'];

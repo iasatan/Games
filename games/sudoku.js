@@ -1,6 +1,6 @@
 G.tr({'Classic number puzzle':'Klasszikus számrejtvény','Solved! 🎉':'Megoldva! 🎉','Some numbers are wrong (red)':'Néhány szám hibás (piros)','Pick a cell, then a number':'Válassz egy cellát, majd egy számot','Hint':'Súgó'});
-G.register({id:'sudoku',name:'Sudoku',icon:'🔟',mp:false,desc:'Classic number puzzle',start(root){
-  const say=G.status(root);let sol,puz,cur,sel=-1,notes=false;
+G.register({id:'sudoku',name:'Sudoku',icon:'🔟',mp:false,desc:'Classic number puzzle',start(root,savedState){
+  const say=G.status(root);let gameState=savedState||{sol:Array(81).fill(0),puz:Array(81).fill(0),cur:Array(81).fill(0),sel:-1};let sol=gameState.sol,puz=gameState.puz,cur=gameState.cur,sel=gameState.sel,notes=false;
   const ok=(g,i,v)=>{const r=(i/9)|0,c=i%9;for(let k=0;k<9;k++){if(g[r*9+k]===v||g[k*9+c]===v)return false}const br=r-r%3,bc=c-c%3;for(let y=0;y<3;y++)for(let x=0;x<3;x++)if(g[(br+y)*9+bc+x]===v)return false;return true};
   const fill=g=>{const i=g.indexOf(0);if(i<0)return true;for(const v of G.shuffle([1,2,3,4,5,6,7,8,9]))if(ok(g,i,v)){g[i]=v;if(fill(g))return true;g[i]=0}return false};
   function gen(){sol=Array(81).fill(0);fill(sol);puz=sol.slice();G.shuffle([...Array(81).keys()]).slice(0,45).forEach(i=>puz[i]=0);cur=puz.slice()}
@@ -15,4 +15,5 @@ G.register({id:'sudoku',name:'Sudoku',icon:'🔟',mp:false,desc:'Classic number 
   pad.append(G.h('button',{class:'btn alt',onclick:()=>{if(sel>=0&&!puz[sel]){cur[sel]=0;paint()}}},'⌫'),
     G.h('button',{class:'btn',onclick:()=>{if(sel>=0&&!puz[sel]){cur[sel]=sol[sel];paint()}}},G.t('Hint')));
   root.append(pad);paint();
+G.autoSave('sudoku',()=>({sol:gameState.sol,puz:gameState.puz,cur:gameState.cur,sel:gameState.sel}));
 }});

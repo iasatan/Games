@@ -90,6 +90,48 @@ G.canvas = (root, w, h) => {
 // Standard two-player-vs-CPU board game shell: handles turn state and restart
 G.beep = (f, d) => { try { const a = G._a || (G._a = new (window.AudioContext || window.webkitAudioContext)()); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.value = .08; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + (d || .15)); } catch (e) {} };
 
+// ---- IndexedDB persistence ----
+G._dbReady = null;
+G._getDB = () => {
+  if (G._dbReady) return G._dbReady;
+  G._dbReady = new Promise((resolve, reject) => {
+    const req = indexedDB.open('AirplaneArcade', 1);
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => resolve(req.result);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('gameStates')) {
+        db.createObjectStore('gameStates', {keyPath: 'gameId'});
+      }
+    };
+  });
+  return G._dbReady;
+};
+G.saveGameState = async (gameId, state) => {
+  try {
+    const db = await G._getDB();
+    const tx = db.transaction('gameStates', 'readwrite');
+    const store = tx.objectStore('gameStates');
+    return new Promise((resolve, reject) => {
+      const req = store.put({gameId, state, timestamp: Date.now()});
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => resolve();
+    });
+  } catch (e) { console.warn('Failed to save game state:', e); }
+};
+G.loadGameState = async (gameId) => {
+  try {
+    const db = await G._getDB();
+    const tx = db.transaction('gameStates', 'readonly');
+    const store = tx.objectStore('gameStates');
+    return new Promise((resolve, reject) => {
+      const req = store.get(gameId);
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => resolve(req.result ? req.result.state : null);
+    });
+  } catch (e) { console.warn('Failed to load game state:', e); return null; }
+};
+
 // ---- 3D / tilt helpers ----
 // G.three(cb): lazy-loads vendor/three.min.js (global THREE), cb(THREE)
 G.three = () => window.THREE ? Promise.resolve(window.THREE) : new Promise((res, rej) => {

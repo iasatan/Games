@@ -1,8 +1,8 @@
 G.tr({'Tap rotate, drag to move':'Koppintás: forgatás, húzás: mozgatás','Game over — {0} (best {1})':'Vége — {0} (rekord: {1})','Score {0}  Lines {1}':'Pont: {0}  Sorok: {1}'});
-G.register({id:'tetris',name:'Tetris',icon:'🧱',mp:false,desc:'Tap rotate, drag to move',start(root){
+G.register({id:'tetris',name:'Tetris',icon:'🧱',mp:false,desc:'Stack falling blocks efficiently',start(root,savedState){
   const C=10,R=20,S=Math.max(12,Math.floor(Math.min((innerWidth-24)/C,(innerHeight-230)/R,30))),say=G.status(root),[cv,x]=G.canvas(root,C*S,R*S);
   const SH=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]],CL=['#22d3ee','#facc15','#a78bfa','#3b82f6','#fb923c','#4ade80','#f87171'];
-  let g=Array.from({length:R},()=>Array(C).fill(0)),p,score=0,lines=0,over=false,t=0;
+  let gameState=savedState||{g:Array.from({length:20},()=>Array(10).fill(0)),score:0,lines:0,over:false,t:0};let g=gameState.g,score=gameState.score,lines=gameState.lines,over=gameState.over,t=gameState.t;let p;
   const rot=m=>m[0].map((_,i)=>m.map(r=>r[i]).reverse());
   const hit=(m,px,py)=>m.some((r,y)=>r.some((v,xx)=>v&&(px+xx<0||px+xx>=C||py+y>=R||(py+y>=0&&g[py+y][px+xx]))));
   const spawn=()=>{const i=G.rand(7);p={m:SH[i],c:i+1,x:3,y:0};if(hit(p.m,p.x,p.y)){over=true;say(G.t('Game over — {0} (best {1})',score,G.best('tetris',score)))}};
@@ -22,6 +22,7 @@ G.register({id:'tetris',name:'Tetris',icon:'🧱',mp:false,desc:'Tap rotate, dra
   G.keys(k=>{if(k==='ArrowLeft')move(-1);else if(k==='ArrowRight')move(1);else if(k==='ArrowUp')rotate();else if(k==='ArrowDown'){drop();paint()}});
   const bt=(t,f)=>G.h('button',{class:'btn alt',style:'width:64px;font-size:1.3rem',onpointerdown:e=>{e.preventDefault();f()}},t);
   root.append(G.h('div',{class:'row'},bt('◀',()=>move(-1)),bt('⟳',rotate),bt('▼',()=>{drop();paint()}),bt('▶',()=>move(1)),bt('⤓',()=>{while(drop());paint()})));
+  G.autoSave('tetris',()=>({g:gameState.g,score:gameState.score,lines:gameState.lines,over:gameState.over,t:gameState.t}));
   spawn();paint();
   G.loop(dt=>{if(over)return;t+=dt;if(t>Math.max(.1,.7-lines*.02)){t=0;drop();paint()}});
 }});

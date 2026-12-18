@@ -107,7 +107,7 @@ G.tr({
   'The red lever slams forward. The cabin shrieks. The aurora flares white and the nose drops through the cloud sea. You have time for one clear thought: the label on the lever said EMERGENCY JETTISON, and you should have read it. Then everything is light.':'A piros kar előrecsapódik. A kabin sikoltozik. A sarki fény fehéren fellobban, az orr pedig leszakad a felhőtengerbe. Egyetlen tiszta gondolatra marad időd: a karon az állt, VÉSZLEDOBÁS, és el kellett volna olvasnod. Aztán minden fény.',
   'You take the plane down through the clouds without a voice to guide you. The altimeter spins. The fog never ends. By the time your wheels touch anything it is the sea, and the sea does not care how much you wanted to arrive. If only you had called the tower first.':'Vezető hang nélkül süllyeszted a gépet a felhőkön át. A magasságmérő pörög. A köd sosem ér véget. Mire a kerekeid hozzáérnek valamihez, az már a tenger, és a tengert nem érdekli, mennyire akartál megérkezni. Bárcsak előbb felhívtad volna a tornyot.'
 });
-G.register({id:'textadv',name:'Flight MX-1313',icon:'📜',mp:false,desc:'Branching airplane mystery',start(root){
+G.register({id:'textadv',name:'Flight MX-1313',icon:'📜',mp:false,desc:'Text-based dungeon adventure',start(root){
   const KEY='textadv:save',EKEY='textadv:end';
   // choice: [label, target, {if:{has,not,f,nf}, give, take, set, msg}]
   const c=(l,to,o)=>[l,to,o||{}];

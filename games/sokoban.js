@@ -1,5 +1,5 @@
 G.tr({'Push boxes onto goals':'Told a dobozokat a célmezőkre','↶ Undo':'↶ Vissza','⟲ Restart':'⟲ Újra','☰ Levels':'☰ Szintek','Level {0} of {1}':'{0}. szint / {1}','Moves: {0}':'Lépések: {0}','Solved in {0} moves! 🎉':'Megoldva {0} lépésben! 🎉','Level cleared! 🎉':'Szint teljesítve! 🎉','{0} moves (best {1})':'{0} lépés (rekord: {1})','Next level':'Következő szint','Levels':'Szintek','{0} of {1} solved':'{0} / {1} megoldva','Close':'Bezárás'});
-G.register({id:'sokoban',name:'Sokoban',icon:'📦',mp:false,desc:'Push boxes onto goals',start(root){
+G.register({id:'sokoban',name:'Sokoban',icon:'📦',mp:false,desc:'Push boxes to their destinations',start(root){
   const LV=[
 '######|#@ $.#|######',
 '#####|#   #|# $ #|# .@#|#####',

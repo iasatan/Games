@@ -1,5 +1,5 @@
 G.tr({'Checkers':'Dáma','American draughts vs computer':'Amerikai dáma a gép ellen','New game':'Új játék','No moves — CPU wins':'Nincs lépésed — a gép nyert','You win! 🎉':'Nyertél! 🎉','Draw':'Döntetlen','Your move — you must jump':'Te jössz — ütened kell','Your move (red)':'Te jössz (piros)','CPU thinking…':'A gép gondolkodik…'});
-G.register({id:'checkers',name:'Checkers',icon:'🔴',mp:true,desc:'American draughts vs computer',start(root){
+G.register({id:'checkers',name:'Checkers',icon:'🔴',mp:true,desc:'Jump opponent pieces to victory',start(root){
 //ENGINE-START
 const jumps=(B,s,king,side,path,caps,out)=>{const r=s>>3,c=s&7;let found=false;
   const drs=king?[-1,1]:[side===1?-1:1];

@@ -1,5 +1,5 @@
 G.tr({'Loading…':'Betöltés…','3D not available':'A 3D nem elérhető','Score {0} • {1} rings • best {2}':'Pont: {0} • {1} gyűrű • rekord: {2}','Fly again':'Újra repülök','Crashed into an island!':'Szigetnek ütköztél!','Out of time!':'Lejárt az idő!','Splash! 🌊':'Placcs! 🌊','Paper Plane':'Papírrepülő','Tilt to glide through rings':'Döntéssel repülj át a gyűrűkön'});
-G.register({id:'plane',name:'Paper Plane',icon:'✈️',mp:false,d3:true,desc:'Tilt to glide through rings',start(root){
+G.register({id:'plane',name:'Paper Plane',icon:'✈️',mp:false,d3:true,desc:'3D paper plane - fly through rings',start(root){
   const say=G.status(root);say(G.t('Loading…'));
   let dead=false;G.onExit(()=>dead=true);
   G.gl(root,{bg:0xa6dcff,fog:[60,260],fov:65,reserve:230}).then(ctx=>{if(!dead)init(ctx)}).catch(()=>say(G.t('3D not available')));

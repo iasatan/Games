@@ -11,7 +11,7 @@ G.tr({
   'You fell on wave {0}. Score {1} (best {2})':'A(z) {0}. hullámban elbuktál. Pontszám: {1} (rekord: {2})',
   'Play again':'Újra','Not enough gold!':'Nincs elég arany!','Wave {0} cleared! +{1}💰':'{0}. hullám teljesítve! +{1}💰'
 });
-G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'20 waves, 4 towers',start(root){
+G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'Build towers to defend your base',start(root,savedState){
   const COLS=9,ROWS=10,W=Math.min(360,innerWidth-24),C=Math.floor(W/COLS),CW=C*COLS,CH=C*ROWS,TAU=Math.PI*2;
   const say=G.status(root),[cv,x]=G.canvas(root,CW,CH);
   const WP=[[0,1],[7,1],[7,3],[1,3],[1,5],[7,5],[7,7],[1,7],[1,9],[8,9]];
@@ -27,7 +27,7 @@ G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'20 wav
     frost:{n:'Frost',e:'❄️',cost:80,dmg:3,rng:2.3,rate:.7,slow:.5,col:'#7dd3fc'},
     laser:{n:'Laser',e:'⚡',cost:170,dmg:28,rng:3,rate:0,beam:1,col:'#f472b6'}};
   const EN={grunt:{e:'👾',hp:24,sp:48,g:4,col:'#4ade80'},fast:{e:'🐇',hp:15,sp:92,g:5,col:'#fbbf24'},tank:{e:'🛡️',hp:130,sp:30,g:13,col:'#94a3b8'},boss:{e:'👹',hp:900,sp:26,g:120,col:'#f87171'}};
-  let towers,enemies,shots,fx,queue,spawnT,wave,gold,lives,score,spd,sel,pick,running,over,blink=0;
+  let gameState=savedState||{towers:[],wave:0,gold:160,lives:20,score:0,spd:1};let towers=gameState.towers,enemies=[],shots=[],fx=[],queue=[],spawnT=0,wave=gameState.wave,gold=gameState.gold,lives=gameState.lives,score=gameState.score,spd=gameState.spd,sel=null,pick='arrow',running=false,over=false,blink=0;
   const waveList=w=>{const q=[],hpm=1+.32*(w-1)+.045*(w-1)*(w-1);
     const add=(t,n,gap)=>{for(let i=0;i<n;i++)q.push({t,gap,m:hpm})};
     add('grunt',5+w,Math.max(.45,1-w*.03));
@@ -89,6 +89,7 @@ G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'20 wav
       if(wave>=20){end(true);return}
       const bonus=15+wave*2;gold+=bonus;score+=wave*25;G.beep(880,.15);hud();refresh();info.textContent=G.t('Wave {0} cleared! +{1}💰',wave,bonus)}};
   G.keys((k)=>{if(k===' '||k==='Enter')nextWave();else if(k==='f')document.activeElement.blur(),bSpd.click()});
+  G.autoSave('towerdef',()=>({towers,wave,gold,lives,score,spd}));
   G.loop(dt=>{blink+=dt;
     if(!over)for(let i=0,n=spd,h=dt;i<n;i++)sim(h);
     x.fillStyle='#14532d';x.fillRect(0,0,CW,CH);

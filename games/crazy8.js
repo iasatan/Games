@@ -1,6 +1,6 @@
 G.tr({'Crazy Eights':'Bolond nyolcas','Match suit or rank • 8s are wild • draw until you can play • 2 CPUs':'Szín vagy érték egyezzen • a nyolcasok jokerek • húzz, amíg tudsz rakni • 2 gép','You':'Te','{0} card':'{0} lap','{0} cards':'{0} lap','Stock {0} • Current suit {1}':'Pakli {0} • Aktuális szín {1}','Choose a suit':'Válassz színt','{0} played {1}':'{0} lerakta: {1}',' → suit {0}':' → szín: {0}',' • LAST CARD!':' • UTOLSÓ LAP!','Draw card':'Húzás','Your turn — tap a lit card':'Te jössz — koppints egy kiemelt lapra','No playable card — draw':'Nincs rakható lap — húzz','Nothing to play or draw — pass':'Nincs mit rakni vagy húzni — passz','Pass':'Passz','{0} is thinking…':'{0} gondolkodik…','{0} passes':'{0} passzol','{0} draws a card':'{0} húz egy lapot','🎉 You win!':'🎉 Nyertél!','{0} wins':'{0} nyer','You win! 🎉':'Nyertél! 🎉','Game blocked — fewest points wins':'A játék elakadt — a legkevesebb pontú nyer','Went out first':'Elsőként lerakta az összes lapját','Play again':'Új játék'});
 G.register({id: 'crazy8', name: 'Crazy Eights', icon: '8️⃣', mp: true,
-  desc: 'Match suit or rank • 8s are wild • draw until you can play • 2 CPUs', start(root) {
+  desc: 'Wild card matching - like Uno', start(root) {
   const h = G.h, say = G.status(root);
   const SU = '♠♥♦♣', RK = [, 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   const NM = [G.t('You'), 'Ava', 'Ben'];

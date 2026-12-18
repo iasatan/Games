@@ -1,5 +1,5 @@
 G.tr({'FreeCell':'FreeCell','4 free cells, almost always winnable':'4 szabad hely, szinte mindig megnyerhető','Auto':'Auto','You won in {0} moves 🎉 (best {1})':'Nyertél {0} lépésben 🎉 (legjobb: {1})','You won! 🎉':'Nyertél! 🎉','{0} moves':'{0} lépés','New game':'Új játék','Illegal move':'Érvénytelen lépés','New':'Új','Undo':'Vissza','Moves: {0}  •  Free cells: {1}':'Lépések: {0}  •  Szabad hely: {1}','Moves: {0}  •  Free cells: {1}  •  pick destination':'Lépések: {0}  •  Szabad hely: {1}  •  válaszd a célt'});
-G.register({id:'freecell',name:'FreeCell',icon:'🃏',mp:false,desc:'4 free cells, almost always winnable',start(root){
+G.register({id:'freecell',name:'FreeCell',icon:'🃏',mp:false,desc:'Strategic solitaire card game',start(root){
   const say=G.status(root);
   const BW=Math.min(innerWidth-24,520),GAP=3,W=Math.floor((BW-7*GAP)/8),H=Math.round(W*1.4),OFF=Math.round(H*.33);
   let st,hist=[],moves=0,sel=null,won=false,lastTap=null,busy=false;

@@ -1,5 +1,5 @@
 G.tr({'Reversi':'Reversi',"Flip the opponent's discs":'Fordítsd át az ellenfél korongjait','You win {0}–{1} 🎉':'Nyertél {0}–{1} 🎉','CPU wins {0}–{1}':'A gép nyert {0}–{1}','Draw':'Döntetlen','No moves — CPU plays':'Nincs lépésed — a gép lép','CPU passes':'A gép kihagy','Your turn  ●{0}  ○{1}':'Te jössz  ●{0}  ○{1}','CPU thinking…':'A gép gondolkodik…','Level: {0}':'Szint: {0}','easy':'könnyű','normal':'normál','hard':'nehéz'});
-G.register({id:'rev',name:'Reversi',icon:'⚫',mp:true,desc:'Flip the opponent\'s discs',start(root){
+G.register({id:'rev',name:'Reversi',icon:'⚫',mp:true,desc:'Flip discs and control the board',start(root){
   const N=8,say=G.status(root);let b=Array.from({length:N},()=>Array(N).fill(0));b[3][3]=b[4][4]=2;b[3][4]=b[4][3]=1;
   const D=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];let busy=false,over=false,lvl='normal';
   const flips=(b,r,c,p)=>{if(b[r][c])return[];const out=[];for(const [dr,dc] of D){const t=[];let y=r+dr,x=c+dc;while(y>=0&&y<N&&x>=0&&x<N&&b[y][x]===3-p){t.push([y,x]);y+=dr;x+=dc}if(t.length&&y>=0&&y<N&&x>=0&&x<N&&b[y][x]===p)out.push(...t)}return out};

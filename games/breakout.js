@@ -1,13 +1,14 @@
 G.tr({'Breakout':'Téglatörő','Drag the paddle':'Húzd az ütőt','Drag to move, tap to launch':'Húzással mozgass, koppintással indíts','Cleared! Score {0} 🎉':'Kész! Pont: {0} 🎉','Game over — {0} (best {1})':'Vége — {0} (rekord: {1})','Score {0}  Lives {1}':'Pont: {0}  Élet: {1}'});
-G.register({id:'break',name:'Breakout',icon:'🧩',mp:false,desc:'Drag the paddle',start(root){
+G.register({id:'break',name:'Breakout',icon:'🧩',mp:false,desc:'Destroy bricks with a bouncing ball',start(root,savedState){
   const W=Math.min(340,innerWidth-24),H=Math.min(460,innerHeight-190),say=G.status(root),[cv,x]=G.canvas(root,W,H);
-  const BC=8,BR=5,BW=W/BC,BH=18,PW=64;let px=W/2,b,bricks,lives=3,score=0,over=false,launched=false;
+  const BC=8,BR=5,BW=W/BC,BH=18,PW=64;let gameState=savedState||{px:W/2,b:{x:0,y:0,vx:0,vy:0},bricks:[],lives:3,score:0,over:false,launched:false};let px=gameState.px,b=gameState.b,bricks=gameState.bricks,lives=gameState.lives,score=gameState.score,over=gameState.over,launched=gameState.launched;
   const reset=()=>{b={x:px,y:H-30,vx:0,vy:0};launched=false};
   bricks=[];for(let r=0;r<BR;r++)for(let c=0;c<BC;c++)bricks.push({x:c*BW,y:40+r*BH,r});reset();
   const mv=e=>{e.preventDefault();px=Math.max(PW/2,Math.min(W-PW/2,cv.pos(e)[0]))};
   cv.addEventListener('pointermove',mv);cv.addEventListener('touchmove',mv,{passive:false});cv.addEventListener('touchstart',mv,{passive:false});
   cv.addEventListener('pointerdown',()=>{if(!launched&&!over){launched=true;b.vx=120;b.vy=-280}});
   say(G.t('Drag to move, tap to launch'));const CL=['#ef4444','#f97316','#facc15','#4ade80','#38bdf8'];
+  G.autoSave('break',()=>({px:gameState.px,b:gameState.b,bricks:gameState.bricks,lives:gameState.lives,score:gameState.score,over:gameState.over,launched:gameState.launched}));
   G.loop(dt=>{
     if(!over){if(!launched){b.x=px;b.y=H-30}else{b.x+=b.vx*dt;b.y+=b.vy*dt;
       if(b.x<5||b.x>W-5){b.vx*=-1;b.x=Math.max(5,Math.min(W-5,b.x))}if(b.y<5){b.vy=Math.abs(b.vy)}

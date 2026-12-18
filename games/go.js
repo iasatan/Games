@@ -1,5 +1,5 @@
 G.tr({'Go 9×9':'Go 9×9','Surround and capture':'Vedd körbe és fogd el','Pass':'Passz','⚫ You captured {0}   •   ⚪ CPU captured {1}':'⚫ Elfogtál {0}   •   ⚪ Gép {1}','You win by {0} 🎉':'Nyertél {0} ponttal 🎉','CPU wins by {0}':'A gép nyert {0} ponttal','Black {0} – White {1} (komi 6.5). {2}':'Fekete {0} – Fehér {1} (komi 6,5). {2}','Game over':'Vége a játéknak','Black {0}  •  White {1}\n{2}':'Fekete {0}  •  Fehér {1}\n{2}','Close':'Bezár','You passed':'Passzoltál','CPU passed — your move (or pass to end)':'A gép passzolt — te jössz (vagy passzolj a befejezéshez)','Occupied':'Foglalt','Ko — play elsewhere first':'Ko — előbb máshová lépj','Illegal (suicide)':'Érvénytelen (öngyilkos lépés)','CPU thinking…':'A gép gondolkodik…','Your turn':'Te jössz','Your turn (black)':'Te jössz (fekete)','You are Black ⚫ — tap an intersection':'Te vagy a fekete ⚫ — koppints egy metszéspontra'});
-G.register({id:'go',name:'Go 9×9',icon:'⚪',mp:true,desc:'Surround and capture',start(root){
+G.register({id:'go',name:'Go 9×9',icon:'⚪',mp:true,desc:'Ancient strategy game - control territory',start(root){
   const N=9,NN=81,KOMI=6.5,say=G.status(root);
   const nb=[];for(let i=0;i<NN;i++){const x=i%N,y=(i/N)|0,a=[];if(x>0)a.push(i-1);if(x<N-1)a.push(i+1);if(y>0)a.push(i-N);if(y<N-1)a.push(i+N);nb.push(a)}
   // board: 0 empty, 1 black (you), 2 white (CPU)

@@ -1,5 +1,5 @@
 G.tr({'Stack':'Toronyépítő','Tap to drop blocks':'Koppints a blokkok ledobásához','Tap to drop':'Koppints a ledobáshoz','Fell! Height {0} (best {1})':'Leomlott! Magasság: {0} (rekord: {1})','Height {0}':'Magasság: {0}'});
-G.register({id:'stack',name:'Stack',icon:'🏗️',mp:false,desc:'Tap to drop blocks',start(root){
+G.register({id:'stack',name:'Stack',icon:'🏗️',mp:false,desc:'Stack blocks without toppling',start(root){
   const W=Math.min(320,innerWidth-24),H=Math.min(460,innerHeight-130),say=G.status(root),[cv,x]=G.canvas(root,W,H),BH=22;
   let tower=[{x:W/2-80,w:160}],cur={x:0,w:160,d:1},sp=140,over=false;
   const tap=e=>{e&&e.preventDefault();if(over)return;const t=tower[tower.length-1],l=Math.max(cur.x,t.x),r=Math.min(cur.x+cur.w,t.x+t.w);

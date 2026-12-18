@@ -1,5 +1,5 @@
 G.tr({'Dots & Boxes':'Pontok és dobozok','Close the most boxes':'Zárd be a legtöbb dobozt','Y':'T','C':'G','You win {0}–{1} 🎉':'Nyertél {0}–{1} 🎉','CPU wins {0}–{1}':'A gép nyert {0}–{1}','Draw {0}–{1}':'Döntetlen {0}–{1}','Your turn — You {0} : CPU {1}':'Te jössz — Te {0} : Gép {1}','CPU…':'Gép…'});
-G.register({id:'dots',name:'Dots & Boxes',icon:'🔲',mp:true,desc:'Close the most boxes',start(root){
+G.register({id:'dots',name:'Dots & Boxes',icon:'🔲',mp:true,desc:'Draw boxes to claim territory',start(root){
   const N=5,say=G.status(root),W=Math.min(360,innerWidth-24),P=W/(N+1),[cv,x]=G.canvas(root,W,W);
   const H=Array.from({length:N},()=>Array(N-1).fill(0)),V=Array.from({length:N-1},()=>Array(N).fill(0)),B=Array.from({length:N-1},()=>Array(N-1).fill(0));
   let over=false,busy=false;const pt=(r,c)=>[P*(c+1),P*(r+1)];

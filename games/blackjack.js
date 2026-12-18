@@ -1,5 +1,5 @@
 G.tr({'Blackjack':'Blackjack','Beat the dealer to 21':'Verd meg az osztót 21-ig','Dealer':'Osztó','You':'Te','Chips: {0}':'Zseton: {0}','Chips: {0}  Bet: {1}':'Zseton: {0}  Tét: {1}','Bet {0}':'Tét {0}','Hit':'Lap','Stand':'Megállok','Double':'Dupla','Next hand':'Következő kéz','Place your bet':'Tedd meg a tétet','Your move':'Te jössz','Bust! You lose':'Besokalltál! Vesztettél','Blackjack! 🎉':'Blackjack! 🎉','You win! 🎉':'Nyertél! 🎉','Dealer wins':'Az osztó nyer','Push':'Döntetlen'});
-G.register({id:'bj',name:'Blackjack',icon:'🃏',mp:true,desc:'Beat the dealer to 21',start(root){
+G.register({id:'bj',name:'Blackjack',icon:'🃏',mp:true,desc:'Beat the dealer - classic card game',start(root){
   const say=G.status(root);let chips=+(localStorage.getItem('bj:chips')||100),deck,pl,dl,state='bet',bet=10;
   const info=G.h('div',{class:'info',style:'font-size:1.1rem'}),dh=G.h('div',{style:'font-size:2rem;min-height:3rem'}),ph=G.h('div',{style:'font-size:2rem;min-height:3rem'}),ctl=G.h('div',{class:'row'});
   root.append(info,G.h('div',{class:'info'},G.t('Dealer')),dh,G.h('div',{class:'info'},G.t('You')),ph,ctl);

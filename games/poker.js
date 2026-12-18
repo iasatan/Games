@@ -70,7 +70,7 @@ function equity(hole, board, nOpp, sims) {
 
 G.tr({"Texas Hold'em":"Texas Hold'em",'Poker vs 3 CPUs • blinds, all-in, side pots':'Póker 3 gép ellen • vakok, all-in, mellékpotok','You':'Te','High card':'Magas lap','Pair':'Pár','Two pair':'Két pár','Three of a kind':'Drill','Straight':'Sor','Flush':'Flöss','Full house':'Full','Four of a kind':'Póker','Straight flush':'Színsor','Fold':'Eldob','Check':'Passz','Call':'Megadom','Raise':'Emelés','Bet':'Tét','All-in':'All-in','SB':'KV','BB':'NV',' • bet {0}':' • tét {0}','Pot {0} • Blinds {1}/{2} • Hand #{3}':'Pot {0} • Vakok {1}/{2} • {3}. leosztás','All-in {0}':'All-in {0}','Call {0}':'Megadom {0}','Raise to {0}':'Emelés {0}-ra','Bet {0}':'Tét {0}','Your turn':'Te jössz','{0} is thinking…':'{0} gondolkodik…','Busted! 💸':'Elfogytál! 💸','Rebuy 1000 chips and keep playing?':'Újra beszállsz 1000 zsetonnal, és folytatod?','Rebuy':'Újra beszállok','New hand dealt':'Új leosztás kiosztva','Flop':'Flop','Turn':'Turn','River':'River','{0} wins {1}':'{0} nyer: {1}','{0} wins {1} with {2}':'{0} nyer: {1} ({2})','Pot {0} awarded • Hand #{1}':'Pot {0} kifizetve • {1}. leosztás','Next hand ▶':'Következő leosztás ▶'});
 G.register({id: 'poker', name: "Texas Hold'em", icon: '♠️', mp: true,
-  desc: 'Poker vs 3 CPUs • blinds, all-in, side pots', start(root) {
+  desc: 'Bluff your way to victory', start(root) {
   const h = G.h, say = G.status(root);
   const LV = [10, 15, 25, 50, 75, 100, 150, 200];
   const NM = [G.t('You'), 'Ava', 'Ben', 'Cy'];

@@ -1,6 +1,6 @@
 G.tr({'Color Match Cards':'Színpárosító','Match color or number • skip, reverse, +2, wilds • 3 CPUs':'Színt vagy számot párosíts • kimarad, irányváltás, +2, joker • 3 gép','Red':'Piros','Yellow':'Sárga','Green':'Zöld','Blue':'Kék','You':'Te','{0} cards':'{0} lap','DRAW':'HÚZ','Color: {0} • Deck {1}':'Szín: {0} • Pakli {1}','Choose a color':'Válassz színt','{0} played a wild → {1}':'{0} jokert rakott → {1}','{0} played {1} {2}':'{0} lerakta: {1} {2}',' • {0} draws {1}':' • {0} húz: {1}',' • {0} skipped':' • {0} kimarad',' • direction reversed':' • irányváltás',' • LAST CARD!':' • UTOLSÓ LAP!','Pass':'Passz','Draw card':'Húzás','Your turn — tap a lit card':'Te jössz — koppints egy kiemelt lapra','No match — draw a card':'Nincs találat — húzz lapot','Drew {0} {1} — no match, pass':'Húztad: {0} {1} — nem rakható, passz','{0} is thinking…':'{0} gondolkodik…','{0} draws a card':'{0} húz egy lapot','🎉 You win!':'🎉 Nyertél!','{0} wins':'{0} nyer','You win! 🎉':'Nyertél! 🎉','Round points: {0}':'Pontok a körben: {0}','Play again':'Új játék'});
 G.register({id: 'uno', name: 'Color Match Cards', icon: '🟥', mp: true,
-  desc: 'Match color or number • skip, reverse, +2, wilds • 3 CPUs', start(root) {
+  desc: 'Wild card matching - like Crazy 8s', start(root) {
   const h = G.h, say = G.status(root);
   const COL = ['#ef4444', '#eab308', '#22c55e', '#3b82f6'], CN = [G.t('Red'), G.t('Yellow'), G.t('Green'), G.t('Blue')];
   const WILD = 'conic-gradient(#ef4444 0 25%,#eab308 0 50%,#22c55e 0 75%,#3b82f6 0)';

@@ -36,7 +36,7 @@ if (typeof G !== 'undefined') G.tr({'Rubik Cube': 'Rubik-kocka', '3×3 & 2×2 cu
   'Loading…': 'Betöltés…', '{0}×{0} · Moves {1} · ⏱ {2}': '{0}×{0} · Lépés: {1} · ⏱ {2}', '{0}×{0} · Moves {1} · ⏱ {2} · best {3}': '{0}×{0} · Lépés: {1} · ⏱ {2} · rekord: {3}',
   '🔀 Scramble': '🔀 Keverés', '↶ Undo': '↶ Vissza', 'Solved! 🎉': 'Kirakva! 🎉', '{0}×{0} in {1} moves, {2}': '{0}×{0}, {1} lépés, {2}', '{0}×{0} in {1} moves, {2} — new best!': '{0}×{0}, {1} lépés, {2} — új rekord!',
   'Scramble again': 'Újra keverés', 'Admire it': 'Megnézem', '3D not available on this device': 'A 3D nem érhető el ezen az eszközön'});
-if (typeof G !== 'undefined') G.register({id: 'cube', name: 'Rubik Cube', icon: '🧊', mp: false, d3: true, desc: '3×3 & 2×2 cube, drag to turn', start(root) {
+if (typeof G !== 'undefined') G.register({id: 'cube', name: 'Rubik Cube', icon: '🧊', mp: false, d3: true, desc: '3D puzzle - rotate to solve', start(root) {
   let scramble, undo, setMode, dead = false, ctx = null, n = 3, cube, anim = null, queue = [], hist = [], moves = 0, t0 = 0, playing = false, tick = 0;
   G.onExit(() => { dead = true; });
   const say = G.status(root), box = G.h('div', {class: 'row'}), bar = G.h('div', {class: 'row'});

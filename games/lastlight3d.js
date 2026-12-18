@@ -482,7 +482,7 @@ function district(T, chapter, chapterIndex, state, scene) {
 
 G.register({
   id: 'lastlight3d', name: 'The Last Light', icon: '\u{1f4a1}', d3: true, mp: false,
-  desc: 'Pilot a rover through a flooded city and decide what its lighthouse will save.',
+  desc: '3D adventure - solve puzzles',
   async start(root) {
     const {h, t} = G, loading = G.status(root);
     loading(t('Connecting to Pip…'));

@@ -1,5 +1,5 @@
 G.tr({'Connect Four':'Négy egy sorban','Drop discs, get four':'Ejts korongokat, rakj ki négyet','CPU thinking…':'A gép gondolkodik…','You win! 🎉':'Nyertél! 🎉','CPU wins':'A gép nyert','Draw':'Döntetlen','Your turn (red)':'Te jössz (piros)'});
-G.register({id:'c4',name:'Connect Four',icon:'🔴',mp:true,desc:'Drop discs, get four',start(root){
+G.register({id:'c4',name:'Connect Four',icon:'🔴',mp:true,desc:'Drop pieces to get four in a row',start(root){
   const R=6,C=7,say=G.status(root);let b=Array.from({length:R},()=>Array(C).fill(0)),over=false,busy=false;
   const s=Math.min(52,(innerWidth-40)/C),{cells}=G.grid(root,R,C,s,(c,i)=>{c.style.borderRadius='50%';c.onclick=()=>play(i%C)});
   const draw=()=>cells.forEach((c,i)=>{const v=b[(i/C)|0][i%C];c.style.background=v===1?'#ef4444':v===2?'#facc15':'#e2e8f0'});

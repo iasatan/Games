@@ -6,7 +6,7 @@ G.tr({
   'Caught! 👹': 'Elkaptak! 👹', 'The monster got you on level {0}.': 'A szörny elkapott a(z) {0}. szinten.', 'Retry level': 'Szint újra', 'New game': 'Új játék',
   'Level cleared! 🎉': 'Szint teljesítve! 🎉', 'Level {0} in {1}': '{0}. szint: {1}', ' — new best level!': ' – új rekordszint!', 'Next level': 'Következő szint'
 });
-G.register({id: 'maze3d', name: 'Maze Runner FPS', icon: '🧭', mp: false, d3: true, desc: 'First-person maze, find keys, dodge the monster', start(root) {
+G.register({id: 'maze3d', name: 'Maze Runner FPS', icon: '🧭', mp: false, d3: true, desc: '3D maze - navigate through tunnels', start(root) {
   const S = 2, WH = 2.2, PR = .3, WALK = 3.2, TURN = 2.2;
   let dead = false, ctx = null, level = 1, st = null;
   G.onExit(() => { dead = true; });

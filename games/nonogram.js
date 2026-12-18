@@ -1,5 +1,5 @@
 G.tr({'Picross number pictures':'Számokból kirakott képek','Solved in {0} taps! 🎉':'Megoldva {0} koppintással! 🎉','Tap or drag to paint • dimmed clues are done':'Koppints vagy húzz a festéshez • a halvány számok készen vannak','■ Fill':'■ Festés','✕ Cross':'✕ Kereszt'});
-G.register({id:'nonogram',name:'Nonogram',icon:'🖼️',mp:false,desc:'Picross number pictures',start(root){
+G.register({id:'nonogram',name:'Nonogram',icon:'🖼️',mp:false,desc:'Logic puzzle - reveal the picture',start(root){
   const say=G.status(root);
   const n=+(localStorage.getItem('nonogram:size')||5);
   let sol,st,rc,cc,mode=1,over=false,moves=0;

@@ -2,7 +2,7 @@ G.tr({'Ball Course':'Labdapálya','Tilt the platform, reach the goal':'Döntsd a
 '{0} • Score {1} (best {2})':'{0} • Pont: {1} (rekord: {2})','Play again':'Újra','Course cleared! 🏆':'Pálya teljesítve! 🏆','Level {0} clear!':'{0}. szint kész!',
 '+{0} (time {1}, gems {2}) • Score {3}':'+{0} (idő {1}, drágakő {2}) • Pont: {3}','Next level ▶':'Következő szint ▶','You fell!':'Leestél!','Time up!':'Lejárt az idő!',
 'L{0}/{1} ❤️{2} 💎{3}/{4} ⏱{5} ★{6}':'Sz{0}/{1} ❤️{2} 💎{3}/{4} ⏱{5} ★{6}'});
-G.register({id:'rollball',name:'Ball Course',icon:'🏀',mp:false,d3:true,desc:'Tilt the platform, reach the goal',start(root){
+G.register({id:'rollball',name:'Ball Course',icon:'🏀',mp:false,d3:true,desc:'3D ball rolling - navigate obstacles',start(root){
   let dead=false;G.onExit(()=>dead=true);
   const say=G.status(root);say(G.t('Loading…'));
   // S start, G goal, # floor, o gem, B bumper, . empty. Moving platforms: c,r tile centre, ax axis, rg range (tiles), sp speed, ph phase

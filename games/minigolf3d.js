@@ -12,7 +12,7 @@ G.tr({
   '📱 Tilt nudge: {0}': '📱 Döntéses lökés: {0}', 'on': 'be', 'off': 'ki', '📋 Card': '📋 Kártya', 'Scorecard': 'Pontkártya', 'Close': 'Bezár',
   'Drag back to aim · ⟲⟳ rotates the view': 'Húzd vissza a célzáshoz · ⟲⟳ forgatja a nézetet', '💦 Splash! +1 stroke': '💦 Placcs! +1 ütés'
 });
-G.register({id: 'golf', name: 'Mini Golf 3D', icon: '⛳', mp: true, d3: true, desc: '9 holes, drag back to putt, ghost CPU', start(root) {
+G.register({id: 'golf', name: 'Mini Golf 3D', icon: '⛳', mp: true, d3: true, desc: '3D mini golf - hole in one', start(root) {
   const R = .22, FR = 2.4, SAND = 8, MAXV = 11.5, E = .78;
   const H = [
     {par: 2, poly: [[-2, 10], [2, 10], [2, -10], [-2, -10]], tee: [0, 8], cup: [0, -8], way: []},

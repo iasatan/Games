@@ -18,10 +18,18 @@
 <header id="bar">
   <button id="back" hidden aria-label="Back">‹ Games</button>
   <h1 id="title">✈️ Airplane Arcade</h1>
+  <button id="game-help" type="button" hidden>?</button>
   <button id="restart" hidden aria-label="Restart">↻</button>
 </header>
 <main id="app"></main>
+<dialog id="guide" aria-labelledby="guide-title">
+  <h2 id="guide-title"></h2>
+  <div id="guide-picker" hidden></div>
+  <p id="guide-text"></p>
+  <form method="dialog"><button class="btn alt" id="guide-close" autofocus>Close</button></form>
+</dialog>
 <script src="core.js"></script>
+<script src="guides.js"></script>
 <script src="games/tictactoe.js"></script>
 <script src="games/connect4.js"></script>
 <script src="games/reversi.js"></script>

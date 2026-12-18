@@ -1,5 +1,5 @@
 G.tr({'Nim':'Nim','Take the last stick to win':'Told el az utolsó pálcikát a győzelemhez','Tap sticks in one row, then press Take. Whoever takes the last stick wins.':'Koppints pálcikákra egy sorban, majd nyomd meg a Vedd el gombot. Az nyer, aki az utolsó pálcikát elveszi.','You win! 🎉':'Nyertél! 🎉','Take':'Vedd el','CPU thinking…':'A gép gondolkodik…','CPU takes the last stick. CPU wins':'A gép elvette az utolsó pálcikát. A gép nyert','Your turn':'Te jössz'});
-G.register({id:'nim',name:'Nim',icon:'🪵',mp:true,desc:'Take the last stick to win',start(root){
+G.register({id:'nim',name:'Nim',icon:'🪵',mp:true,desc:'Take objects from piles - mind bending logic',start(root){
   const say=G.status(root);let heaps=[3,5,7],busy=false,over=false,sel=null;
   const box=G.h('div',{style:'display:flex;flex-direction:column;gap:12px;margin:10px'});root.append(box,G.h('p',{class:'info'},G.t('Tap sticks in one row, then press Take. Whoever takes the last stick wins.')));
   const take=G.h('button',{class:'btn',onclick:()=>{if(!sel||busy||over)return;heaps[sel.h]-=sel.n;sel=null;draw();if(!heaps.some(x=>x)){over=true;say(G.t('You win! 🎉'));return}cpu()}},G.t('Take'));root.append(take);

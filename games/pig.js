@@ -1,5 +1,5 @@
 G.tr({'Pig Dice':'Disznó kocka','Push your luck to 100':'Kísértsd a szerencsét 100-ig','Roll':'Dobás','Hold':'Megtartom','You {0}  •  CPU {1}  •  Turn total {2}':'Te {0}  •  Gép {1}  •  Körpont {2}','CPU rolled a 1!':'A gép 1-est dobott!','Rolled a 1 — turn lost':'1-est dobtál — elveszett a kör','CPU wins':'A gép nyert','You win! 🎉':'Nyertél! 🎉','CPU turn':'A gép köre','Your turn':'Te jössz'});
-G.register({id:'pig',name:'Pig Dice',icon:'🎲',mp:true,desc:'Push your luck to 100',start(root){
+G.register({id:'pig',name:'Pig Dice',icon:'🎲',mp:true,desc:'Roll dice and bank points before busting',start(root){
   const say=G.status(root);let s=[0,0],turn=0,acc=0,busy=false,over=false;
   const sc=G.h('div',{class:'info',style:'font-size:1.1rem'}),die=G.h('div',{style:'font-size:5rem;margin:10px'},'🎲'),F='⚀⚁⚂⚃⚄⚅';
   const roll=G.h('button',{class:'btn',onclick:()=>{if(!busy&&!over&&turn===0)doRoll()}},G.t('Roll')),hold=G.h('button',{class:'btn alt',onclick:()=>{if(!busy&&!over&&turn===0)doHold()}},G.t('Hold'));

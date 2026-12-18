@@ -1,5 +1,5 @@
 G.tr({'Chess':'Sakk','Full chess vs computer':'Teljes sakk a gép ellen','Level: {0}':'Szint: {0}','Easy':'Könnyű','Normal':'Normál','New game':'Új játék','Checkmate — CPU wins':'Sakk-matt — a gép nyert','Checkmate — you win! 🎉':'Sakk-matt — nyertél! 🎉','Stalemate — draw':'Pat — döntetlen','Draw (50-move rule)':'Döntetlen (50 lépés szabály)','Draw (insufficient material)':'Döntetlen (kevés anyag)','Draw (repetition)':'Döntetlen (háromszori ismétlés)','Check! Your move':'Sakk! Te jössz','Your move (white)':'Te jössz (világos)','Promote to:':'Átváltozás:','CPU thinking…':'A gép gondolkodik…'});
-G.register({id:'chess',name:'Chess',icon:'♟️',mp:true,desc:'Full chess vs computer',start(root){
+G.register({id:'chess',name:'Chess',icon:'♟️',mp:true,desc:'The ultimate strategy game',start(root){
 //ENGINE-START
 const VAL=[0,100,320,330,500,900,0];
 const PST=[null,

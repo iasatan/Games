@@ -1,5 +1,5 @@
 G.tr({'Loading…':'Betöltés…','⬇ Drop':'⬇ Ledobás','3D not available on this device':'A 3D nem elérhető ezen az eszközön',' · best {0}':' · rekord: {0}','Height {0}':'Magasság: {0}','Tower fell! 💥':'Összedőlt a torony! 💥',' — new best!':' — új rekord!',' (best {0})':' (rekord: {0})','Build again':'Építs újra','Tower Builder 3D':'Toronyépítő 3D','Stack sliding blocks in 3D, tap to drop':'Rakd egymásra a csúszó blokkokat, koppints a ledobáshoz'});
-G.register({id: 'tower3d', name: 'Tower Builder 3D', icon: '🗼', mp: false, d3: true, desc: 'Stack sliding blocks in 3D, tap to drop', start(root) {
+G.register({id: 'tower3d', name: 'Tower Builder 3D', icon: '🗼', mp: false, d3: true, desc: '3D tower building - stack blocks', start(root) {
   const BH = .5, BASE = 3, RANGE = 5, TOL = .12;
   let dead = false, ctx = null, restart = null, drop = null;
   G.onExit(() => { dead = true; });

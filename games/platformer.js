@@ -8,7 +8,7 @@ G.tr({
   'Level clear! 🎉':'Pálya kész! 🎉','Time bonus +{0}. Score {1}':'Időbónusz +{0}. Pontszám: {1}','Next level':'Következő pálya',
   'You finished! 🏆':'Végigértél! 🏆','Final score {0} (best {1})':'Végső pontszám: {0} (rekord: {1})','Play again':'Újra'
 });
-G.register({id:'platformer',name:'Sky Runner',icon:'🏃',mp:false,desc:'Run, jump, stomp, reach the flag',start(root){
+G.register({id:'platformer',name:'Sky Runner',icon:'🏃',mp:false,desc:'Jump and avoid obstacles',start(root,savedState){
   const T=24,ROWS=14,W=Math.min(360,innerWidth-24),H=T*ROWS,say=G.status(root),[cv,x]=G.canvas(root,W,H);
   // gaps [x,len], plats [x,row,len], spikes [x,len], walls [x,height], en [x,row,type], flag x
   const LV=[
@@ -21,6 +21,8 @@ G.register({id:'platformer',name:'Sky Runner',icon:'🏃',mp:false,desc:'Run, ju
   ];
   const SAVE='platformer:level';
   let lvl,map,lw,coins,ens,px,py,vx,vy,ground,facing,cam,lives,score,lvScore,got,inv,over,done,cd,jb,t,coyote,jbuf,jumpHeld,parts,msg,msgT,paused=true,deadT=0;
+  let gameState=savedState||{};
+  if(gameState.lvl){lvl=gameState.lvl;map=gameState.map;px=gameState.px;py=gameState.py;vx=gameState.vx;vy=gameState.vy;ground=gameState.ground;lives=gameState.lives;score=gameState.score;got=gameState.got;}
   const inp={l:0,r:0,j:0};
   const unlocked=()=>Math.min(LV.length-1,+localStorage.getItem(SAVE)||0);
   const build=n=>{lvl=n;const L=LV[n];lw=L.w;map=Array.from({length:ROWS},()=>new Array(lw).fill(0));
@@ -96,6 +98,7 @@ G.register({id:'platformer',name:'Sky Runner',icon:'🏃',mp:false,desc:'Run, ju
         if(vy>0&&py<e.y-e.h*.3){e.alive=0;vy=-340;jbuf=0;score+=e.f||e.bat?50:25;puff(e.x,e.y-8,'#fde047',10);G.beep(300,.1);hud()}
         else hurt()}}
   };
+  G.autoSave('platformer',()=>({lvl,map,px,py,vx,vy,ground,lives,score,got}));
   G.loop(dt=>{
     if(!paused&&!over&&!done){let r=dt;while(r>0){const s=Math.min(r,1/120);step(s);r-=s}}
     if(msgT>0)msgT-=dt;

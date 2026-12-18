@@ -269,7 +269,7 @@ G.tr({
   'HP {0}': 'ÉL {0}', 'AR {0}': 'PÁ {0}', '{0} {1}': '{0} {1}', 'L{0}': 'Sz{0}', 'K {0}/{1}  {2}': 'Ö {0}/{1}  {2}'
 });
 
-G.register({id: 'fps', name: 'Alien Blaster 3D', icon: '🔫', mp: false, d3: true, desc: 'Retro FPS – tilt to aim', start(root) {
+G.register({id: 'fps', name: 'Alien Blaster 3D', icon: '🔫', mp: false, d3: true, desc: '3D first-person shooter classic', start(root) {
   let gone = false; G.onExit(() => { gone = true; });
   const cssW = Math.max(240, Math.min(innerWidth - 24, 440)), cssH = Math.round(Math.max(300, Math.min(innerHeight - 170, cssW * 1.4)));
   const W = 240, H = Math.min(344, Math.max(150, Math.round(W * cssH / cssW / 2) * 2)), HZ = H / 2, PL = .66, FY = W / (2 * PL);

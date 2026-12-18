@@ -1,5 +1,5 @@
 G.tr({'Spider':'Pók','Build K–A runs, 1 or 2 suits':'Építs K–A sorokat, 1 vagy 2 színnel','You won in {0} moves 🎉 (best {1})':'Nyertél {0} lépésben 🎉 (legjobb: {1})','You won! 🎉':'Nyertél! 🎉','{0} moves':'{0} lépés','New game':'Új játék','Illegal move':'Érvénytelen lépés','Runs':'Sorok','New':'Új','Undo':'Vissza','{0} suit':'{0} szín','{0} suits':'{0} szín','Stock is empty':'A pakli üres','Fill every empty column before dealing':'Osztás előtt töltsd fel az üres oszlopokat','Moves: {0}  •  Deals left: {1}':'Lépések: {0}  •  Osztás: {1}','Moves: {0}  •  Deals left: {1}  •  pick destination':'Lépések: {0}  •  Osztás: {1}  •  válaszd a célt'});
-G.register({id:'spider',name:'Spider',icon:'🕷️',mp:false,desc:'Build K–A runs, 1 or 2 suits',start(root){
+G.register({id:'spider',name:'Spider',icon:'🕷️',mp:false,desc:'Solitaire card game - build descending sequences',start(root){
   const say=G.status(root);
   const BW=Math.min(innerWidth-24,540),GAP=2,W=Math.floor((BW-9*GAP)/10),H=Math.round(W*1.45),UP=Math.round(H*.31),DN=Math.round(H*.1);
   let suits=+(localStorage.getItem('spider:suits')||1),st,hist=[],moves=0,sel=null,won=false;

@@ -2,6 +2,8 @@
 
 72 offline-capable mobile games in a single installable PWA (no dependencies, no build step).
 
+Select **Player guide** on the game list to read the rules and controls before starting. During play, select **?** to reopen the guide. Both are available in English and Hungarian.
+
 **Play vs computer (23):** Tic-Tac-Toe, Connect Four, Reversi, Rock Paper Scissors, Battleship, Dots & Boxes, Blackjack, Nim, Pig Dice, Pong, Gomoku, Chess, Checkers, Backgammon, Ludo, Mancala, Go 9×9, Tactics, Texas Hold'em, Color Match Cards, Hearts, Crazy Eights, Go Fish
 
 **Solo (31):** Memory, 2048, Snake, Minesweeper, Sudoku, Tetris, Flappy Plane, Breakout, Hangman, Simon, Whack-a-Mole, Lights Out, 15 Puzzle, Mastermind, Stack, Klondike, FreeCell, Spider, Mahjong, Wordle, Word Search, Nonogram, Sokoban, Match 3, Asteroids, Invaders, Sky Runner, Dungeon Crawl, Tower Defense, Flight MX-1313 (text adventure), Idle Bakery

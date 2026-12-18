@@ -1,5 +1,5 @@
 G.tr({'Pong':'Pong','Drag to move, first to 7':'Húzd a mozgatáshoz, az nyer, aki előbb ér 7-et','Drag to move your paddle':'Húzással mozgasd az ütődet','You win! 🎉':'Nyertél! 🎉','CPU wins':'A gép nyert','You {0} : {1} CPU':'Te {0} : {1} Gép'});
-G.register({id:'pong',name:'Pong',icon:'🏓',mp:true,desc:'Drag to move, first to 7',start(root){
+G.register({id:'pong',name:'Pong',icon:'🏓',mp:true,desc:'Classic arcade - keep the ball in play',start(root){
   const W=Math.min(340,innerWidth-24),H=Math.min(480,innerHeight-190),say=G.status(root),[cv,x]=G.canvas(root,W,H);
   const PW=60,PH=10;let me=W/2,cp=W/2,b,s=[0,0],over=false,wait=0;
   const serve=d=>{b={x:W/2,y:H/2,vx:(Math.random()-.5)*160,vy:d*230}};serve(1);say(G.t('Drag to move your paddle'));

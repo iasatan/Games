@@ -5,7 +5,7 @@ G.tr({
   'Round clear!\n+{0}': 'Kör teljesítve!\n+{0}', 'Game over': 'Vége a játéknak',
   'Reached round {0} · {1} pts\nBest: {2}': 'Elért kör: {0} · {1} pont\nLegjobb: {2}', 'Play again': 'Új játék'
 });
-G.register({id:'tanks',name:'Tank Battle 3D',icon:'🪖',mp:true,d3:true,desc:'Move & aim sticks, ricochet shots, 1 vs 3 CPUs',start(root){
+G.register({id:'tanks',name:'Tank Battle 3D',icon:'🪖',mp:true,d3:true,desc:'3D tank warfare - destroy targets',start(root){
 const AW=28,AD=38,TR=.95,CELL=1,GX=AW/CELL,GZ=AD/CELL,PHP=4;
 let dead=false;G.onExit(()=>{dead=true});
 const say=G.status(root),box=G.h('div',{style:'position:relative'});root.append(box);

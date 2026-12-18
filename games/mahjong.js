@@ -1,5 +1,5 @@
 G.tr({'Mahjong':'Mahjong','Match free tiles, turtle layout':'Párosítsd a szabad lapokat, teknős elrendezés','New':'Új','Undo':'Vissza','Hint':'Súgó','Shuffle':'Keverés','Could not shuffle – try Undo or New':'Nem lehet keverni – próbáld a Vissza vagy Új gombot','No moves left – shuffle!':'Nincs több lépés – keverj!','That tile is blocked':'Ez a lap le van zárva','Tiles: {0}  •  Matches: {1}':'Lapok: {0}  •  Párok: {1}','Cleared in {0}s 🎉 (best {1}s)':'Kész {0} mp alatt 🎉 (rekord: {1} mp)','Board cleared! 🎉':'Pálya kész! 🎉','Time {0}s':'Idő: {0} mp','New game':'Új játék','No moves left!':'Nincs több lépés!','No more moves':'Nincs több lépés','Shuffle the remaining tiles?':'Megkeverjük a megmaradt lapokat?'});
-G.register({id:'mahjong',name:'Mahjong',icon:'🀄',mp:false,desc:'Match free tiles, turtle layout',start(root){
+G.register({id:'mahjong',name:'Mahjong',icon:'🀄',mp:false,desc:'Match pairs from ancient tiles',start(root){
   const say=G.status(root);
   // positions in half-tile units: [x,y,z]
   const P=[];

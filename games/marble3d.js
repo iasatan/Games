@@ -1,7 +1,7 @@
 G.tr({'Tilt Maze':'Döntős labirintus','Tilt the board, roll to the goal':'Döntsd a táblát, gurulj a célba','Loading…':'Betöltés…',
 'Time {0}s — new best! 🎉':'Idő: {0} mp — új rekord! 🎉','Time {0}s (best {1}s)':'Idő: {0} mp (rekord: {1} mp)','All mazes solved! 🏆':'Minden labirintus kész! 🏆','Level {0} done!':'{0}. szint kész!',
 'Play again':'Újra','Next level ▶':'Következő szint ▶','Replay':'Újrajátszás','Level {0}/{1} • ⏱ {2}s':'Szint: {0}/{1} • ⏱ {2} mp','Level {0}/{1} • ⏱ {2}s • best {3}s':'Szint: {0}/{1} • ⏱ {2} mp • rekord: {3} mp'});
-G.register({id:'marble3d',name:'Tilt Maze',icon:'🔮',mp:false,d3:true,desc:'Tilt the board, roll to the goal',start(root){
+G.register({id:'marble3d',name:'Tilt Maze',icon:'🔮',mp:false,d3:true,desc:'3D marble maze - reach the goal',start(root){
   let dead=false;G.onExit(()=>dead=true);
   const say=G.status(root);say(G.t('Loading…'));
   G.gl(root,{bg:0xdbeafe,fog:[30,70],fov:45,reserve:215}).then(S=>{if(!dead)init(S)});

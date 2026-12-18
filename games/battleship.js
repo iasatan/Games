@@ -1,5 +1,5 @@
 G.tr({'Battleship':'Torpedó','Sink the CPU fleet':'Süllyeszd el a gép flottáját','Enemy waters (tap to fire)':'Ellenséges vizek (koppints a tüzeléshez)','Your fleet':'A te flottád','You sank the fleet! 🎉':'Elsüllyesztetted a flottát! 🎉','Hit!':'Találat!','Miss':'Mellé','CPU sank your fleet':'A gép elsüllyesztette a flottádat','CPU hit you! Your shot — ships sunk {0}/5':'A gép eltalált! Te jössz — elsüllyesztett hajók: {0}/5','CPU missed. Your shot — ships sunk {0}/5':'A gép mellé lőtt. Te jössz — elsüllyesztett hajók: {0}/5','Fire!':'Tűz!'});
-G.register({id:'bs',name:'Battleship',icon:'🚢',mp:true,desc:'Sink the CPU fleet',start(root){
+G.register({id:'bs',name:'Battleship',icon:'🚢',mp:true,desc:'Find and sink the computer fleet',start(root){
   const N=8,say=G.status(root),SH=[4,3,3,2,2];
   const place=()=>{const g=Array(N*N).fill(0),ships=[];for(const L of SH){for(;;){const h=Math.random()<.5,r=G.rand(N),c=G.rand(N),cs=[];let ok=true;for(let k=0;k<L;k++){const y=r+(h?0:k),x=c+(h?k:0);if(y>=N||x>=N||g[y*N+x]){ok=false;break}cs.push(y*N+x)}if(ok){cs.forEach(i=>g[i]=1);ships.push(cs);break}}}return{g,ships}};
   const P=place(),E=place(),sh=[Array(N*N).fill(0),Array(N*N).fill(0)];let over=false,busy=false,targets=[];

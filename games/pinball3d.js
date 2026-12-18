@@ -1,5 +1,5 @@
 G.tr({'Loading…':'Betöltés…','3D not available':'A 3D nem elérhető','💥 Nudge':'💥 Lökés','◀ Left':'◀ Bal','⬇ Plunger':'⬇ Kilövő','Right ▶':'Jobb ▶','TILT! −500':'TILT! −500','Careful… ⚠️':'Vigyázz… ⚠️','Multiplier x{0}!':'Szorzó x{0}!','Bonus 2000!':'Bónusz 2000!','Game over':'Játék vége','Score {0} (best {1})':'Pont: {0} (rekord: {1})','Play again':'Új játék','Ball {0}/3 • {1} • x{2}':'Golyó {0}/3 • {1} • x{2}','Pinball 3D':'Flipper 3D','Flippers, bumpers, nudge & multipliers':'Karok, ütközők, lökés és szorzók'});
-G.register({id:'pinball',name:'Pinball 3D',icon:'📍',mp:false,d3:true,desc:'Flippers, bumpers, nudge & multipliers',start(root){
+G.register({id:'pinball',name:'Pinball 3D',icon:'📍',mp:false,d3:true,desc:'3D pinball - keep the ball rolling',start(root){
   let dead=false;G.onExit(()=>dead=true);
   const say=G.status(root);say(G.t('Loading…'));
   const H=Math.max(300,Math.min(innerHeight-300,560)),box=G.h('div',{style:`display:flex;justify-content:center;width:100%;min-height:${H}px`});root.append(box);

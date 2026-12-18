@@ -3,7 +3,7 @@ G.tr({
   'Wave {0}':'{0}. hullám','Score {0}  {1}  Wave {2}':'Pont {0}  {1}  Hullám {2}',
   'Game over — {0} (best {1}) · tap to retry':'Vége a játéknak — {0} (rekord: {1}) · koppints az újrakezdéshez'
 });
-G.register({id:'asteroids',name:'Asteroids',icon:'☄️',mp:false,desc:'Rotate, thrust, blast rocks',start(root){
+G.register({id:'asteroids',name:'Asteroids',icon:'☄️',mp:false,desc:'Destroy asteroids - classic arcade',start(root){
   const W=Math.min(360,innerWidth-24),H=Math.max(260,Math.min(480,innerHeight-240)),say=G.status(root),[cv,x]=G.canvas(root,W,H);
   const inp={l:0,r:0,t:0,f:0},TAU=Math.PI*2;
   let ship,rocks,bullets,parts,wave,score,lives,over,cool,inv,nextLife,msg,msgT;

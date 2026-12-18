@@ -1,5 +1,5 @@
 G.tr({'Match 3':'Háromegy','Swap gems, 30 moves':'Cserélj drágaköveket, 30 lépés','Score {0} • Moves {1} • Best {2}':'Pont: {0} • Lépés: {1} • Rekord: {2}','Swap two neighbouring gems':'Cserélj fel két szomszédos követ','No moves — reshuffling!':'Nincs lépés — keverés!','No match there':'Itt nincs találat','Combo x{0}! +{1}':'Kombó x{0}! +{1}','Combo x{0}! +{1} — {2} moves left':'Kombó x{0}! +{1} — {2} lépés van hátra','+{0} — {1} moves left':'+{0} — {1} lépés van hátra','Game over — score {0}':'Vége — pont: {0}','Game over':'Vége a játéknak','Score {0} — new best! 🎉':'Pont: {0} — új rekord! 🎉','Score {0} (best {1})':'Pont: {0} (rekord: {1})','Play again':'Új játék'});
-G.register({id:'match3',name:'Match 3',icon:'🍬',mp:false,desc:'Swap gems, 30 moves',start(root){
+G.register({id:'match3',name:'Match 3',icon:'🍬',mp:false,desc:'Match three to clear the board',start(root){
   const N=8,MOVES=30,GEMS=['🍒','🍋','🍇','🍊','🍏','🍓'],say=G.status(root);
   const cs=Math.floor(Math.min(46,(Math.min(innerWidth,440)-24)/N)),S=cs*N;
   const info=G.h('div',{class:'info',style:'font-size:1rem;font-weight:700'});

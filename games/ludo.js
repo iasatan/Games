@@ -1,5 +1,5 @@
 G.tr({'Ludo':'Ki nevet a végén','Race your tokens home':'Told haza a bábuidat','Red':'Piros','Green':'Zöld','Yellow':'Sárga','Blue':'Kék','🎲 Roll':'🎲 Dobás','{0} rolled three 6s — turn lost':'{0} háromszor dobott 6-ost — kimarad','{0} rolled {1} — no move':'{0} {1}-et dobott — nem léphet','Moving…':'Lépés…','You rolled {0} — tap a token':'{0}-et dobtál — koppints egy bábura','{0} rolled {1}':'{0} {1}-et dobott','{0} captured {1} token!':'{0} leütött {1} bábut!','{0} captured {1} tokens!':'{0} leütött {1} bábut!','You win! 🎉':'Nyertél! 🎉','{0} wins':'{0} nyert','All four tokens are home.':'Mind a négy bábu hazaért.','Close':'Bezár','6! Roll again':'6-os! Dobj újra','Your turn — roll the dice':'Te jössz — dobj a kockával','{0} rolls again':'{0} újra dob',"{0}'s turn":'{0} köre','You are Blue 🔵 — roll a 6 to leave base':'Te vagy a Kék 🔵 — dobj 6-ost a kijutáshoz'});
-G.register({id:'ludo',name:'Ludo',icon:'🎯',mp:true,desc:'Race your tokens home',start(root){
+G.register({id:'ludo',name:'Ludo',icon:'🎯',mp:true,desc:'Race your pieces home',start(root){
   const say=G.status(root);
   // build the 52-cell clockwise track
   const track=[];

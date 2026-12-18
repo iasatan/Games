@@ -1,5 +1,5 @@
 G.tr({'Loading…':'Betöltés…','3D not available':'A 3D nem elérhető','🔥 HOLD TO BOOST':'🔥 TARTSD A GYORSÍTÁSHOZ','Ship destroyed':'Az űrhajó megsemmisült','Score {0} • wave {1} • best {2}':'Pont: {0} • {1}. hullám • rekord: {2}','Fly again':'Újra repülök','🚀 {0}  🌊 Wave {1}':'🚀 {0}  🌊 {1}. hullám',' BOSS':' FŐELLENSÉG','Star Fighter':'Csillagharcos','Tilt to fly, shoot, survive waves':'Döntéssel repülj, lőj, élj túl hullámokat'});
-G.register({id:'spacefly',name:'Star Fighter',icon:'🚀',mp:false,d3:true,desc:'Tilt to fly, shoot, survive waves',start(root){
+G.register({id:'spacefly',name:'Star Fighter',icon:'🚀',mp:false,d3:true,desc:'3D space shooter - destroy enemies',start(root){
   const say=G.status(root);say(G.t('Loading…'));
   const hpBar=G.h('div',{style:'width:min(360px,92vw);height:10px;border-radius:5px;background:#cbd5e1;overflow:hidden;margin-bottom:6px'}),hpFill=G.h('div',{style:'height:100%;width:100%;background:#4ade80'});
   hpBar.append(hpFill);root.append(hpBar);

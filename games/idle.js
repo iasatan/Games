@@ -27,7 +27,7 @@ G.tr({
   'You were away {0} and your bakers made {1} cookies (50% rate).':'{0} ideig távol voltál, a pékeid {1} kekszet sütöttek (50%-os ütem).',
   '{0} h':'{0} óra','{0} min':'{0} perc'
 });
-G.register({id:'idle',name:'Idle Bakery',icon:'🍪',mp:false,desc:'Tap, build, prestige',start(root){
+G.register({id:'idle',name:'Idle Bakery',icon:'🍪',mp:false,desc:'Incremental clicker - watch it grow',start(root){
   const KEY='idle:save';
   const GEN=[['🖱️','Cursor',15,.1],['👵','Grandma',100,1],['🌾','Farm',1100,8],['⛏️','Mine',12e3,47],['🏭','Factory',130e3,260],
     ['🏦','Bank',1.4e6,1400],['🛕','Temple',20e6,7800],['🧙','Wizard Tower',330e6,44e3],['🚀','Spaceship',5.1e9,260e3],['🌀','Portal',75e9,1.6e6]];

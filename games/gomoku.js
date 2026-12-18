@@ -1,5 +1,5 @@
 G.tr({'Gomoku':'Gomoku','Five in a row':'Öt egy sorban','You win! 🎉':'Nyertél! 🎉','CPU thinking…':'A gép gondolkodik…','Draw':'Döntetlen','CPU wins':'A gép nyert','Your move (black)':'Te jössz (fekete)'});
-G.register({id:'gomoku',name:'Gomoku',icon:'⭕',mp:true,desc:'Five in a row',start(root){
+G.register({id:'gomoku',name:'Gomoku',icon:'⭕',mp:true,desc:'Five in a row - ancient strategy game',start(root){
   const N=11,say=G.status(root),W=Math.min(360,innerWidth-16),S=W/N,[cv,x]=G.canvas(root,W,W);
   const b=Array.from({length:N},()=>Array(N).fill(0));let over=false,busy=false,last=null;
   const D=[[0,1],[1,0],[1,1],[1,-1]];

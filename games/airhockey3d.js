@@ -4,7 +4,7 @@ G.tr({'Air Hockey 3D':'Légihoki 3D','Drag or tilt your mallet, first to 7':'Hú
 '{0} : {1} on {2}':'{0} : {1} – {2} szinten','{0} : {1} on {2} – new best margin!':'{0} : {1} – {2} szinten – új rekordkülönbség!',
 'Best margin on {0}: +{1}':'Legjobb különbség ({0}): +{1}','Rematch':'Visszavágó','Easier':'Könnyebb','Harder':'Nehezebb',
 '✋ Drag control':'✋ Húzás','📱 Tilt control':'📱 Döntés','Ready':'Kész'});
-G.register({id:'airhockey',name:'Air Hockey 3D',icon:'🏒',mp:true,d3:true,desc:'Drag or tilt your mallet, first to 7',start(root){
+G.register({id:'airhockey',name:'Air Hockey 3D',icon:'🏒',mp:true,d3:true,desc:'3D air hockey - hit the puck',start(root){
 const W=30,L=50,GW=11,MR=2.6,PR=1.7,WIN=7,DIFF={easy:{sp:34,err:4.5,pred:0,att:.6},medium:{sp:54,err:2,pred:.6,att:.85},hard:{sp:82,err:.6,pred:1,att:1}};
 let dead=false;G.onExit(()=>{dead=true});
 const say=G.status(root),box=G.h('div',{style:'position:relative'});root.append(box);

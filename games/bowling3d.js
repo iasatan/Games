@@ -126,7 +126,7 @@ G.tr({
   '🏆 You win!': '🏆 Nyertél!', 'Tie game': 'Döntetlen', 'CPU wins': 'A gép nyert',
   'You {0} – CPU {1}\nBest score: {2}{3} · Wins: {4}': 'Te {0} – Gép {1}\nLegjobb pontszám: {2}{3} · Győzelmek: {4}', ' (new!)': ' (új!)', 'Play again': 'Új játék'
 });
-G.register({id:'bowling',name:'Bowling 3D',icon:'🎳',mp:true,d3:true,desc:'Swipe to throw, 10 frames vs CPU',start(root){
+G.register({id:'bowling',name:'Bowling 3D',icon:'🎳',mp:true,d3:true,desc:'3D bowling - roll strikes',start(root){
 let dead=false;G.onExit(()=>{dead=true});
 const say=G.status(root),box=G.h('div',{style:'position:relative'});root.append(box);
 const banner=G.h('div',{style:'position:absolute;left:0;right:0;top:22%;text-align:center;font-size:3rem;font-weight:900;color:#fff;text-shadow:0 3px 8px #000a;pointer-events:none'});

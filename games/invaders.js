@@ -4,7 +4,7 @@ G.tr({
   'UFO +{0}':'UFO +{0}','Game over — {0} (best {1}) · tap to retry':'Vége a játéknak — {0} (rekord: {1}) · koppints az újrakezdéshez',
   'Invaded! {0} (best {1}) · tap to retry':'Lerohantak! {0} (rekord: {1}) · koppints az újrakezdéshez'
 });
-G.register({id:'invaders',name:'Invaders',icon:'👾',mp:false,desc:'Drag to move, auto-fire',start(root){
+G.register({id:'invaders',name:'Invaders',icon:'👾',mp:false,desc:'Shoot down invading aliens',start(root){
   const W=Math.min(360,innerWidth-24),H=Math.max(300,Math.min(500,innerHeight-240)),say=G.status(root),[cv,x]=G.canvas(root,W,H);
   const COLS=8,SX=Math.min(36,(W-30)/COLS),SY=26,PY=H-24,SHY=H-90,CS=3,TAU=Math.PI*2;
   const inp={l:0,r:0,f:0},ICON=['👾','👽','🤖','🐙','👹'];

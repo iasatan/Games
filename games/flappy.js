@@ -1,10 +1,11 @@
 G.tr({'Flappy Plane':'Repülő','Tap to fly':'Koppints a repüléshez','Tap to start':'Koppints az induláshoz','Score {0}':'Pont: {0}','Crashed! Score {0} (best {1})':'Lezuhantál! Pont: {0} (rekord: {1})'});
-G.register({id:'flappy',name:'Flappy Plane',icon:'🛩️',mp:false,desc:'Tap to fly',start(root){
+G.register({id:'flappy',name:'Flappy Plane',icon:'🛩️',mp:false,desc:'Tap to fly through obstacles',start(root,savedState){
   const W=Math.min(340,innerWidth-24),H=Math.min(500,innerHeight-130),say=G.status(root),[cv,x]=G.canvas(root,W,H);
-  let y=H/2,vy=0,pipes=[],t=0,score=0,over=false,go=false;
+  let gameState=savedState||{y:H/2,vy:0,pipes:[],t:0,score:0,over:false,go:false};let y=gameState.y,vy=gameState.vy,pipes=gameState.pipes,t=gameState.t,score=gameState.score,over=gameState.over,go=gameState.go;
   const flap=e=>{e&&e.preventDefault();if(over)return;go=true;vy=-300;G.beep(520,.05)};
   cv.addEventListener('pointerdown',flap);G.keys(k=>k===' '&&flap());
   say(G.t('Tap to start'));
+  G.autoSave('flappy',()=>({y:gameState.y,vy:gameState.vy,pipes:gameState.pipes,t:gameState.t,score:gameState.score,over:gameState.over,go:gameState.go}));
   G.loop(dt=>{
     if(go&&!over){vy+=900*dt;y+=vy*dt;t+=dt;if(t>1.4){t=0;pipes.push({x:W,g:90+Math.random()*(H-260),p:0})}
       pipes.forEach(p=>{p.x-=120*dt;if(!p.p&&p.x<60){p.p=1;score++;say(G.t('Score {0}',score))}});pipes=pipes.filter(p=>p.x>-50);

@@ -1,5 +1,5 @@
 G.tr({'Loading…':'Betöltés…','3D not available':'A 3D nem elérhető','Wipeout!':'Kidőltél!','Distance {0} m • best {1} m':'Távolság: {0} m • rekord: {1} m','Play again':'Új játék','{0} m • speed {1} km/h • best {2} m':'{0} m • sebesség: {1} km/h • rekord: {2} m','Slope Rush':'Lejtőláz','Steer down an endless slope':'Irányíts egy végtelen lejtőn'});
-G.register({id:'slope',name:'Slope Rush',icon:'⛷️',mp:false,d3:true,desc:'Steer down an endless slope',start(root){
+G.register({id:'slope',name:'Slope Rush',icon:'⛷️',mp:false,d3:true,desc:'3D ball rolling - avoid obstacles',start(root){
   let dead=false;G.onExit(()=>dead=true);
   const say=G.status(root);say(G.t('Loading…'));
   G.gl(root,{bg:0xbfdbfe,fog:[18,50],fov:62,reserve:215}).then(S=>{if(!dead)init(S)});
