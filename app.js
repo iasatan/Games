@@ -4,11 +4,13 @@ const app = document.getElementById('app'), back = document.getElementById('back
   help = document.getElementById('game-help'), guide = document.getElementById('guide'),
   guideTitle = document.getElementById('guide-title'), guideText = document.getElementById('guide-text'),
   guidePicker = document.getElementById('guide-picker'), guideClose = document.getElementById('guide-close');
-let cur = null;
+let cur = null, launch = 0;
 G.tr({'Airplane Arcade': 'Repülős Játéktár', 'Games': 'Játékok', 'Play vs Computer': 'Játék a gép ellen', 'Solo games': 'Egyszemélyes játékok', '3D games': '3D játékok', 'Works offline • Add to Home Screen': 'Offline is működik • Add hozzá a kezdőképernyőhöz', 'Language': 'Nyelv', 'Resume': 'Folytatás', 'New Game': 'Új játék', 'Resume Game': 'Játék folytatása', 'Saved progress found!': 'Mentett haladás található!'});
 const guideIntro = 'Pick a game from the list. While playing, select the ? button to see its rules and controls. Select Games to return to the list.';
 G.tr({'Player guide': 'Játékos útmutató', 'How to play': 'Hogyan kell játszani?', 'Close': 'Bezár',
   'Choose a game': 'Válassz egy játékot',
+  'Could not start the game.': 'Nem sikerült elindítani a játékot.',
+  'Resume game or start fresh?': 'Folytatod a mentett játékot, vagy újat kezdesz?',
   [guideIntro]: 'Válassz egy játékot a listáról. Játék közben a ? gombbal olvashatod el a szabályokat és az irányítást. A Játékok gombbal visszatérhetsz a listához.'});
 const head = () => {
   back.textContent = '‹ ' + G.t('Games'); document.title = G.t('Airplane Arcade');
@@ -32,7 +34,7 @@ function showGuide() {
 help.onclick = showGuide;
 for (const event of ['keydown', 'keyup']) guide.addEventListener(event, e => e.stopPropagation());
 function menu() {
-  G.runExit(); cur = null;
+  ++launch; G.runExit(); cur = null;
   app.innerHTML = ''; back.hidden = restart.hidden = help.hidden = true; title.textContent = '✈️ ' + G.t('Airplane Arcade'); head();
   const m = G.h('div', {class: 'menu'});
   m.append(G.h('div', {class: 'row', style: 'grid-column:1/-1'}, ...[['en', '🇬🇧 English'], ['hu', '🇭🇺 Magyar']].map(([l, t]) => G.h('button', {class: 'btn' + (G.lang === l ? '' : ' alt'), onclick: () => { G.setLang(l); menu(); }}, t))));
@@ -56,31 +58,43 @@ function menu() {
 }
 
 function open(g) {
+  const id = ++launch;
+  if (!cur) localStorage.setItem('menuScroll', app.scrollTop);
   G.runExit();
 
-  // Save scroll position before leaving menu
-  localStorage.setItem('menuScroll', app.scrollTop);
-
   cur = g; app.innerHTML = '';
+  app.scrollTop = 0;
   help.hidden = false;
   back.hidden = restart.hidden = false; title.textContent = g.icon + ' ' + G.t(g.name); head();
 
-  // Check for saved game state and show resume modal
+  const start = async state => {
+    if (launch !== id) return;
+    try { await g.start(app, state); }
+    catch (error) {
+      console.error(`Failed to start ${g.id}:`, error);
+      if (launch !== id) return;
+      G.runExit();
+      app.replaceChildren();
+      G.status(app)(G.t('Could not start the game.'));
+    }
+  };
   G.loadGameState(g.id).then(savedState => {
+    if (launch !== id) return;
     if (savedState) {
       G.overlay(
         G.t(g.name),
-        'Resume game or start fresh?',
+        G.t('Resume game or start fresh?'),
         [
-          ['Resume', () => { g.start(app, savedState); }],
-          ['New Game', () => { g.start(app); }]
+          [G.t('Resume'), () => start(savedState)],
+          [G.t('New Game'), () => start()]
         ]
       );
     } else {
-      g.start(app);
+      start();
     }
-  }).catch(() => {
-    g.start(app);
+  }, error => {
+    console.error(`Failed to load ${g.id}:`, error);
+    start();
   });
 }
 back.onclick = menu;

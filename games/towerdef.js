@@ -1,17 +1,16 @@
 G.tr({
-  'Tower Defense':'Toronyvédelem','20 waves, 4 towers':'20 hullám, 4 torony',
+  'Tower Defense':'Toronyvédelem','Survive endless waves':'Éld túl a végtelen hullámokat',
   'Arrow':'Íj','Cannon':'Ágyú','Frost':'Fagy','Laser':'Lézer',
-  'Wave {0}/20  ❤️{1}  💰{2}  ⭐{3}':'{0}/20. hullám  ❤️{1}  💰{2}  ⭐{3}',
+  'Wave {0}  ❤️{1}  💰{2}  ⭐{3}':'{0}. hullám  ❤️{1}  💰{2}  ⭐{3}',
   '{0} {1} Lv{2}{3} · dmg {4}{5} · range {6}':'{0} {1} Sz.{2}{3} · sebz. {4}{5} · hatótáv {6}',
   ' (max)':' (max)','Maxed':'Maximum','Sell +{0}':'Eladás +{0}','Sell':'Eladás','⬆ Upgrade':'⬆ Fejlesztés',
   '{0} {1}: tap an empty tile to build. Tap a tower to upgrade/sell.':'{0} {1}: koppints egy üres mezőre az építéshez. Koppints egy toronyra a fejlesztéshez/eladáshoz.',
-  'Game over':'Vége a játéknak','Wave in progress…':'Hullám folyamatban…','Clear the field!':'Tisztítsd meg a pályát!','▶ Start wave {0}':'▶ {0}. hullám indul',
-  'Victory! 🏆':'Győzelem! 🏆','Overrun 💥':'Elárasztottak 💥',
-  'All 20 waves defeated. Score {0} (best {1})':'Mind a 20 hullámot legyőzted. Pontszám: {0} (rekord: {1})',
+  'Game over':'Vége a játéknak','Wave in progress…':'Hullám folyamatban…','▶ Start wave {0}':'▶ {0}. hullám indul',
+  'Overrun 💥':'Elárasztottak 💥',
   'You fell on wave {0}. Score {1} (best {2})':'A(z) {0}. hullámban elbuktál. Pontszám: {1} (rekord: {2})',
   'Play again':'Újra','Not enough gold!':'Nincs elég arany!','Wave {0} cleared! +{1}💰':'{0}. hullám teljesítve! +{1}💰'
 });
-G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'Build towers to defend your base',start(root,savedState){
+G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'Survive endless waves',start(root,savedState){
   const COLS=9,ROWS=10,W=Math.min(360,innerWidth-24),C=Math.floor(W/COLS),CW=C*COLS,CH=C*ROWS,TAU=Math.PI*2;
   const say=G.status(root),[cv,x]=G.canvas(root,CW,CH);
   const WP=[[0,1],[7,1],[7,3],[1,3],[1,5],[7,5],[7,7],[1,7],[1,9],[8,9]];
@@ -27,7 +26,19 @@ G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'Build 
     frost:{n:'Frost',e:'❄️',cost:80,dmg:3,rng:2.3,rate:.7,slow:.5,col:'#7dd3fc'},
     laser:{n:'Laser',e:'⚡',cost:170,dmg:28,rng:3,rate:0,beam:1,col:'#f472b6'}};
   const EN={grunt:{e:'👾',hp:24,sp:48,g:4,col:'#4ade80'},fast:{e:'🐇',hp:15,sp:92,g:5,col:'#fbbf24'},tank:{e:'🛡️',hp:130,sp:30,g:13,col:'#94a3b8'},boss:{e:'👹',hp:900,sp:26,g:120,col:'#f87171'}};
-  let gameState=savedState||{towers:[],wave:0,gold:160,lives:20,score:0,spd:1};let towers=gameState.towers,enemies=[],shots=[],fx=[],queue=[],spawnT=0,wave=gameState.wave,gold=gameState.gold,lives=gameState.lives,score=gameState.score,spd=gameState.spd,sel=null,pick='arrow',running=false,over=false,blink=0;
+  const saved=savedState?.cellSize?savedState:null;
+  let {towers=[],enemies=[],shots=[],queue=[],spawnT=0,wave=0,gold=160,lives=20,score=0,spd=1,running=false}=saved||{};
+  let fx=[],sel=null,pick='arrow',blink=0,over=lives<=0;
+  if(saved&&saved.cellSize!==C){
+    const scale=C/saved.cellSize;
+    for(const entity of new Set([...towers,...enemies,...shots,...towers.map(t=>t.tg),...shots.map(s=>s.tg)])){
+      if(!entity)continue;
+      entity.x*=scale;entity.y*=scale;
+      if(entity.s!=null)entity.s*=scale;
+      if(entity.tx!=null){entity.tx*=scale;entity.ty*=scale}
+      if(entity.splash)entity.splash*=scale;
+    }
+  }
   const waveList=w=>{const q=[],hpm=1+.32*(w-1)+.045*(w-1)*(w-1);
     const add=(t,n,gap)=>{for(let i=0;i<n;i++)q.push({t,gap,m:hpm})};
     add('grunt',5+w,Math.max(.45,1-w*.03));
@@ -37,7 +48,7 @@ G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'Build 
     if(w>=8&&w%2===0)add('fast',w,.35);
     return q};
   const reset=()=>{towers=[];enemies=[];shots=[];fx=[];queue=[];spawnT=0;wave=0;gold=160;lives=20;score=0;spd=1;sel=null;pick='arrow';running=false;over=false;hud();refresh()};
-  const hud=()=>say(G.t('Wave {0}/20  ❤️{1}  💰{2}  ⭐{3}',Math.min(wave,20),lives,gold,score));
+  const hud=()=>say(G.t('Wave {0}  ❤️{1}  💰{2}  ⭐{3}',wave,lives,gold,score));
   const info=G.h('div',{class:'info',style:'min-height:2.4em;max-width:'+CW+'px'});
   const tb={},tbar=G.h('div',{class:'row',style:'gap:4px;margin-top:6px;width:'+CW+'px'});
   for(const k in TW){tb[k]=G.h('button',{class:'btn alt',style:'flex:1;margin:0;padding:6px 2px;font-size:.8rem;line-height:1.2;touch-action:manipulation',onclick:()=>{pick=k;sel=null;refresh()}});tbar.append(tb[k])}
@@ -53,13 +64,13 @@ G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'Build 
       bUp.textContent=t.lv>=4?G.t('Maxed'):`⬆ ${upCost(t)}💰`;bUp.disabled=t.lv>=4||gold<upCost(t);bSell.textContent=G.t('Sell +{0}',Math.round(worth(t)*.7))}
     else{info.textContent=G.t('{0} {1}: tap an empty tile to build. Tap a tower to upgrade/sell.',TW[pick].e,G.t(TW[pick].n));bUp.textContent=G.t('⬆ Upgrade');bSell.textContent=G.t('Sell')}
     bSpd.textContent=spd+'x';
-    bWave.disabled=over||wave>=20&&!queue.length&&!enemies.length||queue.length>0;
-    bWave.textContent=over?G.t('Game over'):queue.length?G.t('Wave in progress…'):wave>=20?G.t('Clear the field!'):G.t('▶ Start wave {0}',wave+1)};
-  const nextWave=()=>{if(over||queue.length||wave>=20)return;wave++;queue=waveList(wave);spawnT=.3;running=true;hud();refresh()};
+    bWave.disabled=over||queue.length>0;
+    bWave.textContent=over?G.t('Game over'):queue.length?G.t('Wave in progress…'):G.t('▶ Start wave {0}',wave+1)};
+  const nextWave=()=>{if(over||queue.length)return;wave++;queue=waveList(wave);spawnT=.3;running=true;hud();refresh()};
   const upgrade=()=>{const t=sel;if(!t||t.lv>=4||gold<upCost(t))return;gold-=upCost(t);t.lv++;G.beep(700,.08);hud();refresh()};
   const sell=()=>{const t=sel;if(!t)return;gold+=Math.round(worth(t)*.7);towers.splice(towers.indexOf(t),1);sel=null;G.beep(300,.08);hud();refresh()};
-  const end=win=>{over=true;if(win)score+=lives*50+gold;const b=G.best('towerdef',score);hud();refresh();
-    G.overlay(G.t(win?'Victory! 🏆':'Overrun 💥'),win?G.t('All 20 waves defeated. Score {0} (best {1})',score,b):G.t('You fell on wave {0}. Score {1} (best {2})',wave,score,b),[[G.t('Play again'),reset]])};
+  const result=b=>G.overlay(G.t('Overrun 💥'),G.t('You fell on wave {0}. Score {1} (best {2})',wave,score,b),[[G.t('Play again'),reset]]);
+  const end=()=>{over=true;const b=G.best('towerdef',score);hud();refresh();result(b)};
   cv.addEventListener('pointerdown',e=>{e.preventDefault();if(over)return;const [px,py]=cv.pos(e),a=Math.floor(px/C),b=Math.floor(py/C);
     const t=towers.find(q=>q.a===a&&q.b===b);
     if(t){sel=sel===t?null:t;refresh();return}
@@ -72,7 +83,7 @@ G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'Build 
     for(const e of enemies){e.slow=Math.max(0,e.slow-dt);e.s+=e.sp*(e.slow>0?1-e.sf:1)*dt;const p=at(Math.min(e.s,total));e.x=p[0];e.y=p[1];
       if(e.s>=total&&e.hp>0){e.hp=0;lives-=e.t==='boss'?5:1;G.vibe(40);G.beep(120,.2);e.esc=1}}
     enemies=enemies.filter(e=>e.hp>0);
-    if(lives<=0&&!over){lives=0;hud();end(false);return}
+    if(lives<=0&&!over){lives=0;end();return}
     for(const t of towers){const s=stat(t),b=TW[t.k];t.cd-=dt;
       let tg=null,bs=-1;for(const e of enemies)if(Math.hypot(e.x-t.x,e.y-t.y)<=s.rng&&(b.slow?e.slow<=0||bs<0:1)&&e.s>bs){tg=e;bs=e.s}
       t.tg=tg;
@@ -86,10 +97,9 @@ G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'Build 
     shots=shots.filter(s=>!s.dead);enemies=enemies.filter(e=>e.hp>0);
     fx.forEach(f=>f.l-=dt);fx=fx.filter(f=>f.l>0);
     if(running&&!queue.length&&!enemies.length&&!over){running=false;
-      if(wave>=20){end(true);return}
       const bonus=15+wave*2;gold+=bonus;score+=wave*25;G.beep(880,.15);hud();refresh();info.textContent=G.t('Wave {0} cleared! +{1}💰',wave,bonus)}};
   G.keys((k)=>{if(k===' '||k==='Enter')nextWave();else if(k==='f')document.activeElement.blur(),bSpd.click()});
-  G.autoSave('towerdef',()=>({towers,wave,gold,lives,score,spd}));
+  G.autoSave('towerdef',()=>({cellSize:C,towers,enemies,shots,queue,spawnT,wave,gold,lives,score,spd,running}));
   G.loop(dt=>{blink+=dt;
     if(!over)for(let i=0,n=spd,h=dt;i<n;i++)sim(h);
     x.fillStyle='#14532d';x.fillRect(0,0,CW,CH);
@@ -108,5 +118,6 @@ G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'Build 
     fx.forEach(f=>{x.globalAlpha=Math.max(0,f.l*3);if(f.ring){x.strokeStyle=f.c;x.lineWidth=3;x.beginPath();x.arc(f.x,f.y,f.r*(1-f.l/.3*.7),0,TAU);x.stroke()}else{x.fillStyle=f.c;x.beginPath();x.arc(f.x,f.y,8*(1-f.l/.3)+3,0,TAU);x.fill()}x.globalAlpha=1});
   });
   if(window.__DBG)__DBG.td={get:()=>({gold,lives,wave,score,over,towers,enemies,running}),isPath,COLS,ROWS,C,setSpd:n=>{spd=n}};
-  reset();
+  hud();refresh();
+  if(over)result(G.best('towerdef'));
 }});

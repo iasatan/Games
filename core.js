@@ -108,16 +108,20 @@ G._getDB = () => {
   return G._dbReady;
 };
 G.saveGameState = async (gameId, state) => {
-  try {
-    const db = await G._getDB();
+  const db = await G._getDB();
+  return new Promise((resolve, reject) => {
     const tx = db.transaction('gameStates', 'readwrite');
-    const store = tx.objectStore('gameStates');
-    return new Promise((resolve, reject) => {
-      const req = store.put({gameId, state, timestamp: Date.now()});
-      req.onerror = () => reject(req.error);
-      req.onsuccess = () => resolve();
-    });
-  } catch (e) { console.warn('Failed to save game state:', e); }
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error);
+    tx.objectStore('gameStates').put({gameId, state, timestamp: Date.now()});
+  });
+};
+G.autoSave = (gameId, getState) => {
+  G.onExit(() => {
+    const failed = error => console.error(`Failed to save ${gameId}:`, error);
+    try { G.saveGameState(gameId, getState()).catch(failed); }
+    catch (error) { failed(error); }
+  });
 };
 G.loadGameState = async (gameId) => {
   try {
