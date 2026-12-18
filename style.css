@@ -24,3 +24,24 @@ canvas{background:#020617;border-radius:12px;touch-action:none;max-width:100%}
 .cell:active{filter:brightness(1.3)}
 .overlay{position:fixed;inset:0;background:#0f172a88;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:9}
 .overlay>div{background:var(--card);padding:24px;border-radius:16px;text-align:center;min-width:240px}
+
+.lastlight{--signal:#73ead8;width:100%;max-width:660px;border-radius:16px;overflow:hidden;background:#101b28;color:#f0f7fd}
+.lastlight-view{position:relative;height:clamp(240px,calc(100vh - 185px),530px);height:clamp(240px,calc(100svh - 185px),530px);background:#132937;isolation:isolate}
+.lastlight-view canvas{display:block;width:100%;height:100%;border-radius:0}
+.lastlight-hud{position:absolute;inset:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:12px;pointer-events:none}
+.lastlight-hud div,.lastlight-signal{background:#101b28;color:var(--signal);border:1px solid #ffffff36;border-radius:10px}
+.lastlight-hud div{display:grid;gap:3px;padding:7px 10px;font-size:.73rem;font-weight:700;letter-spacing:.07em;pointer-events:auto;cursor:pointer}
+.lastlight-perf{color:#f0f7fd;font-weight:600;letter-spacing:0}
+.lastlight-perf[hidden]{display:none}
+.lastlight-signal{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:1.55rem;font-weight:800}
+.lastlight-card{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:#0a132270}
+.lastlight-card[hidden]{display:none}
+.lastlight-card>div{width:min(100%,390px);max-height:100%;overflow:auto;padding:16px;background:#101b28;border:1px solid #ffffff36;border-top:3px solid var(--signal);border-radius:12px}
+.lastlight-card h2{margin:0;color:var(--signal);font-size:1.35rem}
+.lastlight-card p{margin:8px 0 12px;line-height:1.4;font-size:.95rem}
+.lastlight .btn{min-height:44px;background:var(--signal);color:#101b28}
+.lastlight .btn:disabled{background:#263548;color:#adbfd0}
+.lastlight-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px 0}
+.lastlight-footer .btn{flex:none}
+.lastlight-objective{margin:0;font-size:.86rem;line-height:1.2}
+.lastlight-help{margin:4px 8px 10px;color:#b9ccdf;font-size:.75rem;text-align:center}
