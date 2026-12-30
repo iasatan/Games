@@ -25,7 +25,7 @@ G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'Surviv
     cannon:{n:'Cannon',e:'💣',cost:110,dmg:26,rng:2.4,rate:1.5,splash:1.25,col:'#fb923c'},
     frost:{n:'Frost',e:'❄️',cost:80,dmg:3,rng:2.3,rate:.7,slow:.5,col:'#7dd3fc'},
     laser:{n:'Laser',e:'⚡',cost:170,dmg:28,rng:3,rate:0,beam:1,col:'#f472b6'}};
-  const EN={grunt:{e:'👾',hp:24,sp:48,g:4,col:'#4ade80'},fast:{e:'🐇',hp:15,sp:92,g:5,col:'#fbbf24'},tank:{e:'🛡️',hp:130,sp:30,g:13,col:'#94a3b8'},boss:{e:'👹',hp:900,sp:26,g:120,col:'#f87171'}};
+  const EN={grunt:{e:'👾',hp:24,sp:48,g:4,col:'#4ade80'},fast:{e:'🐇',hp:15,sp:92,g:5,col:'#fbbf24'},tank:{e:'🛡️',hp:130,sp:30,g:13,col:'#94a3b8'},boss:{e:'👹',hp:900,sp:26,g:300,col:'#f87171'}};
   const saved=savedState?.cellSize?savedState:null;
   let {towers=[],enemies=[],shots=[],queue=[],spawnT=0,wave=0,gold=160,lives=20,score=0,spd=1,running=false}=saved||{};
   let fx=[],sel=null,pick='arrow',blink=0,over=lives<=0;
@@ -44,7 +44,7 @@ G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'Surviv
     add('grunt',5+w,Math.max(.45,1-w*.03));
     if(w>=3&&w%2)add('fast',Math.ceil(w/2),.5);
     if(w>=5)add('tank',Math.floor(w/4)+(w%5===0?1:0),1.6);
-    if(w%5===0&&w>=10){q.push({t:'boss',gap:2,m:hpm*(w/10)})}
+    if(w%5===0&&w>=10){q.push({t:'boss',gap:2,m:hpm*.25})}
     if(w>=8&&w%2===0)add('fast',w,.35);
     return q};
   const reset=()=>{towers=[];enemies=[];shots=[];fx=[];queue=[];spawnT=0;wave=0;gold=160;lives=20;score=0;spd=1;sel=null;pick='arrow';running=false;over=false;hud();refresh()};
@@ -81,7 +81,7 @@ G.register({id:'towerdef',name:'Tower Defense',icon:'🏰',mp:false,desc:'Surviv
   const sim=dt=>{
     if(queue.length){spawnT-=dt;if(spawnT<=0){const q=queue.shift(),d=EN[q.t];enemies.push({t:q.t,s:0,x:pts[0][0],y:pts[0][1],hp:d.hp*q.m,mhp:d.hp*q.m,sp:d.sp,g:Math.round(d.g*(1+wave*.03)),slow:0});spawnT=q.gap;if(!queue.length)refresh()}}
     for(const e of enemies){e.slow=Math.max(0,e.slow-dt);e.s+=e.sp*(e.slow>0?1-e.sf:1)*dt;const p=at(Math.min(e.s,total));e.x=p[0];e.y=p[1];
-      if(e.s>=total&&e.hp>0){e.hp=0;lives-=e.t==='boss'?5:1;G.vibe(40);G.beep(120,.2);e.esc=1}}
+      if(e.s>=total&&e.hp>0){e.hp=0;lives-=e.t==='boss'?3:1;G.vibe(40);G.beep(120,.2);e.esc=1}}
     enemies=enemies.filter(e=>e.hp>0);
     if(lives<=0&&!over){lives=0;end();return}
     for(const t of towers){const s=stat(t),b=TW[t.k];t.cd-=dt;
