@@ -24,7 +24,8 @@ G.tr({
   'Kills {0} · Leaks {1}':'Ölés {0} · Átjutott {1}','MVP: {0} ({1} dmg)':'Legjobb: {0} ({1} sebzés)',
   'Play again':'Újra','Change map':'Pályaváltás','Not enough gold!':'Nincs elég arany!',
   'Wave {0} cleared! +{1}💰':'{0}. hullám teljesítve! +{1}💰','Wave {0} called early! +{1}💰':'{0}. hullám korán hívva! +{1}💰',
-  '🔓 {0} unlocked!':'🔓 {0} feloldva!','Reach wave {0} to unlock':'Érd el a(z) {0}. hullámot a feloldáshoz','W{0}':'{0}.h'
+  '🔓 {0} unlocked!':'🔓 {0} feloldva!','Reach wave {0} to unlock':'Érd el a(z) {0}. hullámot a feloldáshoz','W{0}':'{0}.h',
+  'Tower Defense description':'Towers: 🏹 Arrow splits to 🎯 Sniper (crits, detects stealth) or 🔱 Rapid (hits 2). 💣 Cannon splits to 🌋 Mortar (splash) or 🎆 Cluster (bomblets). ❄️ Frost splits to 🧊 Freeze (stuns) or 💠 Shatter (brittle). ⚡ Laser splits to 🔮 Prism (chains) or 🔆 Focus (ramps). Support: 📡 Beacon (aura), ⛏️ Gold Mine (income). Enemies: 👾 Grunt, 🐇 Fast, 🛡️ Tank, 🦇 Flyer (flies), 🪨 Armor (armored), 🧪 Healer (heals), 🥚 Splitter (splits into 🐣 Minis), 👻 Stealth (hidden), 👹 Boss (3 lives, abilities).'
 });
 
 const COLS = 9, ROWS = 10, TAU = Math.PI * 2;
@@ -96,7 +97,7 @@ const waveList = (w, hpMul) => {
 
 const fmt = n => n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(Math.round(n));
 
-G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:'Survive endless waves', start(root, savedState) {
+G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t('Tower Defense description'), start(root, savedState) {
   const W = Math.min(360, innerWidth - 24), C = Math.floor(W / COLS), CW = C * COLS, CH = C * ROWS;
   const say = G.status(root), [cv, x] = G.canvas(root, CW, CH);
   const saved = savedState?.cellSize ? savedState : null;
