@@ -60,7 +60,7 @@ Complete list of all 66 games with their descriptions.
 48. **Mahjong** 🀄 - Match free tiles, turtle layout
 49. **Sokoban** 📦 - Push boxes onto goals
 50. **Roguelike** 🗡️ - 10 floors, permadeath
-51. **Tower Defense** 🏰 - 20 waves, 4 towers
+51. **Tower Defense** 🏰 - Endless waves, 3 maps, 3 difficulties, 6 towers with branching upgrades
 52. **Idle Bakery** 🍪 - Tap, build, prestige
 53. **Sky Runner** 🏃 - Run, jump, stomp, reach the flag
 54. **Flight MX-1313** 📜 - Branching airplane mystery

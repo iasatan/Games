@@ -4,7 +4,7 @@
 
 Select **Player guide** on the game list to read the rules and controls before starting. During play, select **?** to reopen the guide. Both are available in English and Hungarian.
 
-Tower Defense has no wave limit: play until you run out of lives. The game saves when you return to the game list, even during a wave. Select **Resume** to keep playing, or **New Game** to start over.
+Tower Defense has no wave limit: play until you run out of lives. Pick one of 3 maps and a difficulty; best scores are kept per map and difficulty. Towers have targeting modes and a branch choice at level 3, the 📡 Beacon and ⛏️ Gold Mine unlock at waves 8 and 12, and enemies include flyers, armored, healers, splitters, stealth units and bosses with abilities. Keyboard: Space/Enter next wave, 1–6 pick tower, U upgrade, T targeting, F speed, P pause. The game saves when you return to the game list, even during a wave. Select **Resume** to keep playing, or **New Game** to start over.
 
 **Play vs computer (23):** Tic-Tac-Toe, Connect Four, Reversi, Rock Paper Scissors, Battleship, Dots & Boxes, Blackjack, Nim, Pig Dice, Pong, Gomoku, Chess, Checkers, Backgammon, Ludo, Mancala, Go 9×9, Tactics, Texas Hold'em, Color Match Cards, Hearts, Crazy Eights, Go Fish
 
