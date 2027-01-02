@@ -139,3 +139,102 @@ test('beacons boost the damage of nearby towers', () => {
   dbg.addTower('beacon', 4, 2);
   assert.ok(Math.abs(dbg.stat(t).dmg - base * 1.15) < 1e-9);
 });
+
+test('towers reach level 30 and can change branches at every fifth level', () => {
+  const {dbg} = play({gold: 1000000});
+  const t = dbg.addTower('arrow', 3, 2);
+  dbg.select(t);
+  for (let level = 2; level <= 30; level++) {
+    dbg.upgrade(level >= 5 && level % 5 === 0 ? 1 : 0);
+    assert.equal(t.lv, level);
+    if (level === 3) assert.equal(t.br, 'sniper');
+    if (level >= 5 && level % 5 === 0) assert.equal(t.br, 'rapid');
+    assert.ok(dbg.stat(t).rate > 0);
+  }
+  const gold = dbg.get().gold;
+  dbg.upgrade(0);
+  assert.equal(t.lv, 30);
+  assert.equal(dbg.get().gold, gold);
+});
+
+test('old unbranched level 4 towers choose a branch without losing a level or gold', () => {
+  const {dbg} = play({});
+  const t = dbg.addTower('arrow', 3, 2, {lv: 4});
+  dbg.select(t);
+  dbg.upgrade(0);
+  assert.equal(t.lv, 4);
+  assert.equal(t.br, 'sniper');
+  assert.equal(dbg.get().gold, 160);
+  dbg.upgrade(1);
+  assert.equal(t.lv, 5);
+  assert.equal(t.br, 'rapid');
+});
+
+test('healing mines restore lives once per wave and can switch back to income', () => {
+  const game = play({wave: 12, running: true, gold: 10000, lives: 10});
+  const mine = game.dbg.addTower('mine', 3, 2, {lv: 2});
+  game.dbg.select(mine);
+  game.dbg.upgrade(1);
+  assert.equal(mine.br, 'medic');
+  game.step(.05);
+  assert.equal(game.state().lives, 11);
+  game.step(.05);
+  assert.equal(game.state().lives, 11);
+  game.dbg.upgrade(0);
+  game.dbg.upgrade(0);
+  assert.equal(mine.lv, 5);
+  assert.equal(mine.br, 'prospector');
+  assert.equal(game.dbg.stat(mine).healing, 0);
+  assert.ok(game.dbg.stat(mine).income > 0);
+});
+
+test('deployed fighters travel to the enemy base, wait, and return on the next wave', () => {
+  const game = play({gold: 200});
+  game.dbg.deploy('infantry');
+  game.dbg.deploy('fighter');
+  assert.equal(game.state().gold, 85);
+  for (let i = 0; i < 1000; i++) game.dbg.sim(.05);
+  assert.equal(game.state().allies.length, 2);
+  assert.ok(game.state().allies.every(a => a.waiting));
+  const resumed = play(game.state());
+  assert.ok(resumed.state().allies.every(a => a.waiting));
+  resumed.dbg.nextWave();
+  assert.ok(resumed.state().allies.every(a => !a.waiting && a.s === 0));
+  assert.equal(resumed.state().wave, 1);
+});
+
+test('fighters engage enemies and respect ground and air targeting', () => {
+  const ground = play({gold: 200});
+  ground.dbg.deploy('infantry');
+  const soldier = ground.dbg.get().allies[0];
+  const enemy = ground.dbg.addEnemy('grunt', 0, {x: soldier.x, y: soldier.y});
+  ground.dbg.sim(.01);
+  assert.ok(enemy.hp < enemy.mhp);
+  assert.ok(soldier.hp < soldier.mhp);
+
+  const air = play({gold: 200});
+  air.dbg.deploy('fighter');
+  const fighter = air.dbg.get().allies[0];
+  const grunt = air.dbg.addEnemy('grunt', 0, {x: fighter.x, y: fighter.y});
+  air.dbg.sim(.01);
+  assert.ok(grunt.hp < grunt.mhp);
+  assert.equal(fighter.hp, fighter.mhp);
+
+  const antiAir = play({gold: 200});
+  antiAir.dbg.deploy('archer');
+  const archer = antiAir.dbg.get().allies[0];
+  const bat = antiAir.dbg.addEnemy('flyer', 0, {x: archer.x, y: archer.y});
+  antiAir.dbg.sim(.01);
+  assert.ok(bat.hp < bat.mhp);
+});
+
+test('speed button cycles 1, 2, 3 and 10 and persists', () => {
+  const game = play({});
+  for (const [current, next] of [[1, 2], [2, 3], [3, 10], [10, 1]]) {
+    buttonText(game, current + 'x').click();
+    game.step(0);
+    assert.equal(game.state().spd, next);
+  }
+  const resumed = play({spd: 10});
+  assert.ok(buttonText(resumed, '10x'));
+});
