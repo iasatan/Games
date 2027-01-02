@@ -17,6 +17,14 @@ G.tr({
   '{0} Lv{1} · +{2}💰 per wave':'{0} Sz.{1} · +{2}💰 hullámonként',
   '{0} dmg dealt · {1} kills':'{0} sebzés · {1} ölés','Level 3: choose a branch':'3. szint: válassz irányt',
   'Maxed':'Maximum','Sell +{0}':'Eladás +{0}','Sell':'Eladás','⬆ Upgrade':'⬆ Fejlesztés',
+  'Choose specialization for level {0}':'Válassz specializációt a(z) {0}. szinthez',
+  'Choose specialization':'Válassz specializációt',
+  'Prospector':'Aranyásó','Medic':'Szanitéc',
+  'Earns gold each wave':'Aranyat termel hullámonként','Restores lives each wave':'Életet ad hullámonként',
+  '{0} Lv{1} · +{2}❤️ per wave':'{0} Sz.{1} · +{2}❤️ hullámonként',
+  'Infantry':'Gyalogos','Archer':'Íjász','Air fighter':'Légi harcos',
+  'Deploy fighters from your base. Survivors at the enemy base wait for the next wave.':'Küldj harcosokat a saját támaszpontodról. Az ellenséges támaszpontot elérő túlélők a következő hullámra várnak.',
+  'Waiting: {0}':'Várakozik: {0}',
   '{0} {1}: tap an empty tile to build. Tap a tower to upgrade/sell.':'{0} {1}: koppints egy üres mezőre az építéshez. Koppints egy toronyra a fejlesztéshez/eladáshoz.',
   'Game over':'Vége a játéknak','Wave in progress…':'Hullám folyamatban…','▶ Start wave {0}':'▶ {0}. hullám indul',
   '⏩ Wave {0} early +{1}💰':'⏩ {0}. hullám korán +{1}💰','Auto':'Auto',
@@ -60,8 +68,17 @@ const TW = {
     prism: {n:'Prism', e:'🔮', d:'Beam chains to 2 more enemies', chain:2},
     focus: {n:'Focus', e:'🔆', d:'Damage ramps up to 3× on one target', focus:1}}},
   beacon: {n:'Beacon', e:'📡', cost:120, rng:1.6, col:'#a78bfa', support:1, unlock:8},
-  mine: {n:'Gold Mine', e:'⛏️', cost:100, col:'#facc15', income:1, unlock:12}
+  mine: {n:'Gold Mine', e:'⛏️', cost:100, col:'#facc15', income:1, unlock:12, br:{
+    prospector: {n:'Prospector', e:'💰', d:'Earns gold each wave'},
+    medic: {n:'Medic', e:'❤️', d:'Restores lives each wave'}}}
 };
+
+const ALLY = {
+  infantry: {n:'Infantry', e:'⚔️', cost:35, hp:90, dmg:14, sp:48, range:.65, rate:.8},
+  archer: {n:'Archer', e:'🏹', cost:55, hp:55, dmg:12, sp:45, range:1.6, rate:.9, air:1},
+  fighter: {n:'Air fighter', e:'🛩️', cost:80, hp:70, dmg:18, sp:65, range:1, rate:.7, air:1, fly:1}
+};
+const SPEEDS = [1, 2, 3, 10];
 
 const EN = {
   grunt: {e:'👾', hp:24, sp:48, g:4, col:'#4ade80'},
@@ -101,10 +118,11 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
   const W = Math.min(360, innerWidth - 24), C = Math.floor(W / COLS), CW = C * COLS, CH = C * ROWS;
   const say = G.status(root), [cv, x] = G.canvas(root, CW, CH);
   const saved = savedState?.cellSize ? savedState : null;
-  let {towers = [], enemies = [], shots = [], queue = [], spawnT = 0, wave = 0, gold = 160, lives = 20, score = 0, spd = 1, running = false,
-    map = 'serp', diff = 'normal', paid = null, auto = false, stats = null, spawnN = 0} = saved || {};
+  let {towers = [], enemies = [], allies = [], shots = [], queue = [], spawnT = 0, wave = 0, gold = 160, lives = 20, score = 0, spd = 1, running = false,
+    map = 'serp', diff = 'normal', paid = null, auto = false, stats = null, spawnN = 0, allyN = 0} = saved || {};
   if (!MAPS[map]) map = 'serp';
   if (!DIFF[diff]) diff = 'normal';
+  if (!SPEEDS.includes(spd)) spd = 1;
   // `paid` is the last wave whose end-of-wave reward was granted (older saves lack it).
   if (paid == null) paid = running ? wave - 1 : wave;
   stats = stats || {kills:0, leaks:0, dmg:{}};
@@ -112,7 +130,7 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
     paused = false, hover = null, shake = 0, note = '', noteT = 0, autoT = 0, ui = 1, uiT = 0, rec = G.best('towerdef_wave') || 0;
   if (saved && saved.cellSize !== C) {
     const scale = C / saved.cellSize;
-    for (const entity of new Set([...towers, ...enemies, ...shots, ...towers.map(t => t.tg), ...shots.map(s => s.tg)])) {
+    for (const entity of new Set([...towers, ...enemies, ...allies, ...shots, ...towers.map(t => t.tg), ...shots.map(s => s.tg)])) {
       if (!entity) continue;
       entity.x *= scale; entity.y *= scale;
       if (entity.s != null) entity.s *= scale;
@@ -148,6 +166,7 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
     return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f];
   };
   const route = e => (EN[e.t].fly ? flights : paths)[e.p || 0] || paths[0];
+  const allyRoute = a => (ALLY[a.t].fly ? flights : paths)[a.p || 0] || paths[0];
   const progress = e => e.s / route(e).total;
   const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 
@@ -157,7 +176,8 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
   const bestKey = () => map === 'serp' && diff === 'normal' ? 'towerdef' : `towerdef_${map}_${diff}`;
   const upCost = t => Math.round(TW[t.k].cost * .8 * t.lv);
   const worth = t => { let v = TW[t.k].cost; for (let i = 1; i < t.lv; i++) v += Math.round(TW[t.k].cost * .8 * i); return v; };
-  const needBranch = t => !!TW[t.k].br && !t.br && t.lv >= 2;
+  const needBranch = t => !!TW[t.k].br && ((!t.br && t.lv >= 2) || (t.lv < 30 && (t.lv + 1) % 5 === 0));
+  const branchCost = t => !t.br && t.lv >= 3 ? 0 : upCost(t);
   const branch = t => t.br && TW[t.k].br ? TW[t.k].br[t.br] : null;
   const label = t => { const b = TW[t.k], r = branch(t); return r ? `${r.e} ${G.t(r.n)}` : `${b.e} ${G.t(b.n)}`; };
   const buff = t => {
@@ -171,11 +191,11 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
   const stat = t => {
     const b = TW[t.k], lv = t.lv, m = 1 + .55 * (lv - 1), br = branch(t) || {};
     if (b.support) return {rng:(b.rng + .25 * (lv - 1)) * C, dmg:.15 + .05 * (lv - 1), rb:.1 * lv * C, detect:1};
-    if (b.income) return {income:5 + 15 * lv};
+    if (b.income) return br === TW.mine.br.medic ? {income:0, healing:1 + Math.floor(lv / 5)} : {income:5 + 15 * lv, healing:0};
     const bf = buff(t);
     return {
       dmg:b.dmg * m * (br.dmg || 1) * (1 + bf.d), rng:(b.rng + .25 * (lv - 1) + (br.rng || 0)) * C + bf.r,
-      rate:b.rate * (1 - .1 * (lv - 1)) * (br.rate || 1),
+      rate:b.rate * Math.max(.2, 1 - .1 * (lv - 1)) * (br.rate || 1),
       splash:b.splash && b.splash * C * (1 + .12 * (lv - 1)) * (br.splash || 1),
       slow:b.slow && Math.min(.8, b.slow + .1 * (lv - 1)),
       crit:br.crit || 0, multi:br.multi || 1, cluster:br.cluster || 0, stun:br.stun || 0, brittle:br.brittle || 0,
@@ -190,6 +210,11 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
     return c.sort((p, q) => key(q) - key(p)).slice(0, s.multi || 1);
   };
   const mkTower = (k, a, b) => ({k, a, b, x:(a + .5) * C, y:(b + .5) * C, lv:1, cd:0, tg:null, mode:'first', dmg:0, kills:0});
+  const mkAlly = (t, p = 0) => {
+    const d = ALLY[t], a = {t, p, s:0, x:0, y:0, hp:d.hp, mhp:d.hp, cd:0, waiting:false};
+    [a.x, a.y] = at(allyRoute(a), allyRoute(a).total);
+    return a;
+  };
   const mkEnemy = (t, p, s, m) => {
     const d = EN[t];
     const e = {t, p, s:Math.max(0, s), x:0, y:0, hp:d.hp * m, mhp:d.hp * m, m, sp:d.sp, g:Math.round(d.g * (1 + wave * .03)),
@@ -246,10 +271,15 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
   const payWave = early => {
     const bonus = 15 + wave * 2, interest = Math.min(30, Math.floor(gold * .05)), eb = early ? 10 + wave : 0;
     const mines = towers.reduce((a, t) => a + (TW[t.k].income ? stat(t).income : 0), 0);
+    const healing = towers.reduce((a, t) => a + (TW[t.k].income ? stat(t).healing : 0), 0);
     const total = bonus + interest + mines + eb;
-    gold += total; score += Math.round(wave * 25 * D().sc); paid = wave;
-    for (const t of towers) if (TW[t.k].income) text(t.x, t.y - C * .4, '+' + stat(t).income + '💰', '#fde047');
+    gold += total; lives += healing; score += Math.round(wave * 25 * D().sc); paid = wave;
+    for (const t of towers) if (TW[t.k].income) {
+      const s = stat(t);
+      text(t.x, t.y - C * .4, s.healing ? '+' + s.healing + '❤️' : '+' + s.income + '💰', '#fde047');
+    }
     let msg = G.t(early ? 'Wave {0} called early! +{1}💰' : 'Wave {0} cleared! +{1}💰', wave, total);
+    if (healing) msg += ' +' + healing + '❤️';
     if (wave > rec) {
       const had = Object.keys(TW).filter(unlocked);
       rec = wave; G.best('towerdef_wave', wave);
@@ -264,13 +294,31 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
       spawnT -= dt;
       if (spawnT <= 0) { const q = queue.shift(); enemies.push(mkEnemy(q.t, spawnN++ % paths.length, 0, q.m)); spawnT = q.gap; ui = 1; }
     }
+    for (const a of allies) {
+      if (a.waiting || a.hp <= 0) continue;
+      const d = ALLY[a.t], R = allyRoute(a);
+      a.cd = Math.max(0, a.cd - dt);
+      const target = enemies.find(e => e.hp > 0 && !EN[e.t].stealth && (d.air || !EN[e.t].fly) && dist(a, e) <= d.range * C);
+      if (target) {
+        if (a.cd <= 0) { hurt(target, d.dmg, null); a.cd = d.rate; }
+      } else {
+        a.s = Math.min(R.total, a.s + d.sp * dt);
+        [a.x, a.y] = at(R, R.total - a.s);
+        if (a.s >= R.total) { a.waiting = true; ui = 1; }
+      }
+    }
     const eyes = towers.filter(t => !(t.off > 0) && (TW[t.k].support || branch(t)?.detect)).map(t => [t, stat(t).rng]);
     for (const e of enemies) {
       const en = EN[e.t];
+      if (e.hp <= 0) continue;
       e.vis = !en.stealth || eyes.some(([t, r]) => dist(e, t) <= r);
       e.slow = Math.max(0, e.slow - dt); e.stun = Math.max(0, (e.stun || 0) - dt); e.brit = Math.max(0, (e.brit || 0) - dt);
       if (e.shield > 0) e.shield -= dt;
-      e.s += (e.stun > 0 ? 0 : e.sp * (e.slow > 0 ? 1 - e.sf : 1)) * dt;
+      e.aCd = Math.max(0, (e.aCd || 0) - dt);
+      const defender = allies.find(a => !a.waiting && a.hp > 0 && (!ALLY[a.t].fly || en.fly) && dist(a, e) <= .65 * C);
+      if (defender && e.stun <= 0) {
+        if (e.aCd <= 0) { defender.hp -= Math.max(5, en.hp * .2 * (e.m || 1)); e.aCd = 1; }
+      } else e.s += (e.stun > 0 ? 0 : e.sp * (e.slow > 0 ? 1 - e.sf : 1)) * dt;
       const R = route(e);
       [e.x, e.y] = at(R, Math.min(e.s, R.total));
       if (en.heal) {
@@ -280,6 +328,7 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
           for (const o of enemies) if (o.hp > 0 && o.hp < o.mhp && dist(o, e) <= 1.3 * C) { o.hp = Math.min(o.mhp, o.hp + o.mhp * en.heal); n++; }
           if (n) fx.push({x:e.x, y:e.y, r:1.3 * C, l:.3, c:'#34d399', ring:1});
         }
+        allies = allies.filter(a => a.hp > 0);
       }
       if (en.boss) bossAct(e, dt);
       if (e.s >= R.total && e.hp > 0) { e.hp = 0; lives -= en.boss ? 3 : 1; stats.leaks++; shake = .3; G.vibe(40); G.beep(120, .2); e.esc = 1; ui = 1; }
@@ -357,9 +406,14 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
   const info = G.h('div', {class:'info', style:`min-height:2.4em;white-space:pre-line;max-width:${CW}px`});
   const tb = {}, tbar = row();
   for (const k in TW) { tb[k] = btn(() => { if (!unlocked(k)) { say2(G.t('Reach wave {0} to unlock', TW[k].unlock)); return; } pick = k; sel = null; ui = 1; }); tbar.append(tb[k]); }
+  const ab = {}, abar = row(), allyInfo = G.h('div', {class:'info', style:`max-width:${CW}px;font-size:.8rem`});
+  for (const k in ALLY) {
+    ab[k] = btn(() => deploy(k));
+    abar.append(ab[k]);
+  }
   const bUp = btn(() => upgrade(0)), bUp2 = btn(() => upgrade(1)), bMode = btn(() => cycleMode()), bSell = btn(() => sell());
   const bWave = G.h('button', {class:'btn', style:'flex:2;margin:0', onclick:() => nextWave()});
-  const bPause = btn(() => { paused = !paused; ui = 1; }), bSpd = btn(() => { spd = spd % 3 + 1; ui = 1; });
+  const bPause = btn(() => { paused = !paused; ui = 1; }), bSpd = btn(() => { cycleSpeed(); ui = 1; });
   const bAuto = btn(() => { auto = !auto; autoT = auto && !running ? 3 : 0; ui = 1; });
   const row2 = row(), row3 = row();
   row2.append(bUp, bUp2, bMode, bSell); row3.append(bWave, bPause, bSpd, bAuto);
@@ -369,7 +423,7 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
   const mapLbl = G.h('div', {class:'info'}), diffLbl = G.h('div', {class:'info'}), setupInfo = G.h('div', {class:'info'});
   const bStart = G.h('button', {class:'btn', style:'width:100%;margin:6px 0 0', onclick:() => startRun()});
   setupEl.append(mapLbl, mapRow, diffLbl, diffRow, setupInfo, bStart);
-  root.append(prev, tbar, info, row2, row3, setupEl);
+  root.append(prev, tbar, info, row2, abar, allyInfo, row3, setupEl);
 
   const hud = () => {
     if (phase !== 'play') { say(G.t('Choose a map and difficulty')); return; }
@@ -381,7 +435,7 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
   };
   const refresh = () => {
     const play = phase === 'play';
-    for (const el of [prev, tbar, info, row2, row3]) el.style.display = play ? '' : 'none';
+    for (const el of [prev, tbar, info, row2, abar, allyInfo, row3]) el.style.display = play ? '' : 'none';
     setupEl.style.display = play ? 'none' : '';
     if (!play) {
       mapLbl.textContent = G.t('Map'); diffLbl.textContent = G.t('Difficulty'); bStart.textContent = G.t('▶ Start');
@@ -398,6 +452,12 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
       tb[k].style.outline = pick === k && !sel ? '3px solid #0ea5e9' : 'none';
       tb[k].style.opacity = !lock && gold >= TW[k].cost ? 1 : .5;
     }
+    for (const k in ALLY) {
+      ab[k].textContent = `${ALLY[k].e} ${G.t(ALLY[k].n)} ${ALLY[k].cost}💰`;
+      ab[k].disabled = over || gold < ALLY[k].cost;
+    }
+    allyInfo.textContent = G.t('Deploy fighters from your base. Survivors at the enemy base wait for the next wave.')
+      + ' ' + G.t('Waiting: {0}', allies.filter(a => a.waiting).length);
     const t = sel;
     bUp.disabled = bSell.disabled = !t;
     bUp2.style.display = 'none';
@@ -406,20 +466,21 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
       const s = stat(t), b = TW[t.k];
       let line;
       if (b.support) line = G.t('{0} Lv{1} · +{2}% dmg nearby · reveals 👻 · range {3}', label(t), t.lv, Math.round(s.dmg * 100), (s.rng / C).toFixed(1));
-      else if (b.income) line = G.t('{0} Lv{1} · +{2}💰 per wave', label(t), t.lv, s.income);
+      else if (b.income) line = G.t(s.healing ? '{0} Lv{1} · +{2}❤️ per wave' : '{0} Lv{1} · +{2}💰 per wave', label(t), t.lv, s.healing || s.income);
       else {
         line = G.t('{0} Lv{1} · dmg {2}{3} · range {4}', label(t), t.lv, Math.round(s.dmg), b.beam ? '/s' : '', (s.rng / C).toFixed(1))
           + (s.buffed ? ' 📡' : '') + (b.air ? '' : ' · ⛔🦇') + (t.off > 0 ? ' · ⛔' : '')
           + '\n' + G.t('{0} dmg dealt · {1} kills', fmt(t.dmg || 0), t.kills || 0);
       }
       if (needBranch(t)) {
-        const [k1, k2] = Object.keys(b.br), cost = t.lv < 4 ? upCost(t) : 0;
-        line = G.t('Level 3: choose a branch') + ` — ${b.br[k1].e} ${G.t(b.br[k1].d)} / ${b.br[k2].e} ${G.t(b.br[k2].d)}\n` + line.split('\n')[0];
+        const [k1, k2] = Object.keys(b.br), cost = branchCost(t);
+        line = (cost ? G.t('Choose specialization for level {0}', t.lv + 1) : G.t('Choose specialization'))
+          + ` — ${b.br[k1].e} ${G.t(b.br[k1].d)} / ${b.br[k2].e} ${G.t(b.br[k2].d)}\n` + line.split('\n')[0];
         bUp.textContent = `${b.br[k1].e} ${G.t(b.br[k1].n)} ${cost}💰`; bUp2.textContent = `${b.br[k2].e} ${G.t(b.br[k2].n)} ${cost}💰`;
         bUp.disabled = bUp2.disabled = gold < cost; bUp2.style.display = '';
       } else {
-        bUp.textContent = t.lv >= 4 ? G.t('Maxed') : `⬆ ${upCost(t)}💰`;
-        bUp.disabled = t.lv >= 4 || gold < upCost(t);
+        bUp.textContent = t.lv >= 30 ? G.t('Maxed') : `⬆ ${upCost(t)}💰`;
+        bUp.disabled = t.lv >= 30 || gold < upCost(t);
       }
       info.textContent = line;
       bMode.textContent = '🎯 ' + G.t(MODE_N[t.mode || 'first']);
@@ -441,27 +502,38 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
 
   const startRun = () => {
     const d = D();
-    towers = []; enemies = []; shots = []; fx = []; texts = []; born = []; queue = []; spawnT = 0; wave = 0; paid = 0;
+    towers = []; enemies = []; allies = []; shots = []; fx = []; texts = []; born = []; queue = []; spawnT = 0; wave = 0; paid = 0;
     gold = d.gold; lives = d.lives; score = 0; spd = 1; running = false; over = false; paused = false; autoT = auto ? 3 : 0;
-    sel = null; pick = 'arrow'; spawnN = 0; stats = {kills:0, leaks:0, dmg:{}}; note = ''; noteT = 0; phase = 'play';
+    sel = null; pick = 'arrow'; spawnN = 0; allyN = 0; stats = {kills:0, leaks:0, dmg:{}}; note = ''; noteT = 0; phase = 'play';
     geo(map); flush();
   };
   const toSetup = () => { startRun(); phase = 'setup'; flush(); };
   const nextWave = () => {
     if (over || phase !== 'play' || queue.length) return;
     if (running && paid < wave) payWave(true);
+    for (const a of allies) if (a.waiting) {
+      a.waiting = false; a.s = 0;
+      [a.x, a.y] = at(allyRoute(a), allyRoute(a).total);
+    }
     wave++; queue = waveList(wave, D().hp); spawnT = .3; running = true; autoT = 0; ui = 1;
   };
+  const deploy = k => {
+    if (phase !== 'play' || over || gold < ALLY[k].cost) return;
+    gold -= ALLY[k].cost;
+    allies.push(mkAlly(k, allyN++ % paths.length));
+    G.beep(500, .06); ui = 1;
+  };
+  const cycleSpeed = () => { spd = SPEEDS[(SPEEDS.indexOf(spd) + 1) % SPEEDS.length]; };
   const upgrade = i => {
     const t = sel;
     if (!t) return;
     const b = TW[t.k], nb = needBranch(t);
-    if (!nb && t.lv >= 4) return;
-    const cost = nb && t.lv >= 4 ? 0 : upCost(t);
+    if (!nb && t.lv >= 30) return;
+    const cost = nb ? branchCost(t) : upCost(t);
     if (gold < cost) return;
     gold -= cost;
-    if (nb) t.br = Object.keys(b.br)[i];
-    t.lv = Math.min(4, t.lv + 1);
+    if (nb) { t.br = Object.keys(b.br)[i]; t.heat = 0; }
+    if (cost) t.lv = Math.min(30, t.lv + 1);
     G.beep(700, .08); ui = 1;
   };
   const cycleMode = () => { const t = sel; if (!t) return; t.mode = MODES[(MODES.indexOf(t.mode || 'first') + 1) % MODES.length]; ui = 1; };
@@ -498,7 +570,7 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
   G.keys((k, e) => {
     if (phase !== 'play') { if (k === 'Enter') startRun(); return; }
     if (k === ' ' || k === 'Enter') { e && e.preventDefault(); document.activeElement && document.activeElement.blur(); nextWave(); }
-    else if (k === 'f') spd = spd % 3 + 1;
+    else if (k === 'f') cycleSpeed();
     else if (k === 'p') paused = !paused;
     else if (k === 'Escape') sel = null;
     else if (k === 'u') upgrade(0);
@@ -507,7 +579,7 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
     ui = 1;
   });
   G.autoSave('towerdef', () => phase === 'play'
-    ? {cellSize:C, towers, enemies, shots, queue, spawnT, wave, gold, lives, score, spd, running, map, diff, paid, auto, stats, spawnN} : null);
+    ? {cellSize:C, towers, enemies, allies, shots, queue, spawnT, wave, gold, lives, score, spd, running, map, diff, paid, auto, stats, spawnN, allyN} : null);
 
   // ---- rendering ----
   const emoji = (s, px, py, size) => { x.font = size + 'px serif'; x.fillText(s, px, py + 1); };
@@ -551,8 +623,8 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
         }
         x.fillStyle = '#fff';
         emoji(branch(t)?.e || b.e, t.x, t.y, C * .5);
-        x.fillStyle = '#fde047';
-        for (let i = 1; i < t.lv; i++) x.fillRect(t.a * C + 5 + (i - 1) * 6, t.b * C + C - 9, 4, 4);
+        x.fillStyle = '#fde047'; x.font = 'bold ' + Math.round(C * .25) + 'px sans-serif';
+        x.fillText(t.lv, t.x, t.b * C + C - 7);
         if (t.off > 0) { x.fillStyle = '#0f172aaa'; x.fillRect(t.a * C + 3, t.b * C + 3, C - 6, C - 6); x.fillStyle = '#fff'; emoji('⛔', t.x, t.y, C * .4); }
         if (b.beam && t.tg && t.tg.hp > 0) {
           x.strokeStyle = b.col; x.lineWidth = 2 + Math.sin(blink * 40) + (t.heat || 0) * 1.5;
@@ -560,6 +632,13 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
           for (const c of t.chain || []) { x.moveTo(t.tg.x, t.tg.y); x.lineTo(c.x, c.y); }
           x.stroke();
         }
+      }
+      for (const a of allies) {
+        x.fillStyle = '#fff';
+        emoji(ALLY[a.t].e, a.x, a.y, C * .5);
+        if (a.waiting) emoji('💤', a.x, a.y - C * .35, C * .3);
+        x.fillStyle = '#1e3a8a'; x.fillRect(a.x - C * .3, a.y - C * .4, C * .6, 3);
+        x.fillStyle = '#60a5fa'; x.fillRect(a.x - C * .3, a.y - C * .4, C * .6 * Math.max(0, a.hp / a.mhp), 3);
       }
       for (const e of enemies) {
         const en = EN[e.t];
@@ -610,8 +689,8 @@ G.register({id:'towerdef', name:'Tower Defense', icon:'🏰', mp:false, desc:G.t
     draw();
     if (ui) flush();
   });
-  if (window.__DBG) __DBG.td = {get:() => ({gold, lives, wave, score, over, towers, enemies, running, paid, phase, stats}), isPath, COLS, ROWS, C,
-    setSpd:n => { spd = n; }, sim, stat, hurt, targets:t => targets(t, stat(t)), select:t => { sel = t; ui = 1; }, upgrade, nextWave,
+  if (window.__DBG) __DBG.td = {get:() => ({gold, lives, wave, score, over, towers, enemies, allies, running, paid, phase, stats}), isPath, COLS, ROWS, C,
+    setSpd:n => { spd = n; }, sim, stat, hurt, targets:t => targets(t, stat(t)), select:t => { sel = t; ui = 1; }, upgrade, nextWave, deploy,
     addTower:(k, a, b, o) => { const t = Object.assign(mkTower(k, a, b), o); towers.push(t); return t; },
     addEnemy:(t, s, o) => { const e = Object.assign(mkEnemy(t, 0, s, 1), o); enemies.push(e); ui = 1; return e; }};
   flush();
